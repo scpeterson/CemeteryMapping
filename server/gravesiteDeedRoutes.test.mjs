@@ -14,11 +14,13 @@ const editor = { role: "power-user", id: userId, cemeteryAccess: [{ cemeteryId, 
 
 test("deed uploads require a PDF signature and a safe PDF filename", () => {
   assert.equal(validateDeedUpload("Signed deed.PDF", pdf), "Signed deed.PDF");
+  assert.equal(validateDeedUpload("Scanned deed.pdf", Buffer.from("%PDF-1.4 Sharp Scanned Image\n%%EOF\n")), "Scanned deed.pdf");
   for (const name of ["../deed.pdf", "directory\\deed.pdf", "deed.txt"]) {
     assert.throws(() => validateDeedUpload(name, pdf), /Choose a PDF/);
   }
   assert.throws(() => validateDeedUpload("fake.pdf", Buffer.from("not a PDF")), /Choose a PDF/);
   assert.throws(() => validateDeedUpload("truncated.pdf", Buffer.from("%PDF-1.7\n")), /Choose a PDF/);
+  assert.throws(() => validateDeedUpload("invalid-header.pdf", Buffer.from("%PDF-1.4invalid\n%%EOF\n")), /Choose a PDF/);
 });
 
 test("deeds use scoped access, audited private storage, and attachment downloads", async (t) => {
