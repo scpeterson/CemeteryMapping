@@ -14,6 +14,42 @@ and is deployed in the v0.3.0-based main revision recorded below. Publication an
 exact-tag deployment follow [the release policy](adr/0016-versioned-releases.md#november-9-2026-current-release-policy);
 a package bump alone does not establish deployment.
 
+## November 30, 2026: 3d21ae7 deployed and shared deed rechecked
+
+Hosted TEST advanced from `56d2448` to version **0.3.0** at main commit
+**`3d21ae7942063ae23ed20e114dff609d3fc608a6`**, built
+**`2026-11-30T20:52:29Z`**. The intervening
+[PR #935](https://github.com/scpeterson/CemeteryMapping/pull/935) records the
+prior deployment and verification.
+[Main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46509737379)
+passed before deployment.
+
+### Deployment verification for 3d21ae7
+
+Validated database, application/settings and media backups preceded cutover.
+Candidate and live health passed on the selected commit/build. The deployer
+verified **219 runtime files**, recorded **zero API restarts** during
+verification, and confirmed account/media preservation. **No schema migration
+was needed or applied.**
+[Deployment and recovery record](hosted-test.md#november-30-2026-3d21ae7-deployment)
+
+The deployment covered **hosted TEST only**. Local TEST was not rebuilt or
+verified, and merging this documentation does not redeploy either runtime.
+
+### Shared-deed verification for 3d21ae7
+
+After a full browser reload, signed-in Chrome confirmed the deployed revision
+and build time. Trinity **G-1** (**G-001**) and **G-2** (**G-002**) each still
+listed the Irlbacher PDF under **People and ownership → Gravesite deeds**, with
+**Deed on file** checked and **Applies to: G-001, G-002** displayed. **View**
+opened and visibly rendered the one-page deed from **each gravesite**, including
+its G1/G2 title and plot description.
+
+No records were changed. The existing deed and both associations remain on
+TEST. Download controls were present; byte-for-byte download comparison and
+live unlink/relink were not performed.
+[Detailed browser results](hosted-test.md#shared-deed-checks-after-3d21ae7-deployment)
+
 ## November 30, 2026: 56d2448 deployed and shared deed rechecked
 
 Hosted TEST advanced from `19e2c67` to version **0.3.0** at main commit
