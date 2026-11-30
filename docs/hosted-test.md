@@ -12,8 +12,8 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#november-24-2026-environment-consistency-and-managed-local-services)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.3.0** at **`19e2c67`**, deployed November 30,
-2026. See the [current deployment record](#november-30-2026-shared-deed-deployment).
+Hosted TEST runs version **0.3.0** at **`56d2448`**, deployed November 30,
+2026. See the [current deployment record](#november-30-2026-56d2448-deployment).
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 
@@ -102,6 +102,48 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## November 30, 2026: 56d2448 deployment
+
+Hosted TEST advanced from `19e2c67` to main commit
+**`56d244894a5c98d6cd564d16b86933266bac755f`** (version **0.3.0**), built at
+**`2026-11-30T20:34:09Z`**. The intervening change records the earlier shared-deed
+deployment and browser verification in
+[PR #934](https://github.com/scpeterson/CemeteryMapping/pull/934).
+[Main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46506521655)
+passed before deployment.
+
+### Deployment checks for 56d2448
+
+The standard deployer validated database, application/settings and media backups
+before cutover. The newly prepared media recovery archive included the retained
+Irlbacher deed. Candidate startup, private configuration permissions, Auth0 and
+database health passed. Live health reported the exact revision/build and a
+healthy `cemetery_mapping_test` database. Verification covered **219 runtime
+files**, **zero API restarts** during verification, and account/media
+preservation. The schema remained current; **no migrations were applied**.
+
+The private recovery set is
+`/srv/nhcemeteries/backups/20261130T203409Z-56d244894a5c-84555db7`.
+The corresponding staging directory retains `verification.json`, including the
+release identity, image digest and preservation results. This deployment
+covered **hosted TEST only**; local TEST was not rebuilt.
+
+### Shared-deed checks after 56d2448 deployment
+
+Signed-in Chrome was fully reloaded and confirmed **56d2448**, built
+**2026-11-30T20:34:09Z**, in the TEST version control. In **People and ownership
+→ Gravesite deeds**, both Trinity **G-1** (**G-001**) and **G-2** (**G-002**)
+still listed `Deed Signed_Irlbacher.pdf`, showed **Deed on file**, and displayed
+**Applies to: G-001, G-002**.
+
+**View** from each gravesite opened and rendered the same one-page PDF in the
+preview. Its visible title and plot description identified G1 and G2. Both
+previews offered **Download PDF**. This was a read-only browser check: no
+uploads, link changes, ownership edits or exception edits were made. Downloads
+were not compared byte for byte, and live unlink/relink was not exercised.
+The existing deed and both associations remain on TEST.
+[Release-status record](release-status.md#november-30-2026-56d2448-deployed-and-shared-deed-rechecked)
 
 ## November 30, 2026: shared-deed deployment
 

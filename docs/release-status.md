@@ -14,9 +14,45 @@ and is deployed in the v0.3.0-based main revision recorded below. Publication an
 exact-tag deployment follow [the release policy](adr/0016-versioned-releases.md#november-9-2026-current-release-policy);
 a package bump alone does not establish deployment.
 
+## November 30, 2026: 56d2448 deployed and shared deed rechecked
+
+Hosted TEST advanced from `19e2c67` to version **0.3.0** at main commit
+**`56d244894a5c98d6cd564d16b86933266bac755f`**, built
+**`2026-11-30T20:34:09Z`**. The intervening
+[PR #934](https://github.com/scpeterson/CemeteryMapping/pull/934) documents the
+earlier deployment and shared-deed verification.
+[Main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46506521655)
+passed before this deployment.
+
+### Deployment verification for 56d2448
+
+Database, application/settings and media backups were validated before cutover.
+Candidate and live health passed on the selected commit/build. The deployer
+verified **219 runtime files**, recorded **zero API restarts** during
+verification, and confirmed account/media preservation. **No schema migration
+was needed or applied.**
+[Deployment and recovery record](hosted-test.md#november-30-2026-56d2448-deployment)
+
+This operation covered **hosted TEST only**; local TEST was not rebuilt or
+verified. Merging this documentation does not redeploy either runtime.
+
+### Shared-deed verification for 56d2448
+
+After a full reload, signed-in Chrome confirmed the deployed revision/build.
+Trinity **G-1** (**G-001**) and **G-2** (**G-002**) each retained the Irlbacher
+PDF under **People and ownership → Gravesite deeds**, with **Deed on file**
+checked and **Applies to: G-001, G-002** displayed. **View** successfully
+rendered the same one-page deed from **each gravesite**, including its G1/G2
+plot description.
+
+This browser check changed no records. The deed and both associations remain
+on TEST. Download controls were present; byte-for-byte download comparison and
+live unlink/relink were not performed.
+[Detailed browser results](hosted-test.md#shared-deed-checks-after-56d2448-deployment)
+
 ## November 30, 2026: shared deeds deployed and verified on hosted TEST
 
-Hosted TEST runs version **0.3.0** at merged main commit
+Hosted TEST was deployed at version **0.3.0** on merged main commit
 **`19e2c67105ac087754c5ddf32291121505f4b84e`**, built
 **`2026-11-30T20:03:16Z`**. The release includes shared deeds
 ([PR #933](https://github.com/scpeterson/CemeteryMapping/pull/933)), scanner PDF
