@@ -18,7 +18,8 @@ export const budgets = [
 // One additional KiB for the lazy gravesite exception editor and summary.
 // One additional KiB for the lazy gravesite deed uploader and download list.
 // Half a KiB for the authenticated deed preview dialog.
-export const totalJavaScriptGzipBudgetKilobytes = 704.5;
+// Half a KiB for shared-deed selection, coverage, and association controls.
+export const totalJavaScriptGzipBudgetKilobytes = 705;
 // Keep the historical map runtime in core, but credit all upstream growth.
 // ADR 0209: the former 12 KiB allowance is now a reporting threshold only.
 // Credit applies only to named map vendor/worker assets, never application code.
