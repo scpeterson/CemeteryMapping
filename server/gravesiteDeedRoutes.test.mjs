@@ -36,10 +36,10 @@ test("deeds use scoped access, audited private storage, and attachment downloads
         release() {},
         async query(sql, values) {
           queries.push(sql.trim());
-          if (sql.includes("FOR UPDATE")) return { rows: values[1] === graveId ? [{ id: graveId }] : [] };
+          if (sql.includes("FOR UPDATE")) return { rows: values[1] === graveId ? [{ id: graveId, gravesite_id: "G-001" }] : [] };
           if (sql.includes("INSERT INTO media_assets")) {
             const [id, cemetery, storage_key, , filename] = values;
-            asset = { id, cemetery, storage_key, filename };
+            asset = { id, cemetery, storage_key, filename, appliesTo: [{ id: graveId, label: "G-001" }] };
           }
           if (sql.includes("INSERT INTO gravesite_media_assets")) link = values;
           return { rows: [] };
@@ -55,8 +55,9 @@ test("deeds use scoped access, audited private storage, and attachment downloads
   };
   const pass = (_req, _res, next) => next();
   registerGravesiteDeedRoutes({
-    get(path, ...handlers) { routes[path.endsWith(":deedId") ? "download" : "list"] = handlers; },
-    post(_path, ...handlers) { routes.upload = handlers; },
+    get(path, ...handlers) { if (!path.endsWith("/available")) routes[path.endsWith(":deedId") ? "download" : "list"] = handlers; },
+    post(path, ...handlers) { if (!path.endsWith("/link")) routes.upload = handlers; },
+    delete() {},
   }, { express: { raw: () => pass }, pool, requireReader: pass, requireCemeteryAdmin: pass, uploadRoot });
 
   async function call(action, user, params = {}) {

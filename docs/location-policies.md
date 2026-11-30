@@ -56,6 +56,14 @@ ownership access for the cemetery.
 Cemetery and system administrators can add a PDF up to 25 MiB for a gravesite
 they administer. Choose the file in **Deed PDF**, then select **Upload deed**.
 
+One PDF can cover multiple gravesites. Open another gravesite, select **Link
+existing deed**, choose a document from the same cemetery, then select **Link to
+this gravesite**. **Applies to** lists all current gravesite links. **Remove from
+this gravesite** removes only that association; it preserves the PDF and its
+other links. Even after removing its last link, an administrator can find the
+PDF through **Link existing deed** and link it again. These actions do not change
+ownership records or approved exceptions.
+
 When an uploaded deed contains an exception, identify the deed and the relevant
 provision in that rule's **Written approval reference**. If the gravesite has no
 PDF, a new exception defaults to **No deed available** when the field is left
