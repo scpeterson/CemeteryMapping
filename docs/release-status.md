@@ -14,6 +14,44 @@ and is deployed in the v0.3.0-based main revision recorded below. Publication an
 exact-tag deployment follow [the release policy](adr/0016-versioned-releases.md#november-9-2026-current-release-policy);
 a package bump alone does not establish deployment.
 
+## November 30, 2026: shared deeds deployed and verified on hosted TEST
+
+Hosted TEST runs version **0.3.0** at merged main commit
+**`19e2c67105ac087754c5ddf32291121505f4b84e`**, built
+**`2026-11-30T20:03:16Z`**. The release includes shared deeds
+([PR #933](https://github.com/scpeterson/CemeteryMapping/pull/933)), scanner PDF
+header acceptance ([PR #932](https://github.com/scpeterson/CemeteryMapping/pull/932)),
+and ownership-tab deed controls with PDF previews
+([PR #931](https://github.com/scpeterson/CemeteryMapping/pull/931)).
+
+### Deployment checks
+
+The deployment report records the previous running revision as `7da3b2d`.
+Validated database, settings/application and media backups preceded cutover.
+Candidate and live health checks passed on the selected revision. The deployer
+verified **219 runtime files**, **zero API restarts** during verification, and
+account/media preservation. **No schema migration was needed or applied.**
+[Deployment and recovery record](hosted-test.md#november-30-2026-shared-deed-deployment)
+
+This operation deployed **hosted TEST only**. Local TEST was not rebuilt or
+verified in this operation. Merging these documentation changes does not
+redeploy either runtime.
+
+### Shared-deed checks
+
+Signed-in Chrome verified the real Irlbacher deed through hosted TEST's
+**People and ownership → Gravesite deeds**. TEST initially had no available
+deed PDFs, so the administrator uploaded the PDF once to Trinity **G-1**
+(**G-001**), then used **Link existing deed** on **G-2** (**G-002**). The saved
+document displayed **Applies to: G-001, G-002**. **View** rendered the same
+one-page deed from each gravesite, including its G1/G2 plot description.
+Following a full reload, G-1 retained both associations and reopened the PDF.
+
+The deed and both links remain on TEST. Ownership and approved exceptions were
+not edited. The preview download control was present, but byte-for-byte download
+comparison and live unlink/relink were outside this browser verification.
+[Detailed browser results](hosted-test.md#shared-deed-browser-verification)
+
 ## November 28, 2026: d60ff76 deployed to local and hosted TEST
 
 Both TEST environments advanced from `d85e36f` to version **0.3.0** at main
