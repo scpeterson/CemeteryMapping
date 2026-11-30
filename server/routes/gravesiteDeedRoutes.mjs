@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { setAuditContext } from "../auditContext.mjs";
+import { setAuditContext, withAuditContext } from "../auditContext.mjs";
 import { canViewOwnershipForCemetery } from "../auth.mjs";
 import { optionalText, validateUuid } from "../inputValidation.mjs";
 import { canManagePolicy } from "../locationPolicyAdministration.mjs";
@@ -7,16 +7,22 @@ import { stageMediaFile } from "../media/uploadStorage.mjs";
 import { BadRequestError } from "../requestValidation.mjs";
 
 const collection = "/api/cemeteries/:cemeteryId/grave-spaces/:id/deeds";
+const deedFields = `asset.id, asset.original_filename AS filename, asset.storage_key,
+  COALESCE((SELECT json_agg(json_build_object('id', g.id, 'label', g.gravesite_id) ORDER BY g.gravesite_id)
+    FROM gravesite_media_assets AS links JOIN gravesites AS g ON g.id = links.gravesite_uuid
+    WHERE links.media_asset_id = asset.id AND g.cemetery_id = asset.cemetery_id
+      AND g.deleted_at IS NULL AND links.deleted_at IS NULL AND links.status = 'linked'), '[]'::json) AS "appliesTo"`;
+const deedAssetFilter = `asset.deleted_at IS NULL AND asset.status = 'linked'
+    AND asset.asset_type = 'document' AND asset.content_type = 'application/pdf'
+    AND asset.file_url LIKE '/api/cemeteries/%/grave-spaces/%/deeds/%'`;
 const deedQuery = `
-  SELECT asset.id, asset.original_filename AS filename, asset.storage_key
+  SELECT ${deedFields}
   FROM gravesites AS grave
   JOIN gravesite_media_assets AS link ON link.gravesite_uuid = grave.id
   JOIN media_assets AS asset ON asset.id = link.media_asset_id AND asset.cemetery_id = grave.cemetery_id
   WHERE grave.cemetery_id = $1 AND grave.id = $2 AND grave.deleted_at IS NULL
     AND link.deleted_at IS NULL AND link.status = 'linked'
-    AND asset.deleted_at IS NULL AND asset.status = 'linked'
-    AND asset.asset_type = 'document' AND asset.content_type = 'application/pdf'
-    AND asset.file_url LIKE '/api/cemeteries/%/grave-spaces/%/deeds/%'
+    AND ${deedAssetFilter}
 `;
 
 export async function hasGravesiteDeed(pool, cemeteryId, graveId) {
@@ -47,7 +53,7 @@ async function storeDeed(pool, uploadRoot, cemeteryId, graveId, filename, bytes,
   try {
     await client.query("BEGIN");
     const grave = await client.query(
-      "SELECT id FROM gravesites WHERE cemetery_id = $1 AND id = $2 AND deleted_at IS NULL FOR UPDATE",
+      "SELECT id, gravesite_id FROM gravesites WHERE cemetery_id = $1 AND id = $2 AND deleted_at IS NULL FOR UPDATE",
       [cemeteryId, graveId],
     );
     if (!grave.rows.length) {
@@ -68,7 +74,7 @@ async function storeDeed(pool, uploadRoot, cemeteryId, graveId, filename, bytes,
     await staged.publish();
     commitAttempted = true;
     await client.query("COMMIT");
-    return { id, filename };
+    return { id, filename, appliesTo: [{ id: graveId, label: grave.rows[0].gravesite_id }] };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     if (!commitAttempted) await staged?.discard();
@@ -76,6 +82,30 @@ async function storeDeed(pool, uploadRoot, cemeteryId, graveId, filename, bytes,
   } finally {
     client.release();
   }
+}
+
+// Linking changes only the document association, never ownership or policy exceptions.
+export async function changeGravesiteDeedLink(pool, { cemeteryId, graveId, deedId, user, remove = false, source = "api" }) {
+  if (!canUploadGravesiteDeed(user, cemeteryId)) throw new Error("Forbidden");
+  return withAuditContext(pool, { actorUser: user, source, reason: remove ? "Unlink gravesite deed" : "Link existing gravesite deed" }, async (client, rollback) => {
+    const grave = await client.query("SELECT id FROM gravesites WHERE cemetery_id = $1 AND id = $2 AND deleted_at IS NULL FOR UPDATE", [cemeteryId, graveId]);
+    if (!grave.rows.length) return rollback(false);
+    const asset = await client.query(`SELECT asset.id FROM media_assets AS asset
+      WHERE asset.cemetery_id = $1 AND asset.id = $2 AND ${deedAssetFilter} FOR UPDATE`, [cemeteryId, deedId]);
+    if (!asset.rows.length) return rollback(false);
+    if (remove) {
+      await client.query(`UPDATE gravesite_media_assets SET deleted_at = now(), deleted_by = $3,
+        delete_reason = 'Removed from this gravesite'
+        WHERE media_asset_id = $1 AND gravesite_uuid = $2 AND deleted_at IS NULL`, [deedId, graveId, user.id]);
+    } else {
+      await client.query(`INSERT INTO gravesite_media_assets (media_asset_id, gravesite_uuid, linked_by_app_user_id)
+        VALUES ($1, $2, $3) ON CONFLICT (media_asset_id, gravesite_uuid) DO UPDATE
+        SET deleted_at = NULL, deleted_by = NULL, delete_reason = NULL, status = 'linked',
+          linked_by_app_user_id = EXCLUDED.linked_by_app_user_id, linked_at = now()
+        WHERE gravesite_media_assets.deleted_at IS NOT NULL OR gravesite_media_assets.status <> 'linked'`, [deedId, graveId, user.id]);
+    }
+    return true;
+  });
 }
 
 export function registerGravesiteDeedRoutes(app, { express, pool, requireReader, requireCemeteryAdmin, uploadRoot }) {
@@ -100,11 +130,35 @@ export function registerGravesiteDeedRoutes(app, { express, pool, requireReader,
   app.get(collection, requireReader, canRead, async (_request, response, next) => {
     try {
       const { rows } = await pool.query(`${deedQuery} ORDER BY asset.uploaded_at DESC, asset.id`, response.locals.deedScope);
-      response.json(rows.map(({ id, filename }) => ({ id, filename })));
+      response.json(rows.map(({ id, filename, appliesTo }) => ({ id, filename, appliesTo })));
     } catch (error) {
       next(error);
     }
   });
+
+  // Only editors can browse other deeds in this cemetery, including unlinked deeds.
+  app.get(`${collection}/available`, requireCemeteryAdmin, authorize(canUploadGravesiteDeed), async (_request, response, next) => {
+    try {
+      const [cemeteryId, graveId] = response.locals.deedScope;
+      const { rows } = await pool.query(`SELECT ${deedFields} FROM media_assets AS asset
+        WHERE asset.cemetery_id = $1 AND ${deedAssetFilter}
+          AND EXISTS (SELECT 1 FROM gravesites WHERE cemetery_id = $1 AND id = $2 AND deleted_at IS NULL)
+        ORDER BY asset.uploaded_at DESC, asset.id`, [cemeteryId, graveId]);
+      response.json(rows.map(({ id, filename, appliesTo }) => ({ id, filename, appliesTo })));
+    } catch (error) { next(error); }
+  });
+
+  for (const method of ["post", "delete"]) {
+    app[method](`${collection}/:deedId/link`, requireCemeteryAdmin, authorize(canUploadGravesiteDeed), async (request, response, next) => {
+      try {
+        const [cemeteryId, graveId] = response.locals.deedScope;
+        const deedId = validateUuid(request.params.deedId, "Deed");
+        const changed = await changeGravesiteDeedLink(pool, { cemeteryId, graveId, deedId, user: request.user, remove: method === "delete" });
+        if (!changed) return response.status(404).json({ error: "Gravesite or deed not found" });
+        response.json({ linked: method === "post" });
+      } catch (error) { next(error); }
+    });
+  }
 
   app.get(`${collection}/:deedId`, requireReader, canRead, async (request, response, next) => {
     try {
