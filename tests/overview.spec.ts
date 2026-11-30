@@ -142,16 +142,20 @@ test("leaving a marker overview aborts its pending summary request", async ({ pa
 });
 
 for (const canManageExceptions of [false, true]) {
-  test(`gravesite overview shows plot exceptions with admin editing ${canManageExceptions ? "enabled" : "hidden"}`, async ({ page }) => {
+  test(`gravesite overview summarizes exceptions and ownership editing is ${canManageExceptions ? "enabled" : "hidden"}`, async ({ page }) => {
     await overviewFixture(page);
     const uuid = "55555555-5555-4555-8555-555555555555";
     let hasDeedDocument = false;
+    const grave = overviewGrave("A-TEST");
+    const owners = grave.owners.map(owner => ({ ...owner, deedOnFile: false, deedRegisterOnFile: false }));
     await page.route(gravePath("A-TEST"), route => route.fulfill({ json: {
-      ...overviewGrave("A-TEST"), uuid, canManageExceptions, canUploadDeeds: canManageExceptions, hasDeedDocument,
+      ...grave, owners, uuid, canManageExceptions, canUploadDeeds: canManageExceptions, hasDeedDocument,
       locationPolicies: { casket_or_two_urns: true },
       approvedExceptions: { burial: { ashesOnly: 3, ashesWithCasket: 0 }, markerWidth: 36 },
     } }));
     await page.route(`**/api/cemeteries/${cemeteryId}/grave-spaces/${uuid}/deeds`, route => route.fulfill({ json: [] }));
+    await page.route(`**/api/cemeteries/${cemeteryId}/grave-spaces/${uuid}/deeds/${uuid}`, route =>
+      route.fulfill({ contentType: "application/pdf", body: "%PDF-1.7\n%%EOF" }));
     await page.route(`**/api/cemeteries/${cemeteryId}/grave-spaces/${uuid}/deeds?*`, route => {
       hasDeedDocument = true;
       return route.fulfill({ status: 201, json: { id: uuid, filename: "Deed.pdf" } });
@@ -168,10 +172,15 @@ for (const canManageExceptions of [false, true]) {
     });
     await page.goto("/");
     await select(page, "A-TEST");
-    const exceptions = overview(page).getByRole("region", { name: "Approved exceptions", exact: true });
-    await expect(exceptions).toContainText("Up to 3 sets of ashes");
-    await expect(exceptions).toContainText("36 inches");
-    const deeds = overview(page).getByRole("region", { name: "Gravesite deeds" });
+    const summary = overview(page).getByRole("region", { name: "Approved exceptions", exact: true });
+    await expect(summary).toContainText("Up to 3 sets of ashes");
+    await expect(summary).toContainText("36 inches");
+    await expect(overview(page).getByRole("region", { name: "Gravesite deeds" })).toHaveCount(0);
+    await expect(summary.getByRole("button", { name: "Edit approved exceptions" })).toHaveCount(0);
+    await summary.getByRole("button", { name: "View deed and approvals" }).click();
+    const ownership = page.getByRole("tabpanel", { name: "People and ownership" });
+    const exceptions = ownership.getByRole("region", { name: "Approved exceptions", exact: true });
+    const deeds = ownership.getByRole("region", { name: "Gravesite deeds" });
     await expect(deeds).toContainText("No deed available");
     const edit = exceptions.getByRole("button", { name: "Edit approved exceptions" });
     if (!canManageExceptions) {
@@ -193,7 +202,14 @@ for (const canManageExceptions of [false, true]) {
     await deeds.getByLabel("Deed PDF").setInputFiles({ name: "Deed.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7\n%%EOF") });
     await deeds.getByRole("button", { name: "Upload deed" }).click();
     await expect(deeds.getByRole("checkbox", { name: "Deed on file", exact: true })).toBeChecked();
-    await page.getByRole("tab", { name: "People and ownership" }).click();
-    await expect(page.getByRole("checkbox", { name: "Deed on file", exact: true }).first()).toBeChecked();
+    await expect(ownership.getByRole("checkbox", { name: "Deed on file", exact: true }).first()).toBeChecked();
+    const viewDeed = deeds.getByRole("button", { name: "View Deed.pdf", exact: true });
+    await viewDeed.click();
+    const preview = page.getByRole("dialog", { name: "Deed preview" });
+    await expect(preview.locator('iframe[title="Deed.pdf"]')).toHaveAttribute("src", /^blob:/);
+    await expect(preview.getByRole("link", { name: "Download PDF" })).toHaveAttribute("download", "Deed.pdf");
+    await page.keyboard.press("Escape");
+    await expect(preview).toHaveCount(0);
+    await expect(viewDeed).toBeFocused();
   });
 }
