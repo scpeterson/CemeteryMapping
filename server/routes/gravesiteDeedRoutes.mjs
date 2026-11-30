@@ -31,7 +31,7 @@ export function canUploadGravesiteDeed(user, cemeteryId) {
 export function validateDeedUpload(filename, bytes) {
   const name = optionalText(filename, "Deed filename", 255);
   if (!name || !/^[^/\\\p{Cc}]+\.pdf$/iu.test(name) || !Buffer.isBuffer(bytes)
-      || !/^%PDF-\d\.\d(?:\r|\n)/u.test(bytes.subarray(0, 10).toString("latin1"))
+      || !/^%PDF-\d\.\d(?:[\t ]|\r|\n)/u.test(bytes.subarray(0, 10).toString("latin1"))
       || !/%%EOF\s*$/u.test(bytes.subarray(-1024).toString("latin1"))) {
     throw new BadRequestError("Choose a PDF deed file.");
   }
