@@ -42,11 +42,19 @@ The Section F rule prohibiting active gravesites still applies.
 
 ## Gravesite deeds
 
-Open a gravesite's **Overview** and use **Gravesite deeds** to upload a PDF
-(up to 25 MiB). Cemetery and system administrators can upload for cemeteries
-they administer. Users with ownership access can see and download the deeds
-for that cemetery. The deeds also appear alongside the exception forms in
-**Admin → Policies** under **Gravesite exceptions**.
+The gravesite **Overview** summarizes approved burial and marker exceptions.
+Select **View deed and approvals**, when available, to open **People and
+ownership**. Authorized administrators can add or edit exceptions there under
+**Approved exceptions**. The same editors and deed controls are available in
+**Admin → Policies → Gravesite exceptions**.
+
+Under **Gravesite deeds**, select **View** beside a PDF to read it in a pop-up.
+Use **Close** or Escape to return. Choose **Download PDF** inside the preview
+or **Download** beside the file to save a copy. Viewing and downloading require
+ownership access for the cemetery.
+
+Cemetery and system administrators can add a PDF up to 25 MiB for a gravesite
+they administer. Choose the file in **Deed PDF**, then select **Upload deed**.
 
 When an uploaded deed contains an exception, identify the deed and the relevant
 provision in that rule's **Written approval reference**. If the gravesite has no

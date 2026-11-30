@@ -54,3 +54,35 @@
 .gravesite-policy-card > button {
   margin-top: var(--space-3);
 }
+
+.gravesite-deed-list li,
+.deed-preview > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.deed-preview {
+  width: min(900px, calc(100% - 2rem));
+  padding: var(--space-3);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+}
+
+.deed-preview > header {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.deed-preview h3 {
+  margin: 0;
+}
+
+.deed-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(72dvh, 850px);
+  margin-top: var(--space-2);
+  border: 1px solid var(--panel-border);
+}

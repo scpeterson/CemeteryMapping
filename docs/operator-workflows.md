@@ -62,9 +62,19 @@ Selecting a gravesite or marker opens its read-only `Overview`, including when s
 
 Gravesite previews use photos from linked monuments and identify the monument shown. Select the photo to enlarge it, then use Close photo or Escape to return. Photo ordering follows the gallery: primary photos first, then newest capture date (or upload date when capture date is absent), then display order. A legacy marker photo URL is a fallback when no photo assets exist.
 
-Use `View burial records` or `View ownership records` to open People, or select an associated marker to open its Overview. Marker overviews group people and current owners by linked gravesite. Explicit marker-to-burial links determine the displayed people when available; otherwise the summary labels them as people in linked gravesites. A failure to load linked records shows an error and Retry instead of claiming that no records exist.
+Use `View burial records` or `View ownership records` to open **People and ownership**, or select an associated marker to open its Overview. Marker overviews group people and current owners by linked gravesite. Explicit marker-to-burial links determine the displayed people when available; otherwise the summary labels them as people in linked gravesites. A failure to load linked records shows an error and Retry instead of claiming that no records exist.
 
-Editing remains in the detailed views: use `Location` for the gravesite record and lot assignment, `People` for burials/ownership, `Monuments` for gravesite markers/photos, and a marker's `Details` tab for its editing and relationship controls. Saving within these views keeps the current tab. Ownership visibility and editing permissions still apply.
+Editing remains in the detailed views: use `Location` for the gravesite record and lot assignment, **People and ownership** for burial and ownership records, `Monuments` for gravesite markers/photos, and a marker's `Details` tab for its editing and relationship controls. Saving within these views keeps the current tab. Ownership visibility and editing permissions still apply.
+
+### Viewing Gravesite Deeds and Approved Exceptions
+
+Review the approved burial and marker exceptions on **Overview**. Select
+**View deed and approvals** when available, or open **People and ownership**
+directly. Under **Gravesite deeds**, use **View** to read a deed PDF in a pop-up
+or **Download** to save it. A successful upload automatically checks
+**Deed on file** for the gravesite. Cemetery and system administrators can use
+the same tab to upload deeds and edit approved exceptions within their access.
+See [gravesite deed and approval instructions](location-policies.md#gravesite-deeds).
 
 ### Adding a Burial to an Existing Gravesite
 
@@ -73,7 +83,7 @@ administrator for that cemetery (or a system administrator) can record a burial
 in a purchased gravesite without transferring the deed.
 
 1. Select the existing gravesite and confirm its cemetery and record ID.
-2. Open **People** and check existing burials. If the same person already has a
+2. Open **People and ownership** and check existing burials. If the same person already has a
    pre-need record, edit that record instead of creating another.
 3. Select **Add burial**. Under **Person to record**, choose a current deed holder
    to prefill their name, or leave **Enter a new person** selected for a family

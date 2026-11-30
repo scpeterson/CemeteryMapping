@@ -192,7 +192,8 @@ export function GraveDetailPanel({
             onShowMonuments={() => { setActiveTab("monuments"); document.getElementById("grave-detail-tab-monuments")?.focus(); }}
           />
           {grave.uuid && (grave.approvedExceptions || canViewOwnership) && <Suspense fallback={null}>
-            <GraveExceptions key={grave.uuid} grave={grave} canViewOwnership={canViewOwnership} onSaved={() => onRetry?.({ preserveCurrent: true })} />
+            <GraveExceptions key={grave.uuid} grave={grave} canViewOwnership={canViewOwnership} onSaved={() => onRetry?.({ preserveCurrent: true })}
+              onShowApprovals={() => { setActiveTab("people"); document.getElementById("grave-detail-tab-people")?.focus(); }} />
           </Suspense>}
           </> : null}
 
@@ -225,6 +226,10 @@ export function GraveDetailPanel({
               ) : null}
             </section>
           ) : null}
+
+          {grave.uuid && (canViewOwnership || grave.canManageExceptions) && <Suspense fallback={null}>
+            <GraveExceptions key={grave.uuid} grave={grave} canViewOwnership={canViewOwnership} onSaved={() => onRetry?.({ preserveCurrent: true })} />
+          </Suspense>}
 
           <section className="detail-section">
             <div className="section-title burial-section-title">
