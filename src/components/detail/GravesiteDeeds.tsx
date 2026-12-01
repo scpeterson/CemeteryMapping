@@ -5,7 +5,7 @@ import { apiBaseUrl } from "../../config/environment";
 
 type Deed = { id: string; filename: string; appliesTo?: { id: string; label: string }[] };
 
-function DeedPreview({ filename, url, onClose }: { filename: string; url: string; onClose: () => void }) {
+export function DeedPreview({ filename, url, onClose }: { filename: string; url: string; onClose: () => void }) {
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   useEffect(() => {

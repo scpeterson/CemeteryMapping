@@ -64,6 +64,12 @@ other links. Even after removing its last link, an administrator can find the
 PDF through **Link existing deed** and link it again. These actions do not change
 ownership records or approved exceptions.
 
+To prepare ownership information from an uploaded deed, use **Record deed or
+transfer → Entry method → Review uploaded deed**. Extraction fills an editable
+draft only after **Fill draft for review**; review confirmation and the normal
+Save action are required to record ownership. Manual entry remains available.
+See [deed-assisted ownership entry](operator-workflows.md#enter-ownership-from-an-uploaded-deed).
+
 When an uploaded deed contains an exception, identify the deed and the relevant
 provision in that rule's **Written approval reference**. If the gravesite has no
 PDF, a new exception defaults to **No deed available** when the field is left

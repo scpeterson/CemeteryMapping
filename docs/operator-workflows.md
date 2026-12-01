@@ -513,6 +513,48 @@ Lot containment may be spatially inferred for review, but gravesite polygons and
 
 `power-user` and `cemetery-admin` users can record ownership events only for assigned cemeteries. `admin` users can record ownership events for any cemetery. Readers cannot see this form.
 
+### Enter ownership from an uploaded deed
+
+**Record deed or transfer** keeps **Entry method → Enter manually** as the default.
+To use a PDF, first upload or link it under **Gravesite deeds**, then open the
+ownership form and select **Entry method → Review uploaded deed**. Users must
+have ownership-editing access to the cemetery and the PDF must be linked to the
+selected gravesite.
+
+1. Choose **Uploaded deed** and select **Extract information**. Searchable text
+   is read directly; scanned pages use local OCR. Extraction does not save any
+   ownership or document links.
+2. Review the holder, mailing-address and plot text, warnings, and **Extracted
+   source text**. **View source deed** opens the original PDF for comparison.
+3. Select **Fill draft for review**. This replaces the draft's owner/deed fields
+   with suggestions. Edit each person's name and mailing address, enter the
+   effective date if unresolved, and confirm the **Applies to** scope and gravesites.
+   Existing PDF associations suggest a list of gravesites; they do not establish
+   legal ownership. An abbreviated joint surname, signature dates, ownership
+   shares and unclear fields must be resolved by the reviewer.
+4. If current ownership already exists or a possible owner match appears, decide
+   whether to cancel and use **Edit ownership** to correct that record. A new
+   event should represent the actual ownership history; extraction does not
+   deduplicate or overwrite existing parties automatically.
+5. Check **I checked the owners, mailing address, effective date and gravesites
+   against the deed**, then use **Record ownership** (or **Save ownership** in
+   an existing event). The normal validation, permissions and audit history apply.
+   The PDF and its associations remain separate from ownership rights.
+
+Extraction currently supports labeled English-language deed forms, up to five
+pages and 25 MiB, and can take up to two minutes. Unrecognized layouts still show
+source text and warnings. Missing, unclear or failed extraction leaves manual
+entry available; it never selects an effective date from competing signatures.
+Text from a deed is treated as source evidence, not application instructions.
+
+The server runs Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and Tesseract with
+English language data locally; no external AI/OCR service receives deeds. The
+hosted API Dockerfile includes these packages. On a local macOS development
+host install them with `brew install poppler tesseract` and restart the API with
+those executables on its PATH. Native work is limited to two simultaneous
+reviews, bounded subprocess time/output, and private temporary files removed
+after processing. If tools are unavailable, the API offers manual entry instead.
+
 For an unsold lot or gravesite, record a `Deed (new or historical)` when rights are first issued or when documenting an old deed that was not previously in the system. The recorded-at timestamp shows when the entry was added to the application, while the effective date preserves when the deed originally took effect. For a transfer of one or more gravesites from a larger lot, choose `Listed gravesites` and enter the specific gravesite IDs. For a transfer of an entire lot, choose `This whole lot`; the lot-level right will appear when viewing each gravesite in that lot.
 
 ### Audit Log Review

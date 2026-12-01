@@ -56,7 +56,7 @@ test("deeds use scoped access, audited private storage, and attachment downloads
   const pass = (_req, _res, next) => next();
   registerGravesiteDeedRoutes({
     get(path, ...handlers) { if (!path.endsWith("/available")) routes[path.endsWith(":deedId") ? "download" : "list"] = handlers; },
-    post(path, ...handlers) { if (!path.endsWith("/link")) routes.upload = handlers; },
+    post(path, ...handlers) { if (!path.endsWith("/link") && !path.endsWith("/review")) routes.upload = handlers; },
     delete() {},
   }, { express: { raw: () => pass }, pool, requireReader: pass, requireCemeteryAdmin: pass, uploadRoot });
 
