@@ -52,6 +52,9 @@ try {
   docker(["exec", name, "node", "--input-type=module", "-e", `
     import { readFileSync, statSync } from 'node:fs';
     import assert from 'node:assert/strict';
+    import { execFileSync } from 'node:child_process';
+    for (const tool of ['pdfinfo', 'pdftotext', 'pdftoppm']) execFileSync(tool, ['-v'], { stdio: 'ignore' });
+    assert.match(execFileSync('tesseract', ['--list-langs'], { encoding: 'utf8' }), /eng/);
     const file = '/app/db/env/test.env';
     const stat = statSync(file);
     assert.equal(process.getuid(), 1000, 'API must run as node');

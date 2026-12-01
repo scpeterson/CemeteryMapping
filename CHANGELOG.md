@@ -6,6 +6,11 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ### Added and improved
 
+- Add optional **Review uploaded deed** alongside manual ownership entry. Local
+  PDF text extraction/OCR suggests holders and mailing details for an editable,
+  explicitly reviewed draft. Extraction makes no ownership changes and flags
+  uncertain fields, possible existing owners and gravesite scope for review.
+
 - Add scoped cemetery/section/block policy inheritance and Admin → Policies with
   previews, scoped editing authority and attributed history (PRs #880–#882,
   migrations 521–522). Failed policy loads offer Retry and block dependent saves.

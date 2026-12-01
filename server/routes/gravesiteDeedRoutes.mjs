@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { join } from "node:path";
+import { extractDeedText } from "../deeds/extractPdf.mjs";
+import { suggestDeedOwnership } from "../deeds/ownershipSuggestions.mjs";
 import { setAuditContext, withAuditContext } from "../auditContext.mjs";
 import { canViewOwnershipForCemetery } from "../auth.mjs";
 import { optionalText, validateUuid } from "../inputValidation.mjs";
@@ -108,7 +111,7 @@ export async function changeGravesiteDeedLink(pool, { cemeteryId, graveId, deedI
   });
 }
 
-export function registerGravesiteDeedRoutes(app, { express, pool, requireReader, requireCemeteryAdmin, uploadRoot }) {
+export function registerGravesiteDeedRoutes(app, { express, pool, requireReader, requireCemeteryAdmin, uploadRoot, extractText = extractDeedText }) {
   function authorize(permission) {
     return (request, response, next) => {
       try {
@@ -159,6 +162,23 @@ export function registerGravesiteDeedRoutes(app, { express, pool, requireReader,
       } catch (error) { next(error); }
     });
   }
+
+  // Read-only extraction requires the same scoped ownership access as the PDF itself.
+  app.post(`${collection}/:deedId/review`, requireReader, canRead, async (request, response, next) => {
+    const controller = new AbortController();
+    const cancel = () => { if (!response.writableEnded) controller.abort(); };
+    response.once("close", cancel);
+    try {
+      const id = validateUuid(request.params.deedId, "Deed");
+      const { rows: [deed] } = await pool.query(`${deedQuery} AND asset.id = $3`, [...response.locals.deedScope, id]);
+      if (!deed || !/^[0-9a-f-]{36}\.pdf$/iu.test(deed.storage_key)) return response.status(404).json({ error: "Deed not found" });
+      const extracted = await extractText(join(uploadRoot, deed.storage_key), { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      response.json({ deedId: deed.id, filename: deed.filename, appliesTo: deed.appliesTo ?? [],
+        method: extracted.method, pages: extracted.pages, ...suggestDeedOwnership(extracted.text) });
+    } catch (error) { if (!controller.signal.aborted) next(error); }
+    finally { response.off("close", cancel); }
+  });
 
   app.get(`${collection}/:deedId`, requireReader, canRead, async (request, response, next) => {
     try {

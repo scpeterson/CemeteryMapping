@@ -46,7 +46,14 @@ test("shared deeds remain private, support unlink/relink, and preserve other gra
     let role = "admin";
     const pass = (_req, _res, next) => next();
     app.use((req, _res, next) => { req.user = { id: userId, role, cemeteryAccess: [{ cemeteryId: cemetery, canEdit: true }] }; next(); });
-    registerGravesiteDeedRoutes(app, { express, pool, requireReader: pass, requireCemeteryAdmin: pass, uploadRoot });
+    let extractionCalls = 0;
+    registerGravesiteDeedRoutes(app, { express, pool, requireReader: pass, requireCemeteryAdmin: pass, uploadRoot,
+      extractText: async path => {
+        extractionCalls++;
+        assert.equal(path, join(uploadRoot, `${deed}.pdf`));
+        return { text: "Grantee: Jane Smith\nAddress: 10 Main St, Test City PA 15000\nDeed date: 2021-03-23", method: "text", pages: 1 };
+      },
+    });
     app.use((error, _req, res, next) => { void next; res.status(error.status ?? 500).json({ error: error.message }); });
     server = app.listen(0, "127.0.0.1");
     await new Promise(resolve => server.once("listening", resolve));
@@ -58,6 +65,22 @@ test("shared deeds remain private, support unlink/relink, and preserve other gra
       assert.equal((await fetch(`${url(second)}/available`)).status, 403);
       assert.equal((await change(first, "DELETE")).status, 403);
     }
+    role = "reader";
+    assert.equal((await fetch(`${url(first)}/${deed}/review`, { method: "POST" })).status, 403);
+    assert.equal(extractionCalls, 0);
+    role = "admin";
+    assert.equal((await fetch(`${url(second)}/${deed}/review`, { method: "POST" })).status, 404);
+    assert.equal((await fetch(`${url(outsider, otherCemetery)}/${deed}/review`, { method: "POST" })).status, 404);
+    assert.equal(extractionCalls, 0);
+    role = "power-user";
+    const reviewed = await fetch(`${url(first)}/${deed}/review`, { method: "POST" });
+    assert.equal(reviewed.status, 200);
+    assert.equal(reviewed.headers.get("cache-control"), "private, no-store");
+    const suggestions = await reviewed.json();
+    assert.equal(suggestions.owners[0].firstName, "Jane");
+    assert.equal(suggestions.effectiveDate, "2021-03-23");
+    assert.equal(suggestions.storage_key, undefined);
+    assert.equal(extractionCalls, 1);
     role = "admin";
     assert.equal((await change(outsider, "POST", otherCemetery)).status, 404);
     assert.equal((await change(outsider)).status, 404);
