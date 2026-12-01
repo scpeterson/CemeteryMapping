@@ -4,6 +4,8 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-01
+
 ### Added and improved
 
 - Add optional **Review uploaded deed** alongside manual ownership entry. Local
@@ -43,6 +45,28 @@ This project uses semantic application versions and GitHub releases. Each releas
 Current main requires the complete changelog through migration **523** and refreshed
 restricted API grants. These entries describe merged source, not hosted deployment;
 see [dated deployment verification](docs/release-status.md).
+
+### Release requirements and verification limits
+
+- Tag `v0.4.0` identifies the release-preparation merge commit after successful
+  PR and main CI. Package versions and bundled **What's new** notes are 0.4.0.
+- Schema baseline: complete changelog through **523**, including policy migrations
+  **521–522** and pre-need capacity migration **523**, with restricted API grants
+  refreshed. Deed sharing and extraction add no migrations. This code rollout
+  requires no data repair scripts and does not migrate, seed or tag databases.
+- Native deed extraction requires Poppler and English Tesseract data; the hosted
+  API image includes them. Review uncertain names, dates and gravesite scope
+  before saving. PDF associations do not establish ownership rights.
+- PR #937 passed 948 server tests, database-backed permissions/non-writing checks,
+  browser regressions and Docker startup. Real scanned-deed draft review was
+  checked on DEV without saving. Fresh Access/Auth0 login, invitation delivery,
+  live token replay and disconnected offline synchronization remain pending;
+  deployment health does not establish completion of those checks.
+- Back up each target before activation. Use retained runtime releases or the
+  hosted deployment recovery set to restore prior code/settings. Code rollback
+  does not undo saved ownership events or reverse migrations; review any data
+  recovery separately. Record actual environment revisions after deployment in
+  [release status](docs/release-status.md).
 
 ## 0.3.0 — 2026-11-18
 
