@@ -12,8 +12,8 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#november-24-2026-environment-consistency-and-managed-local-services)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.3.0** at **`3d21ae7`**, deployed November 30,
-2026. See the [current deployment record](#november-30-2026-3d21ae7-deployment).
+Hosted TEST runs version **0.3.0** at **`817232b`**, deployed December 1,
+2026. See the [current deployment record](#december-1-2026-deed-assisted-ownership-deployment).
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 
@@ -102,6 +102,54 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 1, 2026: deed-assisted ownership deployment
+
+Hosted TEST advanced from `760c05e` to main commit
+**`817232b1a24dc6a9c3d12cde6fb87a18477eeff2`** (version **0.3.0**), built at
+**`2026-12-01T14:32:25Z`**. [PR #937](https://github.com/scpeterson/CemeteryMapping/pull/937)
+adds optional deed extraction into an editable ownership draft alongside manual
+entry. [Main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46667528769)
+passed on the exact merged revision before deployment.
+
+### Deployment checks for 817232b
+
+The standard deployer validated database, application/settings and media backups
+before cutover. Candidate and live checks passed for the exact commit/build,
+Auth0 configuration, private environment permissions and healthy
+`cemetery_mapping_test` database. Verification covered **223 runtime files**,
+**zero API restarts** during verification, HTTPS availability, anonymous private
+API rejection, and account/media preservation. **No schema migration was needed
+or applied.** Only the API and web services were replaced; the database and
+tunnel remained running.
+
+The deployed API container also reported Poppler **22.12.0** (`pdfinfo`,
+`pdftotext`, `pdftoppm`) and Tesseract's **eng** language data available for local
+PDF extraction and OCR.
+
+Private recovery files are under
+`/srv/nhcemeteries/backups/20261201T143225Z-817232b1a24d-8811d658`.
+The deployment report is retained at
+`/srv/nhcemeteries/staging/20261201T143225Z-817232b1a24d-8811d658/verification.json`.
+The API image is
+`sha256:6db6e67f193996cd25d14fb51f3e32b6038addb218318b0ea5123082801d1e4e`.
+
+### Deed-review validation and scope
+
+Before merge, validation included **948 server tests**, database-backed deed
+review permissions and non-writing checks, desktop/mobile browser regressions,
+and Docker startup with the native PDF/OCR tools. A real scanned deed was
+reviewed on **DEV**: suggestions populated an editable draft, unresolved surname
+and effective-date fields required review, and the draft was discarded without
+saving ownership.
+
+These workflow checks were performed before deployment. This hosted TEST
+operation verified deployment health and tool availability; it did **not**
+repeat signed-in deed extraction, save an ownership draft, or reopen the shared
+G-1/G-2 deed in the browser. The earlier dated shared-deed browser results below
+remain historical evidence. Local TEST was not rebuilt or verified in this
+operation. [Operator instructions](operator-workflows.md#enter-ownership-from-an-uploaded-deed)
+explain review, correction and explicit save.
 
 ## November 30, 2026: 3d21ae7 deployment
 

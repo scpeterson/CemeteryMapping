@@ -9,7 +9,16 @@ This project uses semantic application versions and GitHub releases. Each releas
 - Add optional **Review uploaded deed** alongside manual ownership entry. Local
   PDF text extraction/OCR suggests holders and mailing details for an editable,
   explicitly reviewed draft. Extraction makes no ownership changes and flags
-  uncertain fields, possible existing owners and gravesite scope for review.
+  uncertain fields, possible existing owners and gravesite scope for review
+  ([PR #937](https://github.com/scpeterson/CemeteryMapping/pull/937)).
+- Link one uploaded deed PDF to multiple gravesites in the same cemetery.
+  **Link existing deed**, **Applies to** and per-gravesite unlinking share the
+  document without duplicating it or changing ownership rights
+  ([PR #933](https://github.com/scpeterson/CemeteryMapping/pull/933)).
+- View private deed PDFs from the ownership tab, and accept valid scanned-PDF
+  headers from scanner-generated files
+  ([PR #931](https://github.com/scpeterson/CemeteryMapping/pull/931),
+  [PR #932](https://github.com/scpeterson/CemeteryMapping/pull/932)).
 
 - Add scoped cemetery/section/block policy inheritance and Admin → Policies with
   previews, scoped editing authority and attributed history (PRs #880–#882,

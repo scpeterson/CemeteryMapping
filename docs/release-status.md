@@ -14,6 +14,36 @@ and is deployed in the v0.3.0-based main revision recorded below. Publication an
 exact-tag deployment follow [the release policy](adr/0016-versioned-releases.md#november-9-2026-current-release-policy);
 a package bump alone does not establish deployment.
 
+## December 1, 2026: deed-assisted ownership deployed to hosted TEST
+
+Hosted TEST advanced from `760c05e` to version **0.3.0** at main commit
+**`817232b1a24dc6a9c3d12cde6fb87a18477eeff2`**, built
+**`2026-12-01T14:32:25Z`**. [PR #937](https://github.com/scpeterson/CemeteryMapping/pull/937)
+adds **Review uploaded deed** alongside default manual entry. Local PDF text
+extraction/OCR proposes owner and address information for an editable draft;
+users check the source, effective date and gravesite scope before explicitly
+saving. Extraction itself changes no ownership or document associations.
+[Operator workflow](operator-workflows.md#enter-ownership-from-an-uploaded-deed)
+
+### Deployment verification for 817232b
+
+[Main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46667528769)
+passed before deployment. Validated backups preceded cutover. Candidate and live
+health confirmed the exact revision/build; **223 runtime files**, **zero API
+restarts**, account/media preservation, HTTPS and private API authentication
+checks passed. The deployed API has Poppler and English Tesseract data available.
+**No migrations were applied.**
+[Deployment and recovery record](hosted-test.md#december-1-2026-deed-assisted-ownership-deployment)
+
+### Workflow verification scope for 817232b
+
+Pre-merge tests covered server behavior, database permissions, read-only
+extraction, desktop/mobile review forms and Docker startup. The real scanned
+deed review was checked on **DEV**, then discarded without saving. The hosted
+TEST deployment checks did not repeat signed-in extraction, ownership saving or
+G-1/G-2 PDF browser previews. Local TEST was not rebuilt. See the
+[detailed validation scope](hosted-test.md#deed-review-validation-and-scope).
+
 ## November 30, 2026: 3d21ae7 deployed and shared deed rechecked
 
 Hosted TEST advanced from `56d2448` to version **0.3.0** at main commit
