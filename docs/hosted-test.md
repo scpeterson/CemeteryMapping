@@ -12,8 +12,8 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#november-24-2026-environment-consistency-and-managed-local-services)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.3.0** at **`817232b`**, deployed December 1,
-2026. See the [current deployment record](#december-1-2026-deed-assisted-ownership-deployment).
+Hosted TEST runs version **0.4.0** at **`977d2d3`**, deployed December 1,
+2026. See the [current deployment record](#december-1-2026-v040-release-deployment).
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 
@@ -102,6 +102,65 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 1, 2026: v0.4.0 release deployment
+
+[Release v0.4.0](https://github.com/scpeterson/CemeteryMapping/releases/tag/v0.4.0)
+was published from annotated tag `v0.4.0` at
+**`977d2d3c6545bac3e14069e1d0c52f909dc8254e`** after
+[PR #939](https://github.com/scpeterson/CemeteryMapping/pull/939) and
+[exact main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46683930282)
+passed. The release includes shared deeds, reviewed ownership extraction, scoped
+policies and burial/pre-need workflows, with version-matched **What's new** notes.
+
+### Hosted TEST v0.4.0 checks and recovery
+
+The standard deployer selected `--ref v0.4.0` and advanced hosted TEST from
+`817232b` to the tagged commit, built **`2026-12-01T16:00:17Z`**. Database,
+application/settings and media backups validated before cutover. Candidate and
+live health matched **0.4.0**, the exact commit/build and the healthy
+`cemetery_mapping_test` database. Verification covered **223 runtime files**,
+**zero API restarts**, account/media preservation, private settings, HTTPS and
+anonymous private API rejection. The deployed container reported Poppler
+**22.12.0** and English Tesseract data available.
+
+The API image is
+`sha256:85f0a66b88729a751cf6a51fa51d64630cd83fb215a33f04465dfa56eb3bd60f`.
+Private recovery files are under
+`/srv/nhcemeteries/backups/20261201T160017Z-977d2d3c6545-fd18d293`;
+the matching staging directory retains `verification.json`.
+
+### DEV and local TEST v0.4.0 checks and recovery
+
+Both managed local runtimes activated the same tagged commit and reported
+**0.4.0**, healthy databases and **HTTP 401** for anonymous identity requests.
+DEV build time is **`2026-12-01T15:50:38.973Z`**; local TEST build time is
+**`2026-12-01T15:50:39.089Z`**. Local TEST's built assets include the new
+version-matched release notes. Native PDF tools and English OCR data are
+available locally.
+
+Validated database dumps and prior private runtime/configuration metadata are
+retained under `db/backups/20261201-release-040-dev/` and
+`db/backups/20261201-release-040-test/`. All **91 recorded table fingerprints**
+matched before and after activation in each environment; private runtime profiles
+were unchanged. The snapshots exclude `spatial_ref_sys`, `audit_events`,
+`system_events` and `user_activity_events`. Each recovery directory includes
+before/after fingerprints and `verification.json`; prior local TEST release
+artifacts remain retained by the runtime manager.
+
+### v0.4.0 schema and verification limits
+
+DEV and local TEST Liquibase status reported current, and hosted deployment
+validated the existing schema. The required baseline remains changelog **523**
+with restricted API grants. **No migrations, database tags, data repairs or
+business-data synchronization were performed in this rollout.**
+
+These are release identity, deployment and preservation checks. This rollout did
+not repeat signed-in G-1/G-2 PDF previews or save a deed-extracted ownership
+draft. Fresh Access/Auth0 login, invitation delivery, live token replay and
+disconnected offline synchronization remain pending as documented in the release
+notes. The public API health URL is Access-protected; anonymous external requests
+redirect to authentication. Exact health identity was verified on the host.
 
 ## December 1, 2026: deed-assisted ownership deployment
 
