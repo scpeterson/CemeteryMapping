@@ -5,6 +5,8 @@
 
 Assessment and plan date: **December 1, 2026**, following the v0.4.0 rollout.
 Status: **proposed remediation plan; implementation and operational gates remain open**.
+Staging approach updated December 1, 2026: use temporary staging to rehearse
+Trinity’s DEV-to-PROD promotion; defer permanent staging until after cutover.
 The plan documents work to undertake, not a declaration that PROD is configured
 or that a production promotion has been authorized or performed.
 
@@ -59,7 +61,7 @@ sole reviewer, recovery operator or future maintainer.
 
 | Priority / phase | Risks | Proposed accountable role | Deliverable and dependency | Completion gate |
 | --- | --- | --- | --- | --- |
-| P0 / A: establish authority | R2 | Cemetery decision owner, supported by technical maintainer | Approved environment decision and rehearsed promotion/cutover plan. Begin first. | One declared operational write target, reviewed data/media reconciliation, recovery proof and signed cutover record. |
+| P0 / A: establish authority | R2 | Cemetery decision owner, supported by technical maintainer | Temporary staging rehearsal of scoped Trinity DEV-to-PROD promotion and reviewed cutover plan. Permanent staging follows cutover. Begin first. | One declared operational write target, reviewed data/media reconciliation, recovery proof and signed cutover record. |
 | P0 / B: establish data review | R1 | Cemetery data steward and independent reviewer | Entry standard, private batch register and representative pilot. Begin alongside A. | Pilot passes review, every record has a disposition and significant corrections are rechecked. |
 | P0 / C: prove recovery and alerting | R4 | Operations owner and a second recovery operator | Recovery objectives, delivered alerts and replacement-host rehearsal. Can proceed alongside A/B. | Failed-backup/disk alerts reach a recipient; independent recovery meets agreed objectives before operational cutover. |
 | P1 / D: independent acceptance | R5 | Two representative operators, supported by maintainer | TEST acceptance record, onboarding guide and failure/recovery scenarios. Requires the B review standard; use A's chosen configuration shape. | No unresolved critical data-loss, access or ownership-integrity defects; lower-severity gaps have an owner and explicit disposition. |
@@ -76,11 +78,12 @@ historical entry.
 1. Inventory DEV, local TEST, hosted TEST and any STAGE/PROD resources: code SHA,
    schema/grants, business records, media, identities, access and recovery material.
    Record where new entries currently occur and identify target-only changes.
-2. Record the environment decision. Preferred direction: a dedicated operational
-   PROD runtime with reviewed releases and production identities. Assess cost,
-   stewardship and recovery before selecting or provisioning it. Do not silently
-   relabel hosted TEST as PROD; reusing infrastructure requires an explicit plan
-   for separating test work, configuration and data.
+2. Establish a dedicated operational PROD runtime with reviewed releases and
+   production identities. Use a **temporary, isolated staging environment** to
+   rehearse promoting **Trinity’s DEV records and related media**, not the entire
+   DEV database. **Defer permanent staging until after production cutover**; it is
+   not a prerequisite for the initial release. Assess cost, stewardship and recovery
+   before provisioning. Do not silently relabel hosted TEST as PROD.
 3. Until cutover, document the existing DEV authority and designate one temporary
    entry target. Inventory and reconcile existing work elsewhere. Treat other
    copies as non-authoritative; do not discard their edits or silently change
@@ -89,22 +92,40 @@ historical entry.
    and referenced media. Exclude synthetic cemeteries and configure operational
    identities separately. Preserve UUIDs, sources, uncertainty, history and audit
    attribution. Do not substitute a whole-DEV database restore for that manifest.
-5. Rehearse against isolated restored copies, using the
-   [controlled refresh safeguards](environment-consistency.md#controlled-dev-to-test-refresh).
-   Validate dependencies, collisions, fingerprints, media hashes, account isolation,
-   schema/grants, representative reads and reviewed write/correction workflows.
+5. Provision temporary staging with production-shaped configuration, separate
+   credentials, restricted access and outbound notifications disabled. Restore
+   protected source copies there and rehearse the scoped promotion manifest using
+   the [controlled refresh safeguards](environment-consistency.md#controlled-dev-to-test-refresh).
+   Validate Trinity dependencies, collisions, fingerprints, media hashes, exclusion
+   of synthetic cemeteries, account isolation, schema/grants, representative reads,
+   reviewed write/correction workflows and recovery. Record the exact source
+   snapshot, code and procedure; resolve failures before cutover. A separate
+   disposable instance is preferred. Existing TEST may serve temporarily only
+   with its testing paused, data/settings backed up, and a documented restoration
+   plan; protect its existing edits. Temporary staging is never authoritative.
 6. Schedule cutover: quiesce writers, reconcile the final delta, take verified
-   backups, apply the reviewed plan and verify exact release/data identity. Keep
+   backups, apply the rehearsed plan to PROD and verify exact release/data identity. Keep
    the prior authoritative copy recoverable and prevent competing live writers.
    Resume entry only after the cemetery decision owner accepts the result.
 7. Define post-cutover rollback before accepting writes. A code rollback is not
    a data rollback: preserve and reconcile newly entered operational records before
    switching authority back. Never restore an old dump over new work without a
    separately reviewed recovery decision.
+8. After accepted cutover, declare PROD the sole operational write authority.
+   Retain protected rehearsal evidence and recovery material, then decommission
+   temporary staging (or restore its prior TEST role) once its recovery purpose
+   is satisfied. Remove temporary credentials and data through a reviewed cleanup.
+9. After cutover, assess when permanent staging is warranted for migrations, imports
+   or significant workflow changes. Establish it from a protected, appropriately
+   minimized or de-identified snapshot of current PROD with separate identities,
+   secrets and notification controls. Document refresh/reconciliation rules; never
+   promote staging test edits back into authoritative production records. Permanent
+   staging can remain deferred while isolated rehearsals meet the review needs.
 
 **Evidence to retain:** environment decision, responsible people, promotion
-manifest/hash, rehearsal results, private recovery locations, final reconciliation,
-cutover time, write target, rollback conditions and acceptance sign-off.
+manifest/hash, temporary staging configuration and lifecycle, rehearsal results,
+private recovery locations, final reconciliation, cutover time, write target,
+rollback conditions, acceptance sign-off and post-cutover staging decision.
 
 ## Phase B: make review repeatable before scaling entry
 
