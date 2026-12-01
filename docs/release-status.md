@@ -3,6 +3,43 @@
 
 # Release status and deployment checks
 
+## December 1, 2026: v0.4.0 published and deployed to DEV and TEST
+
+[Release v0.4.0](https://github.com/scpeterson/CemeteryMapping/releases/tag/v0.4.0)
+is tagged at **`977d2d3c6545bac3e14069e1d0c52f909dc8254e`** after
+[PR #939](https://github.com/scpeterson/CemeteryMapping/pull/939) and
+[exact main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46683930282)
+passed. It includes shared deed PDFs, reviewed deed extraction, scoped policies,
+burial entry and pre-need handling, plus bundled **What's new** notes.
+
+### DEV verification for v0.4.0
+
+DEV activated **0.4.0** at the tagged commit, built
+**`2026-12-01T15:50:38.973Z`**. Health and anonymous identity rejection passed.
+A validated database backup preceded activation; **91 table fingerprints** and
+private runtime settings were preserved.
+
+### Local TEST verification for v0.4.0
+
+Local TEST activated **0.4.0** at the tagged commit, built
+**`2026-12-01T15:50:39.089Z`**. Health and anonymous identity rejection passed.
+A validated database backup preceded activation; **91 table fingerprints** and
+private runtime settings were preserved. Built assets include the 0.4.0 notes.
+
+### Hosted TEST verification for v0.4.0
+
+Hosted TEST advanced from `817232b` to **0.4.0** at the tagged commit, built
+**`2026-12-01T16:00:17Z`**, using the standard deployer. Backups validated before
+cutover. Exact health identity, **223 runtime files**, **zero API restarts**,
+account/media preservation, HTTPS and private API authentication checks passed.
+Poppler and English OCR data are available.
+
+All three environments retain the schema baseline through **523**. No migration,
+database tagging or data synchronization was performed. Signed-in deed previews
+and ownership-draft saving were not repeated during this rollout; outstanding
+login/invitation/token/offline checks remain recorded in the release notes.
+[Recovery paths and detailed verification scope](hosted-test.md#december-1-2026-v040-release-deployment)
+
 ## 0.3.0 release baseline
 
 Version **0.3.0** consolidates the merged workflows and fixes since v0.2.5; see the
