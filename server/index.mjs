@@ -1,3 +1,4 @@
+import { registerCemeteryRulesRoutes } from "./routes/cemeteryRulesRoutes.mjs";
 import { getHeadstoneOverview } from "./markerOverviewRepository.mjs";
 import express from "express";
 import { registerAccessRequestRoutes } from "./routes/accessRequestRoutes.mjs";
@@ -145,6 +146,7 @@ export function createApp(config, pool) {
 
   registerGravesiteDeedRoutes(app, { express, pool, requireReader, requireCemeteryAdmin, uploadRoot });
   registerLocationPolicyRoutes(app, {pool,requireCemeteryAdmin});
+  registerCemeteryRulesRoutes(app, {pool,requireReader,requireCemeteryAdmin});
   registerGravesiteExceptionRoutes(app, { pool, requireCemeteryAdmin });
   registerAdminRoutes(app, {
     Auth0ProvisioningNotConfiguredError, assignedEditableCemeteryIds, auth0ManagementClient,

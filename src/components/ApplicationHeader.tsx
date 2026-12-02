@@ -6,7 +6,7 @@ import { useAccountSession } from "../auth/sessionContext";
 import type { CurrentUser } from "../types";
 import { apiBaseUrl, appEnvironment, appVersionMetadata } from "../config/environment";
 
-const TrinityCemeteryRules = lazy(() => import("./TrinityCemeteryRules"));
+const CemeteryRules = lazy(() => import("./CemeteryRules"));
 
 type ApplicationHeaderProps = {
   cemeteryScopeLabel: string;
@@ -27,13 +27,11 @@ export function ApplicationHeader({
 }: ApplicationHeaderProps) {
   const session = useAccountSession();
   const [menuOpen, setMenuOpen] = useState(false);
-  const canSeeTrinityRules = cemeteries?.some((cemetery) =>
-    cemetery.name === "Trinity Lutheran Church Cemetery" && (!cemeteryScope || cemetery.id === cemeteryScope));
   const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     if(!menuOpen)return;
     const close=(event:MouseEvent)=>{
-      if(event.target instanceof Element&&!event.target.closest('.application-header, [role="dialog"]'))setMenuOpen(false);
+      if(!event.composedPath().some(node=>node instanceof Element&&node.matches('.application-header, dialog, [role="dialog"]')))setMenuOpen(false);
     };
     document.addEventListener('click',close);
     return()=>document.removeEventListener('click',close);
@@ -92,7 +90,7 @@ export function ApplicationHeader({
             <BarChart3 size={16} aria-hidden="true" /> Reports
           </button>
           <a href="/exports/" aria-label="Export cemetery records" title="Download scoped CSV and GeoJSON records."><Download size={16} aria-hidden="true"/>Export</a>
-          {canSeeTrinityRules && <Suspense fallback={null}><TrinityCemeteryRules /></Suspense>}
+          {Boolean(cemeteries?.length) && <Suspense fallback={null}><CemeteryRules key={cemeteryScope || "all"} cemeteries={cemeteries!} cemeteryScope={cemeteryScope} /></Suspense>}
           {currentUser.role!=="reader"?<TaskReminderLink accountId={currentUser.id}/>:null}
           {currentUser.role!=="reader"?<a href="/field/" aria-label="Open field collection: prepare records and save work offline" title="Prepare records and collect field observations and photos."><MapPinned size={16} aria-hidden="true"/>Field</a>:null}
           {currentUser.permissions.canOpenAdminPanel ? <>
