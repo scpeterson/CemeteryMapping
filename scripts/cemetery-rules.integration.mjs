@@ -12,7 +12,13 @@ test('cemetery rules seed, guarded writes, history and stale protection',async()
   if(!(await client.query("SELECT to_regclass('public.cemetery_rules') AS name")).rows[0].name)await client.query(readFileSync('db/changelog/changes/527-cemetery-rules.sql','utf8'));
   const admin={id:randomUUID()};
   await client.query("INSERT INTO app_users(id,external_subject,email,display_name,role_name,is_active) VALUES($1,$2,$3,'Rules fixture','admin',true)",[admin.id,`fixture|${admin.id}`,`${admin.id}@example.test`]);
-  const cemetery=(await client.query("SELECT id FROM cemeteries WHERE facility_id='1' AND deleted_at IS NULL")).rows[0];assert(cemetery);
+  const cemetery={id:randomUUID()};
+  await client.query("INSERT INTO cemeteries(id,facility_id,name,geometry) VALUES($1,$2,'Rules fixture cemetery',ST_GeomFromText('MULTIPOLYGON(((0 0,0 1,1 1,1 0,0 0)))',4326))",[cemetery.id,`RULES-${cemetery.id}`]);
+  // Exercise the migration's exact seed content against our isolated synthetic target.
+  // Never depend on or change an existing cemetery's rule reference.
+  const migration=readFileSync('db/changelog/changes/527-cemetery-rules.sql','utf8');
+  const seed=migration.slice(migration.lastIndexOf('INSERT INTO cemetery_rules(cemetery_id,source_title,effective_date,summary)')).split('--rollback')[0];
+  await client.query(seed.replace("WHERE facility_id='1'",'WHERE id=$1'),[cemetery.id]);
   const previous=(await client.query('SELECT * FROM cemetery_rules WHERE cemetery_id=$1',[cemetery.id])).rows[0];
   assert(previous.summary.includes('Trinity retains ownership of the land.'));
   const save=(actor,revision)=>client.query("SELECT save_cemetery_rules($1,$2,$3,'Test handbook','https://example.org/rules.pdf','2026-01-01','Test rules only','Integration test') AS rules",[actor,cemetery.id,revision]);
