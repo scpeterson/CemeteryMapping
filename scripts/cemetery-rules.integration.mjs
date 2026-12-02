@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
 import pg from 'pg';
 import {localConfig} from './lib/local-db-review.mjs';
 
@@ -9,7 +10,8 @@ test('cemetery rules seed, guarded writes, history and stale protection',async()
  try{
   await client.query('BEGIN');
   if(!(await client.query("SELECT to_regclass('public.cemetery_rules') AS name")).rows[0].name)await client.query(readFileSync('db/changelog/changes/527-cemetery-rules.sql','utf8'));
-  const admin=(await client.query("SELECT id FROM app_users WHERE is_active AND role_name='admin' LIMIT 1")).rows[0];assert(admin,'Test admin required');
+  const admin={id:randomUUID()};
+  await client.query("INSERT INTO app_users(id,external_subject,email,display_name,role_name,is_active) VALUES($1,$2,$3,'Rules fixture','admin',true)",[admin.id,`fixture|${admin.id}`,`${admin.id}@example.test`]);
   const cemetery=(await client.query("SELECT id FROM cemeteries WHERE facility_id='1' AND deleted_at IS NULL")).rows[0];assert(cemetery);
   const previous=(await client.query('SELECT * FROM cemetery_rules WHERE cemetery_id=$1',[cemetery.id])).rows[0];
   assert(previous.summary.includes('Trinity retains ownership of the land.'));
