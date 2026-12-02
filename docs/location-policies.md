@@ -3,10 +3,23 @@
 
 # Location policies and existing rule inventory
 
-## Trinity Cemetery Exhibit B
+## Cemetery rules
 
-Operators can open **Trinity rules** from the application menu when Trinity
-Lutheran Church Cemetery is in scope. The reference summarizes the Council's
+Open **Cemetery rules** from the application menu. With one cemetery selected,
+it shows that cemetery’s reference; in **All cemeteries**, choose a cemetery in
+the dialog. A cemetery without published rules shows an explicit empty state.
+
+System admins and cemetery admins with edit access can select **Edit rules** in
+the dialog to maintain the source document reference, optional HTTPS source link,
+effective date and plain-text summary. Enter a change reason and select **Save
+rules**. Changes are version-checked and retain attributed before/after history;
+readers and power users can view but cannot edit. This reference does not change
+enforced policies or approved exceptions. Migration 527 and refreshed API grants
+are required before activation. See [ADR 0223](adr/0223-cemetery-rule-references.md).
+
+### Trinity Cemetery Exhibit B
+
+Trinity’s initial reference summarizes the Council’s
 October 20, 2025 Exhibit B, including the marker types permitted in Sections
 A–E and F–G, fees, eligibility, and notice periods. Use the source Exhibit B
 and the applicable deed for operational decisions.

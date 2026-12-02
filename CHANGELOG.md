@@ -4,6 +4,11 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ## Unreleased
 
+- Replace **Trinity rules** with **Cemetery rules**, selected per cemetery with
+  an all-cemeteries chooser and explicit unpublished states. Authorized cemetery
+  admins maintain source, effective date and summary with revision checks and
+  attributed history (migration 527; refresh restricted API grants).
+
 ## 0.4.0 — 2026-12-01
 
 ### Added and improved
