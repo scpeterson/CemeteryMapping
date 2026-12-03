@@ -3,6 +3,10 @@
 
 # Operator Workflows
 
+For the proposed system-of-record transition, source-based entry/review procedure
+and operational gates, see the [Operational Readiness Plan](operational-readiness-plan.md).
+
+
 [Documentation Home](index.md)
 
 This guide captures practical workflows for people maintaining Cemetery Mapping day to day. It complements the architecture and database reference docs by focusing on what to click, what to run, what to verify, and what not to change accidentally.
