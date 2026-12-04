@@ -21,7 +21,9 @@ test("provider notices are independent, retries recover, and Diagram remains usa
   await expect(page.getByRole("button", { name: /^Diagram view:/ })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: /^Geographic view:/ }).click();
   await expect(notice).toBeVisible();
+  const failedRetry = page.waitForEvent("requestfailed", request => request.url().startsWith("https://imagery.pasda.psu.edu/"));
   await notice.getByRole("button", { name: "Retry Aerial imagery (PASDA)", exact: true }).click();
+  await failedRetry;
   await expect(notice).toContainText("Aerial imagery (PASDA)");
   imageryAvailable = true;
   await notice.getByRole("button", { name: "Retry Aerial imagery (PASDA)", exact: true }).click();
