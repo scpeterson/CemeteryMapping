@@ -59,18 +59,50 @@ its expected identity. The unsaved form was cleared without **Save user**; the
 UI still listed only the existing application administrator. This verifies the
 configured authenticated lookup endpoint, rather than full onboarding/access.
 
-### Remaining work
+### DEV Auth0 provisioning
 
-DEV provisioning still needs tenant administration, and alternate Google/password
-identity mappings remain unchanged. Dashboard MFA is complete, but the
-authenticated dashboard account does not list the actual DEV or TEST tenants;
-direct navigation to their dashboard URLs returns to its unrelated tenant.
-The correct tenant administrator login is required before provisioning or
-identity linking can continue. No identities have been linked or remapped on
-the basis of matching email addresses. Existing mapped accounts and roles remain
-intact, with private recovery snapshots retained. Local TEST's newly confirmed
-setup/reuse result and the earlier hosted invitation result retain their own
-environment-specific scope.
+After signing into the tenant administrator dashboard with the correct GitHub
+identity, DEV's existing provisioning client was authorized for **`read:users`**
+and **`create:users`**. Its existing credential, database connection and DEV SPA
+password-setup client were installed in the backed-up, ignored private runtime
+profile. The restarted service retained exact `6e83814` health and anonymous
+`/api/me` **HTTP 401**.
+
+The live provisioning helper created a separate DEV verification alias. The user
+confirmed password setup and rejection of the same link on reuse. Independent
+Auth0 readback confirmed email verification and a password reset at
+**`2026-12-04T18:29:54.506Z`**. The signed-in DEV administrator's **Find or create
+Auth0 user** lookup returned that expected identity. The draft was discarded
+without saving an application user or granting memberships.
+
+### Identity linking: awaiting verified identities and primary selection
+
+The existing application administrator UUID, roles, active status, memberships
+and subject mappings were backed up in all three environments. DEV's Google
+identity has its Auth0 admin role; TEST's existing password identity has its
+Auth0 admin role, while TEST's Google identity has none. Retaining the TEST
+password identity as primary would preserve that role and require changing only
+local TEST's subject mapping. Selection of TEST's primary is awaiting the user.
+
+With explicit approval, `update:users` was temporarily enabled on the existing
+DEV and TEST provisioning clients to prepare identity linking. A new DEV password
+identity was created for the administrator, and password setup was requested.
+Email verification was requested for the existing TEST password identity.
+Latest Auth0 readback still reports both password identities unverified and no
+password reset on the new DEV identity. These are separate from the successfully
+verified synthetic provisioning aliases above.
+
+**No identities have been linked and no application subject mappings have been
+changed.** Linking will wait for the user's email steps and verified readback;
+matching email addresses alone are insufficient. Both temporary `update:users`
+grants were removed while those steps are pending. Fresh client-credentials
+tokens independently confirmed exactly **`read:users` / `create:users`** in both
+tenants. Existing accounts and roles remain intact.
+
+Remaining verification is the approved identity linking, the corresponding
+subject mapping update and fresh Google/password sign-ins in all three
+environments after linking. Earlier provisioning and hosted invitation results
+retain their environment-specific scope.
 
 Private configuration recovery and verification evidence are under
 `db/backups/20261204-auth0-turnstile-followup/`.
