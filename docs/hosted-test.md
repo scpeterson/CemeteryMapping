@@ -12,8 +12,8 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#november-24-2026-environment-consistency-and-managed-local-services)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.4.0** at **`977d2d3`**, deployed December 1,
-2026. See the [current deployment record](#december-1-2026-v040-release-deployment).
+Hosted TEST runs version **0.4.0** at **`706fa06`**, deployed December 4,
+2026. See the [current deployment record](#december-4-2026-706fa06-deployment).
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 
@@ -102,6 +102,38 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 4, 2026: 706fa06 deployment
+
+Hosted TEST advanced from `c580706` to version **0.4.0** at main commit
+**`706fa067caf1449d8e834b98678bcb25da120fbd`**, built
+**`2026-12-04T14:54:58Z`**. This is a v0.4.0-based main deployment; the published
+`v0.4.0` tag remains at `977d2d3`. The selected revision's
+[main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/47356540506)
+and [Pages build](https://github.com/scpeterson/CemeteryMapping/actions/runs/47356539243)
+passed before deployment. It includes the dependency updates and restored
+historical deployment records from PRs #914, #916, #920 and #944–#947.
+
+The standard deployer validated database, application/settings and media backups,
+built the committed API Dockerfile without cache, and verified candidate startup
+before switching the API and frontend. Liquibase validated the existing schema
+through **527**; no migration or data synchronization was performed. The database
+and tunnel remained running during application cutover.
+
+Live health matched the exact commit/build and healthy `cemetery_mapping_test`
+database. Verification covered **225 runtime files**, **zero API restarts**,
+account/media preservation, unchanged private settings, the served frontend,
+public HTTPS request-access **HTTP 200**, and anonymous `/api/me` **HTTP 401**.
+An independent post-deployment origin readback confirmed the revision and denial.
+
+The private recovery set is
+`backups/20261204T145458Z-706fa067caf1-1554899f` under the hosted application
+root. The corresponding staging directory contains `verification.json`.
+[DEV and both TEST deployment checks](release-status.md#december-4-2026-706fa06-deployed-to-dev-and-test)
+
+Fresh signed-in Auth0, deed extraction/saving, invitation/token flows and physical
+phone offline/reconnect checks were not repeated in this rollout. Existing
+historical browser checks retain their original scope.
 
 ## December 1, 2026: v0.4.0 release deployment
 
