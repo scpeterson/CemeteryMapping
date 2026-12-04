@@ -3,6 +3,57 @@
 
 # Release status and deployment checks
 
+## December 4, 2026: live authentication, deed and invitation verification
+
+These follow-up checks exercise the deployed **0.4.0 / `706fa06`** application;
+the documentation checkout is newer. They do not redeploy or alter authentication
+configuration. Private evidence is under
+`db/backups/20261204-live-workflow-verification/`.
+
+| Check | DEV | Local TEST | Hosted TEST |
+| --- | --- | --- | --- |
+| Fresh Auth0 application sign-in using existing mapped identity | Passed with Google | Passed with Google | Passed with existing password identity after Cloudflare email gateway |
+| Password identity and application authorization | Not yet exercised | Auth0 authentication passed; application correctly denied the unmapped password subject | Fresh authentication and authorized records/admin workspace passed |
+| Missing, malformed and forged bearer tokens at `/api/me` | HTTP 401 | HTTP 401 | HTTP 401 |
+| Synthetic PDF extraction, reviewed draft and ownership save | Pending | Pending | Passed; extracted name/address/date saved to one synthetic gravesite and read back in current ownership/timeline |
+| New-user invitation | Runtime profile lacks Management API and password-setup configuration | Runtime profile lacks Management API and password-setup configuration | New alias created in Auth0; application reported invitation email sent; mailbox/setup/reuse confirmation pending |
+| Physical-phone offline/reconnect | Deferred | Deferred | Deferred |
+
+The Google and password identities are distinct Auth0 subjects even when their
+email addresses match. Existing application-user mappings were preserved. No
+new active application account, membership, gateway allowance or permission was
+granted for invitation testing. A controlled mailbox alias was used; credentials
+and setup links are not recorded here. A "sent" result does not establish
+mailbox delivery, successful password setup or single-use link rejection.
+
+### Hosted synthetic deed test and cleanup findings
+
+A clearly marked synthetic PDF was uploaded to a newly created disposable
+`TLC-GPS-0578` / D-0578 fixture. Searchable text extraction returned the synthetic
+holder and mailing address. Filling the review draft left saving gated by the
+review checkbox and selected **This gravesite**, rather than the whole lot.
+Saving produced the expected owner, address, date and synthetic source/notes in
+the ownership timeline. Genuine ownership records were not changed.
+
+The deed link was removed through the UI. The ownership **Remove connection**
+action failed because `removeGravesiteOwnershipRight` passes an email into the
+UUID `deleted_by` field. A narrowly scoped audited transaction soft-deleted only
+the synthetic gravesite, event/right, newly created party and synthetic media
+asset; readback confirmed zero active synthetic gravesites or events. Rows,
+files and audit history remain recoverable; no permanent purge was performed.
+
+An earlier fixture-creation attempt in section A failed on
+`gravesites_cemetery_identifier_unique`: its section-local next number collided
+with an existing cemetery-wide `TLC-GPS-` identifier. The failed transaction
+created no fixture. These are observed application defects, not passed cleanup
+or creation checks; no application fix was deployed in this verification.
+
+The supporting authentication/provisioning/PDF unit tests passed **28** cases.
+Those tests use isolated/mocked dependencies and do not replace live delivery,
+password-link replay or real Turnstile single-use verification. Live Turnstile
+submission/replay remains unverified. Physical-phone offline/reconnect remains
+explicitly deferred at the user's request.
+
 ## December 4, 2026: 706fa06 deployed to DEV and TEST
 
 DEV, local TEST and hosted TEST advanced from `c580706` to version **0.4.0** at
