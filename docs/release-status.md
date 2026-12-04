@@ -44,10 +44,11 @@ synthetic mailbox alias was then created in Auth0, and the password-setup email
 request was accepted. No application account, cemetery membership or gateway
 allowance was created. The user confirmed receipt of the separate verification
 email and completed email verification; it did not prompt for a password.
-Independent Auth0 readback confirmed the alias is email-verified with no recorded
-password reset. A fresh password-setup email request returned **HTTP 200**.
-Password-setup email receipt, user-completed setup and used-link rejection for
-this new alias remain pending; email verification alone does not establish them.
+A fresh password-setup email request returned **HTTP 200**. The user then
+confirmed successful password setup and reported that reopening the same setup
+link was invalid. Independent Auth0 readback confirmed email verification and a
+password reset at **`2026-12-04T18:10:33.367Z`**. The receipt/setup/reuse result
+therefore applies to the separate password-setup flow, not just email verification.
 
 A subsequent Local TEST browser sign-in with the existing, unmapped password
 identity authenticated at Auth0 and was correctly denied by the application.
@@ -61,13 +62,15 @@ configured authenticated lookup endpoint, rather than full onboarding/access.
 ### Remaining work
 
 DEV provisioning still needs tenant administration, and alternate Google/password
-identity mappings remain unchanged. The Auth0 Dashboard session accessible to
-the verifier still presents an MFA challenge; the completed dashboard session
-must be made available before tenant administration can continue. No identities
-have been linked or remapped on the
-basis of matching email addresses. Existing mapped accounts and roles remain
-intact. The earlier hosted invitation delivery/setup/reuse result retains its
-original scope; it does not establish this new local TEST alias's result.
+identity mappings remain unchanged. Dashboard MFA is complete, but the
+authenticated dashboard account does not list the actual DEV or TEST tenants;
+direct navigation to their dashboard URLs returns to its unrelated tenant.
+The correct tenant administrator login is required before provisioning or
+identity linking can continue. No identities have been linked or remapped on
+the basis of matching email addresses. Existing mapped accounts and roles remain
+intact, with private recovery snapshots retained. Local TEST's newly confirmed
+setup/reuse result and the earlier hosted invitation result retain their own
+environment-specific scope.
 
 Private configuration recovery and verification evidence are under
 `db/backups/20261204-auth0-turnstile-followup/`.
