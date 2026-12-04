@@ -117,8 +117,11 @@ were changed and no application fix was deployed.
 
 The user-approved invitation alias was created in Auth0 and the application
 reported an invitation email sent. No active application account or membership
-was granted. Mailbox receipt, user-completed password setup and consumed-link
-reuse are pending confirmation. Local provisioning configuration and the exact
+was granted. The user confirmed mailbox receipt, completed password setup
+personally, and reported that reopening the same setup link returned
+invalid/already used. DEV and local TEST also passed synthetic deed
+extraction/review/save/readback and cleanup; both local invitation actions
+reported that Auth0 provisioning is not configured. Local configuration and the exact
 verification matrix are recorded in the
 [combined follow-up](release-status.md#december-4-2026-live-authentication-deed-and-invitation-verification).
 Live Turnstile single-use/replay and physical-phone offline/reconnect are not
