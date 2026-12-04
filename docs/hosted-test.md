@@ -103,6 +103,24 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 4, 2026: live Turnstile single-use verification
+
+On the existing **0.4.0 / `6e83814`** deployment, the public request-access form's
+real managed Turnstile widget completed automatically. One labeled synthetic
+request submitted through the normal UI returned **HTTP 202 Accepted**. Chrome
+DevTools **Resend** replayed the exact POST and consumed token more than five
+seconds later; the application returned **HTTP 403 Forbidden**, with its normal
+verification-failed message. No widget/configuration bypass or test key was used.
+
+Independent database readback found exactly one synthetic request. Audited
+cleanup rejected it, retaining its history, and confirmed zero pending requests
+and zero application accounts for the test alias. Tokens and secrets were not
+retained. This closes the earlier live sequential token-replay verification gap;
+it does not claim concurrency/load coverage. Auth0 provisioning/identity work
+has its own remaining scope in the
+[combined follow-up](release-status.md#december-4-2026-live-turnstile-replay-and-local-test-provisioning).
+**Physical-phone offline/reconnect remains deferred.**
+
 ## December 4, 2026: 6e83814 deployment and fix verification
 
 Hosted TEST advanced from `706fa06` to main commit

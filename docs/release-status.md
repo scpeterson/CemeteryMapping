@@ -3,6 +3,64 @@
 
 # Release status and deployment checks
 
+## December 4, 2026: live Turnstile replay and local TEST provisioning
+
+This follow-up uses the existing **0.4.0 / `6e83814`** deployments. No new
+application revision, migration, membership grant or identity mapping was
+deployed. It supersedes the earlier unverified hosted Turnstile result and the
+missing local TEST provisioning configuration, within the scope below.
+
+### Hosted TEST Turnstile acceptance and replay
+
+The real managed widget on the public hosted TEST `/request-access` form
+completed automatically. A clearly labeled synthetic request submitted through
+the normal browser UI returned **HTTP 202 Accepted** and the expected received
+confirmation. Chrome DevTools **Resend** replayed that exact POST, including its
+already consumed token, more than five seconds later. The application returned
+**HTTP 403 Forbidden** with:
+
+> Verification failed. Please complete the verification and try again.
+
+This was a live browser-to-application-to-Siteverify check, without test keys,
+mocked validation, a direct browser Siteverify call or a verification bypass.
+Independent database readback found exactly **one** synthetic request. An audited
+cleanup rejected that request, retaining its history; final readback confirmed
+**zero pending requests** and **zero application accounts** for the alias. No
+Turnstile token or credential is retained in the verification record. The result
+is one successful submission and one rejected sequential replay; it does not
+claim concurrent replay or load testing, or equivalent local-widget checks.
+
+### Local TEST Auth0 provisioning
+
+Local TEST's backed-up private runtime profile now includes its existing TEST
+tenant's provisioning client, with only the already granted **`read:users`** and
+**`create:users`** scopes, its database connection and local TEST's dedicated SPA
+password-setup client. The managed service was restarted and exact `6e83814`
+health plus anonymous `/api/me` **HTTP 401** passed.
+
+The configured Management API client passed an existing-user lookup without
+creating an identity or sending an invitation. A separate environment-specific
+synthetic mailbox alias was then created in Auth0, and the password-setup email
+request was accepted. This checks live client configuration and provisioning;
+it is not a claim that the full Admin UI onboarding workflow was repeated. No
+application account, cemetery membership or gateway allowance was created.
+Mailbox delivery, user-completed password setup and used-link rejection for
+this new alias still await confirmation.
+
+### Remaining work
+
+DEV provisioning still needs tenant administration, and alternate Google/password
+identity mappings remain unchanged. Auth0 Dashboard administration currently
+requires user-completed MFA. No identities have been linked or remapped on the
+basis of matching email addresses. Existing mapped accounts and roles remain
+intact. The earlier hosted invitation delivery/setup/reuse result retains its
+original scope; it does not establish this new local TEST alias's result.
+
+Private configuration recovery and verification evidence are under
+`db/backups/20261204-auth0-turnstile-followup/`.
+**Physical-phone offline/reconnect remains explicitly deferred at the user's
+request.**
+
 ## December 4, 2026: 6e83814 deployed and gravesite fixes verified
 
 DEV, local TEST and hosted TEST now run **0.4.0** at main commit
