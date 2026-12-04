@@ -3,6 +3,70 @@
 
 # Release status and deployment checks
 
+## December 4, 2026: live authentication, deed and invitation verification
+
+These follow-up checks exercise the deployed **0.4.0 / `706fa06`** application;
+the documentation checkout is newer. They do not redeploy or alter authentication
+configuration. Private evidence is under
+`db/backups/20261204-live-workflow-verification/`.
+
+| Check | DEV | Local TEST | Hosted TEST |
+| --- | --- | --- | --- |
+| Fresh Auth0 application sign-in using existing mapped identity | Passed with Google | Passed with Google | Passed with existing password identity after Cloudflare email gateway |
+| Password identity and application authorization | No password-based admin mapping; mapped Google login verified | Auth0 authentication passed; application correctly denied the unmapped password subject | Fresh authentication and authorized records/admin workspace passed |
+| Missing, malformed and forged bearer tokens at `/api/me` | HTTP 401 | HTTP 401 | HTTP 401 |
+| Synthetic PDF extraction, reviewed draft and ownership save | Passed; audited synthetic cleanup verified | Passed; audited synthetic cleanup verified | Passed; extracted name/address/date saved to one synthetic gravesite and read back in current ownership/timeline |
+| New-user invitation | UI confirmed Auth0 provisioning is not configured; profile lacks Management API/password-setup settings | UI confirmed Auth0 provisioning is not configured; profile lacks Management API/password-setup settings | New alias created in Auth0; application reported invitation email sent; mailbox receipt, successful password setup and used-link rejection confirmed by the user |
+| Physical-phone offline/reconnect | Deferred | Deferred | Deferred |
+
+The Google and password identities are distinct Auth0 subjects even when their
+email addresses match. Existing application-user mappings were preserved. No
+new active application account, membership, gateway allowance or permission was
+granted for invitation testing. A controlled mailbox alias was used; credentials
+and setup links are not recorded here. The user separately confirmed mailbox
+delivery, personally completed password setup and reported the consumed setup
+link was rejected as invalid on reuse.
+This verifies the setup-link flow; it is separate from Turnstile token replay.
+
+### Synthetic deed tests and cleanup findings
+
+A clearly marked synthetic PDF was uploaded to a newly created disposable
+`TLC-GPS-0578` / D-0578 fixture. Searchable text extraction returned the synthetic
+holder and mailing address. Filling the review draft left saving gated by the
+review checkbox and selected **This gravesite**, rather than the whole lot.
+Saving produced the expected owner, address, date and synthetic source/notes in
+the ownership timeline. Genuine ownership records were not changed.
+
+The deed link was removed through the UI. The ownership **Remove connection**
+action failed because `removeGravesiteOwnershipRight` passes an email into the
+UUID `deleted_by` field. A narrowly scoped audited transaction soft-deleted only
+the synthetic gravesite, event/right, newly created party and synthetic media
+asset; readback confirmed zero active synthetic gravesites or events. Rows,
+files and audit history remain recoverable; no permanent purge was performed.
+
+DEV and local TEST repeated the synthetic upload, extraction, review and
+single-gravesite ownership save/readback successfully. Each newly created D-0578
+fixture and its synthetic ownership/media were retired in a narrowly scoped
+audited soft-delete. Final independent database readback in all three
+environments confirmed **zero active synthetic gravesites, ownership events or
+deed assets**, and **zero synthetic application-user records**. Files and
+soft-deleted rows remain recoverable. Local TEST displayed an Auth0 application
+consent; the user explicitly approved Accept, and its existing mapped Google
+administrator then loaded the authorized workspace. No cemetery membership was
+created or expanded.
+
+An earlier fixture-creation attempt in section A failed on
+`gravesites_cemetery_identifier_unique`: its section-local next number collided
+with an existing cemetery-wide `TLC-GPS-` identifier. The failed transaction
+created no fixture. These are observed application defects, not passed cleanup
+or creation checks; no application fix was deployed in this verification.
+
+The supporting authentication/provisioning/PDF unit tests passed **28** cases.
+Those tests use isolated/mocked dependencies and are separate from the live
+checks and user-confirmed setup-link reuse result above. Live Turnstile
+submission/replay remains unverified. Physical-phone offline/reconnect remains
+explicitly deferred at the user's request.
+
 ## December 4, 2026: 706fa06 deployed to DEV and TEST
 
 DEV, local TEST and hosted TEST advanced from `c580706` to version **0.4.0** at

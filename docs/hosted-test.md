@@ -103,6 +103,30 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 4, 2026: live workflow verification follow-up
+
+Fresh Cloudflare email-gateway access and a fresh Auth0 password-based sign-in
+loaded the authorized hosted TEST records/admin workspace on **0.4.0 / `706fa06`**.
+Missing, malformed and forged bearer tokens were rejected with **HTTP 401**.
+A synthetic deed was uploaded, extracted, reviewed and saved to one disposable
+gravesite; saved owner/address/date and timeline details were read back.
+The test records were soft-deleted with audit context after the ownership unlink
+UI exposed a UUID actor-field defect. Another creation attempt exposed a
+cemetery-wide identifier collision. No genuine ownership or account mappings
+were changed and no application fix was deployed.
+
+The user-approved invitation alias was created in Auth0 and the application
+reported an invitation email sent. No active application account or membership
+was granted. The user confirmed mailbox receipt, completed password setup
+personally, and reported that reopening the same setup link returned
+invalid/already used. DEV and local TEST also passed synthetic deed
+extraction/review/save/readback and cleanup; both local invitation actions
+reported that Auth0 provisioning is not configured. Local configuration and the exact
+verification matrix are recorded in the
+[combined follow-up](release-status.md#december-4-2026-live-authentication-deed-and-invitation-verification).
+Live Turnstile single-use/replay and physical-phone offline/reconnect are not
+claimed as passed; the physical-phone test remains deferred.
+
 ## December 4, 2026: 706fa06 deployment
 
 Hosted TEST advanced from `c580706` to version **0.4.0** at main commit
