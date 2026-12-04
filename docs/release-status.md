@@ -3,6 +3,43 @@
 
 # Release status and deployment checks
 
+## December 1, 2026: v0.4.0 published and deployed to DEV and TEST
+
+[Release v0.4.0](https://github.com/scpeterson/CemeteryMapping/releases/tag/v0.4.0)
+is tagged at **`977d2d3c6545bac3e14069e1d0c52f909dc8254e`** after
+[PR #939](https://github.com/scpeterson/CemeteryMapping/pull/939) and
+[exact main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46683930282)
+passed. It includes shared deed PDFs, reviewed deed extraction, scoped policies,
+burial entry and pre-need handling, plus bundled **What's new** notes.
+
+### DEV verification for v0.4.0
+
+DEV activated **0.4.0** at the tagged commit, built
+**`2026-12-01T15:50:38.973Z`**. Health and anonymous identity rejection passed.
+A validated database backup preceded activation; **91 table fingerprints** and
+private runtime settings were preserved.
+
+### Local TEST verification for v0.4.0
+
+Local TEST activated **0.4.0** at the tagged commit, built
+**`2026-12-01T15:50:39.089Z`**. Health and anonymous identity rejection passed.
+A validated database backup preceded activation; **91 table fingerprints** and
+private runtime settings were preserved. Built assets include the 0.4.0 notes.
+
+### Hosted TEST verification for v0.4.0
+
+Hosted TEST advanced from `817232b` to **0.4.0** at the tagged commit, built
+**`2026-12-01T16:00:17Z`**, using the standard deployer. Backups validated before
+cutover. Exact health identity, **223 runtime files**, **zero API restarts**,
+account/media preservation, HTTPS and private API authentication checks passed.
+Poppler and English OCR data are available.
+
+All three environments retain the schema baseline through **523**. No migration,
+database tagging or data synchronization was performed. Signed-in deed previews
+and ownership-draft saving were not repeated during this rollout; outstanding
+login/invitation/token/offline checks remain recorded in the release notes.
+[Recovery paths and detailed verification scope](hosted-test.md#december-1-2026-v040-release-deployment)
+
 ## 0.3.0 release baseline
 
 Version **0.3.0** consolidates the merged workflows and fixes since v0.2.5; see the
@@ -13,6 +50,319 @@ Cemetery/section/block policy inheritance was added after this release baseline
 and is deployed in the v0.3.0-based main revision recorded below. Publication and
 exact-tag deployment follow [the release policy](adr/0016-versioned-releases.md#november-9-2026-current-release-policy);
 a package bump alone does not establish deployment.
+
+## December 1, 2026: deed-assisted ownership deployed to hosted TEST
+
+Hosted TEST advanced from `760c05e` to version **0.3.0** at main commit
+**`817232b1a24dc6a9c3d12cde6fb87a18477eeff2`**, built
+**`2026-12-01T14:32:25Z`**. [PR #937](https://github.com/scpeterson/CemeteryMapping/pull/937)
+adds **Review uploaded deed** alongside default manual entry. Local PDF text
+extraction/OCR proposes owner and address information for an editable draft;
+users check the source, effective date and gravesite scope before explicitly
+saving. Extraction itself changes no ownership or document associations.
+[Operator workflow](operator-workflows.md#enter-ownership-from-an-uploaded-deed)
+
+### Deployment verification for 817232b
+
+[Main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46667528769)
+passed before deployment. Validated backups preceded cutover. Candidate and live
+health confirmed the exact revision/build; **223 runtime files**, **zero API
+restarts**, account/media preservation, HTTPS and private API authentication
+checks passed. The deployed API has Poppler and English Tesseract data available.
+**No migrations were applied.**
+[Deployment and recovery record](hosted-test.md#december-1-2026-deed-assisted-ownership-deployment)
+
+### Workflow verification scope for 817232b
+
+Pre-merge tests covered server behavior, database permissions, read-only
+extraction, desktop/mobile review forms and Docker startup. The real scanned
+deed review was checked on **DEV**, then discarded without saving. The hosted
+TEST deployment checks did not repeat signed-in extraction, ownership saving or
+G-1/G-2 PDF browser previews. Local TEST was not rebuilt. See the
+[detailed validation scope](hosted-test.md#deed-review-validation-and-scope).
+
+## November 30, 2026: 3d21ae7 deployed and shared deed rechecked
+
+Hosted TEST advanced from `56d2448` to version **0.3.0** at main commit
+**`3d21ae7942063ae23ed20e114dff609d3fc608a6`**, built
+**`2026-11-30T20:52:29Z`**. The intervening
+[PR #935](https://github.com/scpeterson/CemeteryMapping/pull/935) records the
+prior deployment and verification.
+[Main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46509737379)
+passed before deployment.
+
+### Deployment verification for 3d21ae7
+
+Validated database, application/settings and media backups preceded cutover.
+Candidate and live health passed on the selected commit/build. The deployer
+verified **219 runtime files**, recorded **zero API restarts** during
+verification, and confirmed account/media preservation. **No schema migration
+was needed or applied.**
+[Deployment and recovery record](hosted-test.md#november-30-2026-3d21ae7-deployment)
+
+The deployment covered **hosted TEST only**. Local TEST was not rebuilt or
+verified, and merging this documentation does not redeploy either runtime.
+
+### Shared-deed verification for 3d21ae7
+
+After a full browser reload, signed-in Chrome confirmed the deployed revision
+and build time. Trinity **G-1** (**G-001**) and **G-2** (**G-002**) each still
+listed the Irlbacher PDF under **People and ownership → Gravesite deeds**, with
+**Deed on file** checked and **Applies to: G-001, G-002** displayed. **View**
+opened and visibly rendered the one-page deed from **each gravesite**, including
+its G1/G2 title and plot description.
+
+No records were changed. The existing deed and both associations remain on
+TEST. Download controls were present; byte-for-byte download comparison and
+live unlink/relink were not performed.
+[Detailed browser results](hosted-test.md#shared-deed-checks-after-3d21ae7-deployment)
+
+## November 30, 2026: 56d2448 deployed and shared deed rechecked
+
+Hosted TEST advanced from `19e2c67` to version **0.3.0** at main commit
+**`56d244894a5c98d6cd564d16b86933266bac755f`**, built
+**`2026-11-30T20:34:09Z`**. The intervening
+[PR #934](https://github.com/scpeterson/CemeteryMapping/pull/934) documents the
+earlier deployment and shared-deed verification.
+[Main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/46506521655)
+passed before this deployment.
+
+### Deployment verification for 56d2448
+
+Database, application/settings and media backups were validated before cutover.
+Candidate and live health passed on the selected commit/build. The deployer
+verified **219 runtime files**, recorded **zero API restarts** during
+verification, and confirmed account/media preservation. **No schema migration
+was needed or applied.**
+[Deployment and recovery record](hosted-test.md#november-30-2026-56d2448-deployment)
+
+This operation covered **hosted TEST only**; local TEST was not rebuilt or
+verified. Merging this documentation does not redeploy either runtime.
+
+### Shared-deed verification for 56d2448
+
+After a full reload, signed-in Chrome confirmed the deployed revision/build.
+Trinity **G-1** (**G-001**) and **G-2** (**G-002**) each retained the Irlbacher
+PDF under **People and ownership → Gravesite deeds**, with **Deed on file**
+checked and **Applies to: G-001, G-002** displayed. **View** successfully
+rendered the same one-page deed from **each gravesite**, including its G1/G2
+plot description.
+
+This browser check changed no records. The deed and both associations remain
+on TEST. Download controls were present; byte-for-byte download comparison and
+live unlink/relink were not performed.
+[Detailed browser results](hosted-test.md#shared-deed-checks-after-56d2448-deployment)
+
+## November 30, 2026: shared deeds deployed and verified on hosted TEST
+
+Hosted TEST was deployed at version **0.3.0** on merged main commit
+**`19e2c67105ac087754c5ddf32291121505f4b84e`**, built
+**`2026-11-30T20:03:16Z`**. The release includes shared deeds
+([PR #933](https://github.com/scpeterson/CemeteryMapping/pull/933)), scanner PDF
+header acceptance ([PR #932](https://github.com/scpeterson/CemeteryMapping/pull/932)),
+and ownership-tab deed controls with PDF previews
+([PR #931](https://github.com/scpeterson/CemeteryMapping/pull/931)).
+
+### Deployment checks
+
+The deployment report records the previous running revision as `7da3b2d`.
+Validated database, settings/application and media backups preceded cutover.
+Candidate and live health checks passed on the selected revision. The deployer
+verified **219 runtime files**, **zero API restarts** during verification, and
+account/media preservation. **No schema migration was needed or applied.**
+[Deployment and recovery record](hosted-test.md#november-30-2026-shared-deed-deployment)
+
+This operation deployed **hosted TEST only**. Local TEST was not rebuilt or
+verified in this operation. Merging these documentation changes does not
+redeploy either runtime.
+
+### Shared-deed checks
+
+Signed-in Chrome verified the real Irlbacher deed through hosted TEST's
+**People and ownership → Gravesite deeds**. TEST initially had no available
+deed PDFs, so the administrator uploaded the PDF once to Trinity **G-1**
+(**G-001**), then used **Link existing deed** on **G-2** (**G-002**). The saved
+document displayed **Applies to: G-001, G-002**. **View** rendered the same
+one-page deed from each gravesite, including its G1/G2 plot description.
+Following a full reload, G-1 retained both associations and reopened the PDF.
+
+The deed and both links remain on TEST. Ownership and approved exceptions were
+not edited. The preview download control was present, but byte-for-byte download
+comparison and live unlink/relink were outside this browser verification.
+[Detailed browser results](hosted-test.md#shared-deed-browser-verification)
+
+## November 28, 2026: d60ff76 deployed to local and hosted TEST
+
+Both TEST environments advanced from `d85e36f` to version **0.3.0** at main
+commit **`d60ff76bc0bdae288fc9297f58cb62cae6d58428`**. The intervening change
+updated deployment documentation. [Main CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/46154591450)
+
+- **Local TEST** validated its database backup and reported healthy on the exact
+  revision, built at **`2026-11-28T14:31:56.873Z`**. Anonymous identity requests
+  returned **HTTP 401**. The private recovery set is under
+  `db/backups/20261128-local-test-d60ff76/`.
+- **Hosted TEST** validated its backups and reported healthy on the exact revision.
+  Verification covered **219 runtime files**, recorded **zero API restarts**
+  during verification, and confirmed account and media preservation.
+  [Hosted deployment record](hosted-test.md#november-28-2026-d60ff76-deployment)
+
+### G-72 deed and exception verification on d60ff76
+
+In signed-in Chrome on each TEST environment, an administrator uploaded and
+downloaded a 612-byte synthetic PDF from Trinity G-72's **Overview → Gravesite
+deeds**. Both downloads matched the source byte for byte. **Deed on file**
+checked automatically in **Overview** and **People and ownership**. The
+synthetic attachments were soft-deleted, restoring the prior attachment status.
+
+**Edit approved exceptions** opened both forms in each environment. The burial
+form showed **3** sets of ashes without a casket and **0** with one casket. The
+marker form showed a **36-inch maximum flush-marker width**. Both cited the May
+2025 signed plot deed and Council approval. The forms were left unsaved.
+
+Local TEST used its linked Google identity. The hosted browser initially
+reused that identity after reload and the hosted API denied it. Signing in
+with the approved hosted email/password account restored access for the
+browser check.
+
+## November 27, 2026: d85e36f deployed to local and hosted TEST
+
+Both TEST environments advanced from `079eaa3` to version **0.3.0** at main
+commit **`d85e36f54cf21cac9c189f9578d999edc5d22f64`**. This release includes
+private PDF deeds, automatic deed status, and consistent styling for the
+deed and exception controls. [Main CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/46053358412)
+
+- **Local TEST** validated its database backup and reported healthy on the exact
+  revision, built at **`2026-11-27T19:23:43.551Z`**. Anonymous identity requests
+  returned **HTTP 401**. The private recovery set is under
+  `db/backups/20261127-local-test-d85e36f/`.
+- **Hosted TEST** validated its backups and reported healthy on the exact
+  revision. Verification covered **219 runtime files**, recorded **zero API
+  restarts** during verification, and confirmed account and media preservation.
+  [Hosted deployment record](hosted-test.md#november-27-2026-d85e36f-deployment)
+
+### G-72 deed and exception verification on d85e36f
+
+On November 28, signed-in Chrome verification passed in both TEST environments.
+An administrator uploaded a 612-byte synthetic PDF from Trinity G-72's
+**Overview → Gravesite deeds**, then downloaded it using the displayed control.
+Each downloaded file matched the source byte for byte. **Deed on file** checked
+automatically in **Overview** and **People and ownership**. The synthetic
+attachments were soft-deleted after verification, restoring the prior status.
+
+**Edit approved exceptions** opened both forms. The burial form showed **3**
+sets of ashes without a casket and **0** with one casket. The marker form showed
+a **36-inch maximum flush-marker width**. Both cited the May 2025 signed plot
+deed and Council approval. The forms were left unsaved.
+
+Local TEST initially reused the hosted TEST Auth0 email/password identity, and
+its API denied identity and records requests. Signing out at
+`http://127.0.0.1:5174/` and explicitly selecting **Continue with Google**
+restored access with the existing linked Google identity. The two sign-in
+methods have different Auth0 subjects. Hosted TEST continued to use its linked
+email/password identity. Account mappings and permissions were preserved.
+
+## November 27, 2026: 079eaa3 deployed to local and hosted TEST
+
+Both TEST environments advanced from `f85bcfd` to version **0.3.0** at main
+commit **`079eaa3688aa619fc378e9b1d7da166c8ed9a75e`**. The intervening changes
+updated deployment documentation. Both databases were already at the required
+schema. [Main CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/46033822269)
+
+- **Local TEST** validated its backup and reported healthy on the exact
+  revision. The served frontend matched the build, all **94 database table
+  fingerprints** matched before and after cutover, and settings were preserved.
+  Anonymous identity requests returned **HTTP 401**. Private recovery and
+  verification files are under `db/backups/20261127-local-test-079eaa3/`.
+- **Hosted TEST** validated backups and reported healthy on the exact revision.
+  Verification covered **217 runtime files**, recorded **zero API restarts**
+  during verification, and confirmed account and media preservation.
+  [Hosted deployment record](hosted-test.md#november-27-2026-079eaa3-deployment)
+
+### G-72 Overview and edit forms on 079eaa3
+
+In signed-in Chrome on both TEST environments, Trinity's G-72 showed **one
+casket or up to three sets of ashes** and a **36-inch maximum flush-marker
+width** under **Overview → Approved exceptions**. An authorized admin used
+**Edit approved exceptions** to open both forms. The burial form showed **3**
+sets of ashes without a casket and **0** with one casket. The marker form showed
+**36 inches**. Both forms cited the May 2025 signed plot deed and Council
+approval. The browser check left both forms unsaved.
+
+## November 27, 2026: f85bcfd deployed to local and hosted TEST
+
+Both TEST environments advanced from `39fe172` to version **0.3.0** at main
+commit **`f85bcfd1907b2e474127a66c55f838d01ae71900`**. The intervening changes
+updated deployment documentation. Both databases were already at the required
+schema. [Main CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/46032303826)
+
+- **Local TEST** validated its backup and reported healthy on the exact
+  revision. The served frontend matched the build, all **94 database table
+  fingerprints** matched before and after cutover, and settings were preserved.
+  Anonymous identity requests returned **HTTP 401**. Private recovery and
+  verification files are under `db/backups/20261127-local-test-f85bcfd/`.
+- **Hosted TEST** validated backups and reported healthy on the exact revision.
+  Verification covered **217 runtime files**, recorded **zero API restarts**
+  during verification, and confirmed account and media preservation.
+  [Hosted deployment record](hosted-test.md#november-27-2026-f85bcfd-deployment)
+
+### G-72 Overview and edit forms on f85bcfd
+
+In signed-in Chrome, both environments showed **one casket or up to three sets
+of ashes** and a **36-inch maximum flush-marker width** under **Overview →
+Approved exceptions** for Trinity's G-72. An authorized admin opened both forms
+using **Edit approved exceptions**. The fields showed **3** sets of ashes
+without a casket, **0** with a casket, and **36 inches** for marker width.
+Both forms cited the May 2025 signed plot deed and Council approval. The
+browser check left both forms unsaved.
+
+## November 27, 2026: 4d1bee0 deployed to DEV
+
+The managed local DEV API and frontend advanced from `812f5af` to version
+**0.3.0** at main commit **`4d1bee082599a1ce9688cc9e6c80dbe53ef27672`**. Both
+services restarted with build time **`2026-11-27T16:14:28.001Z`**. Runtime
+verification reported healthy DEV on the exact revision, and anonymous identity
+requests returned **HTTP 401**. The rollout required no database migration.
+
+In signed-in Chrome, G-72's **Overview → Approved exceptions** showed **one
+casket or up to three sets of ashes** and a **36-inch maximum flush-marker
+width**. The authorized admin opened both edit forms directly from the Overview
+and verified the prefilled limits of **3** sets of ashes without a casket,
+**0** with a casket, and **36 inches** for marker width. Both forms cited the
+May 2025 signed plot deed and Council approval. The browser check opened the
+editors without submitting updates.
+[Local and hosted TEST browser verification](#g-72-overview-and-admin-edit-verification)
+
+## November 27, 2026: 39fe172 deployed to local and hosted TEST
+
+Both TEST environments advanced from `bec999b` to version **0.3.0** at main
+commit **`39fe17262f2b0dd30c4fc50f3f704271f15a1a37`**. The gravesite detail API
+now returns the UUID the Overview needs to display the approved exceptions and
+open the editor for the selected plot. The rollout required no database migration.
+[Overview UUID fix](https://github.com/scpeterson/CemeteryMapping/pull/922) ·
+[Main CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/46029994938)
+
+- **Local TEST** validated its pre-deployment backup and reported healthy on the
+  exact revision. The served frontend matched the build, all **94 database table
+  fingerprints** matched before and after cutover, and settings were preserved.
+  Anonymous identity requests returned **HTTP 401**. Private recovery and
+  verification files are under `db/backups/20261127-local-test-39fe172/`.
+- **Hosted TEST** validated backups and reported healthy on the exact revision.
+  Verification covered **217 runtime files**, recorded **zero API restarts**
+  during verification, and confirmed account and media preservation.
+  [Hosted deployment record](hosted-test.md#november-27-2026-39fe172-deployment)
+
+### G-72 Overview and admin edit verification
+
+In signed-in Chrome on both TEST environments, searching for **G-72** opened
+Trinity's **G-072** gravesite. Under **Overview → Approved exceptions**, both
+environments showed **one casket or up to three sets of ashes** and a **36-inch
+maximum flush-marker width**.
+
+The authorized admin selected **Edit approved exceptions** directly on the
+Overview. Both forms opened with editable fields showing **3** sets of ashes
+without a casket, **0** with a casket, and **36 inches** maximum width. Both
+forms displayed the May 2025 signed plot deed and Council approval reference.
+The browser check opened the editors without submitting updates.
 
 ## November 27, 2026: 812f5af deployed to local and hosted TEST
 
@@ -41,6 +391,28 @@ ashes**, with **zero sets of ashes alongside a casket**. The flush-marker width
 limit was **36 inches**. Both entries cited the May 2025 signed plot deed and
 its Council approval. Verification read the saved values without submitting
 any exception changes.
+
+## November 24, 2026: d2d01cc deployed to local and hosted TEST
+
+Local and hosted TEST advanced from `8ea222b` to version **0.3.0** at main
+commit **`d2d01cc81eb9bea3093ec92b183d8ec2cb22fdb4`**. This commit updated
+the username placeholder in documentation paths. Main CI and GitHub Pages
+passed for the exact revision.
+[Main CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/45495247158) ·
+[Pages deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/45495246708)
+
+- **Local TEST** validated a pre-deployment database dump and restarted the
+  managed API and frontend. Health reported the exact revision and a healthy
+  `cemetery_mapping_test` database. The served frontend matched the build,
+  all **91 database table fingerprints** matched before and after cutover,
+  settings were preserved, and anonymous identity requests returned **HTTP 401**.
+  Private recovery and verification files are under
+  `db/backups/20261124-local-test-d2d01cc/`.
+- **Hosted TEST** validated its backups and reported the exact revision and a
+  healthy `cemetery_mapping_test` database. Verification covered **216 runtime
+  files** and confirmed account and media preservation. The schema was already
+  current, and the public request-access page returned **HTTP 200**.
+  [Hosted deployment record](hosted-test.md#november-24-2026-d2d01cc-deployment)
 
 ## November 24, 2026: 8ea222b deployed to local and hosted TEST
 

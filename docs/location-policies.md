@@ -3,10 +3,23 @@
 
 # Location policies and existing rule inventory
 
-## Trinity Cemetery Exhibit B
+## Cemetery rules
 
-Operators can open **Trinity rules** from the application menu when Trinity
-Lutheran Church Cemetery is in scope. The reference summarizes the Council's
+Open **Cemetery rules** from the application menu. With one cemetery selected,
+it shows that cemetery’s reference; in **All cemeteries**, choose a cemetery in
+the dialog. A cemetery without published rules shows an explicit empty state.
+
+System admins and cemetery admins with edit access can select **Edit rules** in
+the dialog to maintain the source document reference, optional HTTPS source link,
+effective date and plain-text summary. Enter a change reason and select **Save
+rules**. Changes are version-checked and retain attributed before/after history;
+readers and power users can view but cannot edit. This reference does not change
+enforced policies or approved exceptions. Migration 527 and refreshed API grants
+are required before activation. See [ADR 0223](adr/0223-cemetery-rule-references.md).
+
+### Trinity Cemetery Exhibit B
+
+Trinity’s initial reference summarizes the Council’s
 October 20, 2025 Exhibit B, including the marker types permitted in Sections
 A–E and F–G, fees, eligibility, and notice periods. Use the source Exhibit B
 and the applicable deed for operational decisions.
@@ -39,6 +52,47 @@ permission and the previously loaded value, validates existing burials or
 markers against the proposed limits, and records the actor and before/after
 values. The application role has read access and saves through this operation.
 The Section F rule prohibiting active gravesites still applies.
+
+## Gravesite deeds
+
+The gravesite **Overview** summarizes approved burial and marker exceptions.
+Select **View deed and approvals**, when available, to open **People and
+ownership**. Authorized administrators can add or edit exceptions there under
+**Approved exceptions**. The same editors and deed controls are available in
+**Admin → Policies → Gravesite exceptions**.
+
+Under **Gravesite deeds**, select **View** beside a PDF to read it in a pop-up.
+Use **Close** or Escape to return. Choose **Download PDF** inside the preview
+or **Download** beside the file to save a copy. Viewing and downloading require
+ownership access for the cemetery.
+
+Cemetery and system administrators can add a PDF up to 25 MiB for a gravesite
+they administer. Choose the file in **Deed PDF**, then select **Upload deed**.
+
+One PDF can cover multiple gravesites. Open another gravesite, select **Link
+existing deed**, choose a document from the same cemetery, then select **Link to
+this gravesite**. **Applies to** lists all current gravesite links. **Remove from
+this gravesite** removes only that association; it preserves the PDF and its
+other links. Even after removing its last link, an administrator can find the
+PDF through **Link existing deed** and link it again. These actions do not change
+ownership records or approved exceptions.
+
+To prepare ownership information from an uploaded deed, use **Record deed or
+transfer → Entry method → Review uploaded deed**. Extraction fills an editable
+draft only after **Fill draft for review**; review confirmation and the normal
+Save action are required to record ownership. Manual entry remains available.
+See [deed-assisted ownership entry](operator-workflows.md#enter-ownership-from-an-uploaded-deed).
+
+When an uploaded deed contains an exception, identify the deed and the relevant
+provision in that rule's **Written approval reference**. If the gravesite has no
+PDF, a new exception defaults to **No deed available** when the field is left
+blank. You can enter the deed's current status or cite a separate written
+approval. Record an exception only after it has been approved. Uploading a deed
+automatically checks **Deed on file** for that gravesite. Any existing limits
+and approval references are preserved.
+
+Deed PDFs use the private media upload store. Include that store and the
+database together in backups and restores.
 
 ## Policy resolution
 

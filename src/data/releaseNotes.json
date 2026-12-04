@@ -1,8 +1,14 @@
 {
+  "0.4.0": [
+    "Share one deed PDF across multiple gravesites and view it from either record.",
+    "Choose manual ownership entry or extract names and mailing details from a deed, review the draft, then save.",
+    "Manage cemetery, section and block policies with inherited rules and approved exceptions.",
+    "Add burials using current deed-holder details and record pre-need inscriptions without an interment."
+  ],
   "0.3.0": [
     "Illegibility, stacked graves and automatic marker IDs."
   ],
   "0.2.5": [
-    "Power users and above: Reports \u2192 Unreadable monument inscriptions finds monuments needing clearer photos."
+    "Power users and above: Reports → Unreadable monument inscriptions finds monuments needing clearer photos."
   ]
 }

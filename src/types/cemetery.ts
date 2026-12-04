@@ -31,6 +31,13 @@ export type GraveSpaceSummary = {
 };
 
 export type GraveSpace = GraveSpaceSummary & {
+  approvedExceptions?: {
+    burial: { ashesOnly: number; ashesWithCasket: number } | null;
+    markerWidth: number | null;
+  };
+  canManageExceptions?: boolean;
+  canUploadDeeds?: boolean;
+  hasDeedDocument?: boolean;
   uuid?: string;
   version: string;
   name: string;

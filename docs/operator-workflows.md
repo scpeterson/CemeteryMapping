@@ -3,6 +3,10 @@
 
 # Operator Workflows
 
+For the proposed system-of-record transition, source-based entry/review procedure
+and operational gates, see the [Operational Readiness Plan](operational-readiness-plan.md).
+
+
 [Documentation Home](index.md)
 
 This guide captures practical workflows for people maintaining Cemetery Mapping day to day. It complements the architecture and database reference docs by focusing on what to click, what to run, what to verify, and what not to change accidentally.
@@ -62,9 +66,19 @@ Selecting a gravesite or marker opens its read-only `Overview`, including when s
 
 Gravesite previews use photos from linked monuments and identify the monument shown. Select the photo to enlarge it, then use Close photo or Escape to return. Photo ordering follows the gallery: primary photos first, then newest capture date (or upload date when capture date is absent), then display order. A legacy marker photo URL is a fallback when no photo assets exist.
 
-Use `View burial records` or `View ownership records` to open People, or select an associated marker to open its Overview. Marker overviews group people and current owners by linked gravesite. Explicit marker-to-burial links determine the displayed people when available; otherwise the summary labels them as people in linked gravesites. A failure to load linked records shows an error and Retry instead of claiming that no records exist.
+Use `View burial records` or `View ownership records` to open **People and ownership**, or select an associated marker to open its Overview. Marker overviews group people and current owners by linked gravesite. Explicit marker-to-burial links determine the displayed people when available; otherwise the summary labels them as people in linked gravesites. A failure to load linked records shows an error and Retry instead of claiming that no records exist.
 
-Editing remains in the detailed views: use `Location` for the gravesite record and lot assignment, `People` for burials/ownership, `Monuments` for gravesite markers/photos, and a marker's `Details` tab for its editing and relationship controls. Saving within these views keeps the current tab. Ownership visibility and editing permissions still apply.
+Editing remains in the detailed views: use `Location` for the gravesite record and lot assignment, **People and ownership** for burial and ownership records, `Monuments` for gravesite markers/photos, and a marker's `Details` tab for its editing and relationship controls. Saving within these views keeps the current tab. Ownership visibility and editing permissions still apply.
+
+### Viewing Gravesite Deeds and Approved Exceptions
+
+Review the approved burial and marker exceptions on **Overview**. Select
+**View deed and approvals** when available, or open **People and ownership**
+directly. Under **Gravesite deeds**, use **View** to read a deed PDF in a pop-up
+or **Download** to save it. A successful upload automatically checks
+**Deed on file** for the gravesite. Cemetery and system administrators can use
+the same tab to upload deeds and edit approved exceptions within their access.
+See [gravesite deed and approval instructions](location-policies.md#gravesite-deeds).
 
 ### Adding a Burial to an Existing Gravesite
 
@@ -73,7 +87,7 @@ administrator for that cemetery (or a system administrator) can record a burial
 in a purchased gravesite without transferring the deed.
 
 1. Select the existing gravesite and confirm its cemetery and record ID.
-2. Open **People** and check existing burials. If the same person already has a
+2. Open **People and ownership** and check existing burials. If the same person already has a
    pre-need record, edit that record instead of creating another.
 3. Select **Add burial**. Under **Person to record**, choose a current deed holder
    to prefill their name, or leave **Enter a new person** selected for a family
@@ -502,6 +516,48 @@ Cemetery admins and admins can correct a gravesite's explicit lot or passageway 
 Lot containment may be spatially inferred for review, but gravesite polygons and passageway edges are not survey-grade. Manual assignment or unlinking changes the explicit database relationship; it does not move the gravesite or marker geometry. An inferred suggestion may therefore still appear after unlinking.
 
 `power-user` and `cemetery-admin` users can record ownership events only for assigned cemeteries. `admin` users can record ownership events for any cemetery. Readers cannot see this form.
+
+### Enter ownership from an uploaded deed
+
+**Record deed or transfer** keeps **Entry method → Enter manually** as the default.
+To use a PDF, first upload or link it under **Gravesite deeds**, then open the
+ownership form and select **Entry method → Review uploaded deed**. Users must
+have ownership-editing access to the cemetery and the PDF must be linked to the
+selected gravesite.
+
+1. Choose **Uploaded deed** and select **Extract information**. Searchable text
+   is read directly; scanned pages use local OCR. Extraction does not save any
+   ownership or document links.
+2. Review the holder, mailing-address and plot text, warnings, and **Extracted
+   source text**. **View source deed** opens the original PDF for comparison.
+3. Select **Fill draft for review**. This replaces the draft's owner/deed fields
+   with suggestions. Edit each person's name and mailing address, enter the
+   effective date if unresolved, and confirm the **Applies to** scope and gravesites.
+   Existing PDF associations suggest a list of gravesites; they do not establish
+   legal ownership. An abbreviated joint surname, signature dates, ownership
+   shares and unclear fields must be resolved by the reviewer.
+4. If current ownership already exists or a possible owner match appears, decide
+   whether to cancel and use **Edit ownership** to correct that record. A new
+   event should represent the actual ownership history; extraction does not
+   deduplicate or overwrite existing parties automatically.
+5. Check **I checked the owners, mailing address, effective date and gravesites
+   against the deed**, then use **Record ownership** (or **Save ownership** in
+   an existing event). The normal validation, permissions and audit history apply.
+   The PDF and its associations remain separate from ownership rights.
+
+Extraction currently supports labeled English-language deed forms, up to five
+pages and 25 MiB, and can take up to two minutes. Unrecognized layouts still show
+source text and warnings. Missing, unclear or failed extraction leaves manual
+entry available; it never selects an effective date from competing signatures.
+Text from a deed is treated as source evidence, not application instructions.
+
+The server runs Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and Tesseract with
+English language data locally; no external AI/OCR service receives deeds. The
+hosted API Dockerfile includes these packages. On a local macOS development
+host install them with `brew install poppler tesseract` and restart the API with
+those executables on its PATH. Native work is limited to two simultaneous
+reviews, bounded subprocess time/output, and private temporary files removed
+after processing. If tools are unavailable, the API offers manual entry instead.
 
 For an unsold lot or gravesite, record a `Deed (new or historical)` when rights are first issued or when documenting an old deed that was not previously in the system. The recorded-at timestamp shows when the entry was added to the application, while the effective date preserves when the deed originally took effect. For a transfer of one or more gravesites from a larger lot, choose `Listed gravesites` and enter the specific gravesite IDs. For a transfer of an entire lot, choose `This whole lot`; the lot-level right will appear when viewing each gravesite in that lot.
 
