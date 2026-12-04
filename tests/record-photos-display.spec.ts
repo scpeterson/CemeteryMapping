@@ -156,7 +156,10 @@ for(const phone of [false,true]){
   await scrollPanel.evaluate(el=>{el.scrollTop-=120;});
   await expect.poll(()=>scrollPanel.evaluate(el=>el.scrollTop)).toBeLessThan(beforeScroll-80);
   await expect(stickyReset).toBeVisible();
-  await page.clock.install();
+  // Keep the four-second confirmation timer independent of CI interaction latency.
+  const clockTime=new Date();
+  await page.clock.install({time:clockTime});
+  await page.clock.pauseAt(new Date(clockTime.getTime()+1000));
   await reset.focus();await page.keyboard.press('Enter');
   await expect(reset).toBeFocused();await expect(list).toBeVisible();await expect(hint).not.toBeVisible();
   await expect(region.getByRole('status').filter({hasText:'Display defaults restored:'})).toBeVisible();
@@ -233,6 +236,7 @@ for(const phone of [false,true]){
   expect(state.getInspections()[2].source).toBe('Retained reset source');
   expect(state.getInspections()[2].faces[0].inscription).toBe('Retained reset reading');
   expect(state.uploads).toHaveLength(1);expect(dialogs).toBe(0);
+  await page.clock.resume();
   await openRecord(page,true);
   await region.getByRole('button',{name:'New inspection',exact:true}).click();
   await region.getByRole('combobox',{name:'Monument condition',exact:true}).selectOption('');
