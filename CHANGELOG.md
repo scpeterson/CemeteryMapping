@@ -4,6 +4,11 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ## Unreleased
 
+- Prevent new gravesite ID collisions across sections, retained deleted records,
+  and concurrent creation requests; preserve identifiers above four digits.
+- Fix ownership unlinking to store the acting user's UUID while retaining their
+  email and reason in the audit history.
+
 - Replace **Trinity rules** with **Cemetery rules**, selected per cemetery with
   an all-cemeteries chooser and explicit unpublished states. Authorized cemetery
   admins maintain source, effective date and summary with revision checks and

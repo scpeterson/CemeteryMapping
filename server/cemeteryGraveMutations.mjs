@@ -124,12 +124,21 @@ export async function createGraveSpaceMutation(pool, cemeteryId, graveSpace, { a
     );
     if (!lotResult.rowCount) return { invalid: "no_burial_lot" };
     if (lotResult.rows[0].creation_prohibited) return { invalid: "section_not_allowed", section };
+    // IDs are unique across the cemetery, including retained soft-deleted rows.
+    // Lock in a separate statement so the allocation below sees commits from a
+    // concurrent creator after waiting (the pool uses READ COMMITTED).
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended('gravesite-id:' || $1::text, 0))", [cemeteryId]);
     const result = await client.query(
       `
         WITH next_number AS (
-          SELECT COALESCE(MAX(NULLIF((regexp_match(grave_id, '^[0-9]+'))[1], '')::integer), 0) + 1 AS number
+          SELECT COALESCE(MAX(GREATEST(
+            (regexp_match(grave_id, '^([0-9]+)'))[1]::numeric,
+            (regexp_match(gravesite_id, '^TLC-GPS-([0-9]+)$'))[1]::numeric
+          )), 0) + 1 AS number
           FROM gravesites
-          WHERE cemetery_id = $1 AND section_id = $2 AND deleted_at IS NULL
+          WHERE cemetery_id = $1
+        ), next_identifier AS (
+          SELECT LPAD(number::text, GREATEST(4, LENGTH(number::text)), '0') AS identifier FROM next_number
         ), selected_section AS (
           SELECT section_id
           FROM sections
@@ -152,8 +161,8 @@ export async function createGraveSpaceMutation(pool, cemeteryId, graveSpace, { a
         )
         VALUES (
           $1, (SELECT section_id FROM selected_section), $2, (SELECT id FROM selected_lot), (SELECT lot_id FROM selected_lot), (SELECT block_uuid FROM selected_lot), (SELECT block_id FROM selected_lot),
-          LPAD((SELECT number::text FROM next_number), 4, '0'),
-          'TLC-GPS-' || LPAD((SELECT number::text FROM next_number), 4, '0'), NULLIF($3, ''),
+          (SELECT identifier FROM next_identifier),
+          'TLC-GPS-' || (SELECT identifier FROM next_identifier), NULLIF($3, ''),
           (SELECT id FROM gravesite_status_types WHERE code = $4), $5::numeric,
           4, 10,
           CASE WHEN $8 = 'monument' AND $9::double precision IS NOT NULL THEN
