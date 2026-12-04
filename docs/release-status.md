@@ -3,6 +3,112 @@
 
 # Release status and deployment checks
 
+## December 4, 2026: live Turnstile replay and local TEST provisioning
+
+This follow-up uses the existing **0.4.0 / `6e83814`** deployments. No new
+application revision, migration, membership grant or identity mapping was
+deployed. It supersedes the earlier unverified hosted Turnstile result and the
+missing local TEST provisioning configuration, within the scope below.
+
+### Hosted TEST Turnstile acceptance and replay
+
+The real managed widget on the public hosted TEST `/request-access` form
+completed automatically. A clearly labeled synthetic request submitted through
+the normal browser UI returned **HTTP 202 Accepted** and the expected received
+confirmation. Chrome DevTools **Resend** replayed that exact POST, including its
+already consumed token, more than five seconds later. The application returned
+**HTTP 403 Forbidden** with:
+
+> Verification failed. Please complete the verification and try again.
+
+This was a live browser-to-application-to-Siteverify check, without test keys,
+mocked validation, a direct browser Siteverify call or a verification bypass.
+Independent database readback found exactly **one** synthetic request. An audited
+cleanup rejected that request, retaining its history; final readback confirmed
+**zero pending requests** and **zero application accounts** for the alias. No
+Turnstile token or credential is retained in the verification record. The result
+is one successful submission and one rejected sequential replay; it does not
+claim concurrent replay or load testing, or equivalent local-widget checks.
+
+### Local TEST Auth0 provisioning
+
+Local TEST's backed-up private runtime profile now includes its existing TEST
+tenant's provisioning client, with only the already granted **`read:users`** and
+**`create:users`** scopes, its database connection and local TEST's dedicated SPA
+password-setup client. The managed service was restarted and exact `6e83814`
+health plus anonymous `/api/me` **HTTP 401** passed.
+
+The configured Management API client passed an existing-user lookup without
+creating an identity or sending an invitation. A separate environment-specific
+synthetic mailbox alias was then created in Auth0, and the password-setup email
+request was accepted. No application account, cemetery membership or gateway
+allowance was created. The user confirmed receipt of the separate verification
+email and completed email verification; it did not prompt for a password.
+A fresh password-setup email request returned **HTTP 200**. The user then
+confirmed successful password setup and reported that reopening the same setup
+link was invalid. Independent Auth0 readback confirmed email verification and a
+password reset at **`2026-12-04T18:10:33.367Z`**. The receipt/setup/reuse result
+therefore applies to the separate password-setup flow, not just email verification.
+
+A subsequent Local TEST browser sign-in with the existing, unmapped password
+identity authenticated at Auth0 and was correctly denied by the application.
+Switching to the existing mapped Google identity completed the application's
+consent after explicit user approval and loaded the authorized workspace.
+Admin **Find or create Auth0 user** then found the synthetic alias and returned
+its expected identity. The unsaved form was cleared without **Save user**; the
+UI still listed only the existing application administrator. This verifies the
+configured authenticated lookup endpoint, rather than full onboarding/access.
+
+### DEV Auth0 provisioning
+
+After signing into the tenant administrator dashboard with the correct GitHub
+identity, DEV's existing provisioning client was authorized for **`read:users`**
+and **`create:users`**. Its existing credential, database connection and DEV SPA
+password-setup client were installed in the backed-up, ignored private runtime
+profile. The restarted service retained exact `6e83814` health and anonymous
+`/api/me` **HTTP 401**.
+
+The live provisioning helper created a separate DEV verification alias. The user
+confirmed password setup and rejection of the same link on reuse. Independent
+Auth0 readback confirmed email verification and a password reset at
+**`2026-12-04T18:29:54.506Z`**. The signed-in DEV administrator's **Find or create
+Auth0 user** lookup returned that expected identity. The draft was discarded
+without saving an application user or granting memberships.
+
+### Identity linking: awaiting verified identities and primary selection
+
+The existing application administrator UUID, roles, active status, memberships
+and subject mappings were backed up in all three environments. DEV's Google
+identity has its Auth0 admin role; TEST's existing password identity has its
+Auth0 admin role, while TEST's Google identity has none. Retaining the TEST
+password identity as primary would preserve that role and require changing only
+local TEST's subject mapping. Selection of TEST's primary is awaiting the user.
+
+With explicit approval, `update:users` was temporarily enabled on the existing
+DEV and TEST provisioning clients to prepare identity linking. A new DEV password
+identity was created for the administrator, and password setup was requested.
+Email verification was requested for the existing TEST password identity.
+Latest Auth0 readback still reports both password identities unverified and no
+password reset on the new DEV identity. These are separate from the successfully
+verified synthetic provisioning aliases above.
+
+**No identities have been linked and no application subject mappings have been
+changed.** Linking will wait for the user's email steps and verified readback;
+matching email addresses alone are insufficient. Both temporary `update:users`
+grants were removed while those steps are pending. Fresh client-credentials
+tokens independently confirmed exactly **`read:users` / `create:users`** in both
+tenants. Existing accounts and roles remain intact.
+
+Remaining verification is the approved identity linking, the corresponding
+subject mapping update and fresh Google/password sign-ins in all three
+environments after linking. Earlier provisioning and hosted invitation results
+retain their environment-specific scope.
+
+Private configuration recovery and verification evidence are under
+`db/backups/20261204-auth0-turnstile-followup/`.
+**Physical-phone offline/reconnect remains explicitly deferred at the user's
+request.**
+
 ## December 4, 2026: 6e83814 deployed and gravesite fixes verified
 
 DEV, local TEST and hosted TEST now run **0.4.0** at main commit
