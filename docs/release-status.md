@@ -41,17 +41,22 @@ health plus anonymous `/api/me` **HTTP 401** passed.
 The configured Management API client passed an existing-user lookup without
 creating an identity or sending an invitation. A separate environment-specific
 synthetic mailbox alias was then created in Auth0, and the password-setup email
-request was accepted. This checks live client configuration and provisioning;
-it is not a claim that the full Admin UI onboarding workflow was repeated. No
-application account, cemetery membership or gateway allowance was created.
-Mailbox delivery, user-completed password setup and used-link rejection for
-this new alias still await confirmation.
+request was accepted. No application account, cemetery membership or gateway
+allowance was created. The user confirmed receipt of the separate verification
+email and completed email verification; it did not prompt for a password.
+Independent Auth0 readback confirmed the alias is email-verified with no recorded
+password reset. A fresh password-setup email request returned **HTTP 200**.
+Password-setup email receipt, user-completed setup and used-link rejection for
+this new alias remain pending; email verification alone does not establish them.
 
 A subsequent Local TEST browser sign-in with the existing, unmapped password
 identity authenticated at Auth0 and was correctly denied by the application.
-Switching to the existing mapped Google identity reached the local application's
-consent prompt. Its acceptance is awaiting explicit approval, so this follow-up
-does not claim a completed Admin UI provisioning check or Google authorization.
+Switching to the existing mapped Google identity completed the application's
+consent after explicit user approval and loaded the authorized workspace.
+Admin **Find or create Auth0 user** then found the synthetic alias and returned
+its expected identity. The unsaved form was cleared without **Save user**; the
+UI still listed only the existing application administrator. This verifies the
+configured authenticated lookup endpoint, rather than full onboarding/access.
 
 ### Remaining work
 
