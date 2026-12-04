@@ -3,6 +3,45 @@
 
 # Release status and deployment checks
 
+## December 4, 2026: 706fa06 deployed to DEV and TEST
+
+DEV, local TEST and hosted TEST advanced from `c580706` to version **0.4.0** at
+main commit **`706fa067caf1449d8e834b98678bcb25da120fbd`**. This is a
+v0.4.0-based main deployment, not a new release tag; `v0.4.0` remains at
+`977d2d3`. The revision includes dependency updates, a synchronized imagery-retry
+browser test, and restored November deployment records.
+[Exact main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/47356540506) ·
+[Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/47356539243)
+
+- **DEV** activated the managed API/frontend with build time
+  **`2026-12-04T14:55:20.370Z`**. Health and browser-evaluated frontend metadata
+  matched the exact revision/build; anonymous `/api/me` returned **HTTP 401**.
+  A validated database dump and private configuration backup preceded activation.
+  All **96 table fingerprints** matched before and after, and private settings
+  were preserved. Recovery and verification files are under
+  `db/backups/20261204-706fa06-dev/`.
+- **Local TEST** activated the isolated build at
+  **`2026-12-04T14:55:20.402Z`**. Exact health identity and anonymous **HTTP 401**
+  passed. The served frontend matched the prepared build, its assets embed the
+  intended revision, and the API/shared snapshot matched the checkout. Its
+  validated database/configuration backups are under
+  `db/backups/20261204-706fa06-test/`; all **96 table fingerprints** and private
+  settings were preserved. Read-only browser smoke checks loaded the live DEV
+  and local TEST request-access pages.
+- **Hosted TEST** activated the standard deployer build at
+  **`2026-12-04T14:54:58Z`**, after validated backups and candidate checks.
+  Exact live health, **225 runtime files**, **zero API restarts**, account/media
+  preservation, unchanged private settings, HTTPS and anonymous private API
+  rejection passed. [Hosted verification and recovery record](hosted-test.md#december-4-2026-706fa06-deployment)
+
+Local Liquibase status and hosted validation confirmed the schema was current
+through **527**. Both local runtimes were stopped before installing lockfile
+dependencies, then rebuilt/restarted with their original authentication profiles.
+No migration, database tagging, business-data/media synchronization or live-data
+mutation test was performed. Fresh signed-in authentication, deed extraction and
+saving, invitations/tokens, and physical phone offline/reconnect checks were not
+repeated. Historical deployment and browser verification records are retained.
+
 ## December 1, 2026: v0.4.0 published and deployed to DEV and TEST
 
 [Release v0.4.0](https://github.com/scpeterson/CemeteryMapping/releases/tag/v0.4.0)
