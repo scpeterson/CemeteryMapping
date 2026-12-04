@@ -973,7 +973,7 @@ test("removeGravesiteOwnershipRight soft-deletes one direct connection within ce
     { async connect() { return client; } },
     "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     {
-      actorUser: { email: "admin@example.test" },
+      actorUser: { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", email: "admin@example.test" },
       reason: "Assigned to wrong gravesite",
       allowedCemeteryIds: ["11111111-1111-4111-8111-111111111111"],
     },
@@ -984,7 +984,7 @@ test("removeGravesiteOwnershipRight soft-deletes one direct connection within ce
   assert.match(update.sql, /deleted_at = now\(\)/u);
   assert.deepEqual(update.values, [
     "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-    "admin@example.test",
+    "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
     "Assigned to wrong gravesite",
     ["11111111-1111-4111-8111-111111111111"],
   ]);

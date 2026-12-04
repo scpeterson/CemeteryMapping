@@ -210,7 +210,7 @@ export async function removeGravesiteOwnershipRight(pool, rightId, { actorUser, 
          AND right_record.deleted_at IS NULL
          AND ($4::uuid[] IS NULL OR right_record.cemetery_id = ANY($4::uuid[]))
        RETURNING right_record.id::text`,
-      [rightId, actorUser?.email ?? "Cemetery database", reason ?? "Incorrect gravesite ownership connection", allowedCemeteryIds ?? null],
+      [rightId, actorUser?.id ?? null, reason ?? "Incorrect gravesite ownership connection", allowedCemeteryIds ?? null],
     );
     if (!result.rowCount) {
       return rollback(undefined);
