@@ -11,7 +11,7 @@
 
 .application-header {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-4);
   padding: 10px 24px;
@@ -47,7 +47,8 @@
 .environment-stage { border-color: rgba(217, 164, 65, 0.5); color: #795316; }
 .environment-badge:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-.whats-new-panel {
+.whats-new-panel,
+.cemetery-rules-panel {
   width: min(560px, calc(100vw - 24px));
   padding: var(--space-6);
   border: 1px solid var(--panel-border);
@@ -56,6 +57,13 @@
   box-shadow: var(--shadow);
   line-height: 1.6;
 }
+.cemetery-rules-panel {
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.cemetery-rules-panel > button { float: right; min-height: 44px; margin-left: var(--space-3); }
+.cemetery-rules-panel li + li { margin-top: var(--space-2); }
 .whats-new-panel h2 { margin: 0; font-size: 1.125rem; }
 .whats-new-panel > button { float: right; min-height: 44px; margin-left: var(--space-3); }
 .whats-new-panel > p { color: var(--text-muted); }
@@ -64,6 +72,7 @@
 
 .application-actions {
   grid-column: 2;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -137,3 +146,7 @@
 }
 
 .application-actions a { text-decoration: none; }
+
+.cemetery-rules-summary { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: var(--space-4); }
+.cemetery-rules-panel label { display: grid; gap: var(--space-2); margin-block: var(--space-3); }
+.cemetery-rules-panel input, .cemetery-rules-panel textarea, .cemetery-rules-panel select { width: 100%; min-width: 0; box-sizing: border-box; }

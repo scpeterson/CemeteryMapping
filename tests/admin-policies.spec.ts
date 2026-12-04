@@ -60,3 +60,59 @@ test('failed policy load stops loading and retry clears the error',async({page})
  await expect(admin.getByRole('combobox',{name:'Cemetery',exact:true})).toHaveValue(cemeteryId);
  await expect(admin).toContainText('Source: Example Cemetery');
 });
+
+test("a Trinity administrator can manage deeds and exceptions on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { admin, data } = await setup(page);
+  Object.assign(data.cemeteries[0], { facilityId: "1", name: "Trinity Lutheran Church Cemetery" });
+  const approval = "Signed G-72 deed";
+  const burial = { max_ashes_without_casket: 3, max_ashes_with_casket: 0, approval_reference: approval };
+  const marker = { max_width_inches: 36, approval_reference: approval };
+  const deed = { id: section, filename: "G-72-Signed-Deed-and-Approved-Cemetery-Council-Exceptions-May-2025.pdf" };
+  const pdf = Buffer.from("%PDF-1.7\n%%EOF\n");
+  const deedUrl = `**/api/cemeteries/${cemeteryId}/grave-spaces/${block}/deeds`;
+  await page.route(deedUrl, route => route.fulfill({ json: [] }));
+  await page.route(`${deedUrl}?*`, route => {
+    expect(route.request().method()).toBe("POST");
+    expect(new URL(route.request().url()).searchParams.get("filename")).toBe(deed.filename);
+    expect(route.request().postDataBuffer()).toEqual(pdf);
+    return route.fulfill({ status: 201, json: deed });
+  });
+  await page.route(`${deedUrl}/${deed.id}`, route => route.fulfill({ contentType: "application/pdf", body: pdf }));
+  await page.route("**/api/admin/policies/gravesite-exceptions**", route => {
+    if (route.request().method() === "GET") {
+      expect(new URL(route.request().url()).searchParams.get("query")).toBe("G-72");
+      return route.fulfill({ json: [{ id: block, plotId: "G-072", capacityEnforced: true, burial, marker }] });
+    }
+    expect(route.request().postDataJSON()).toMatchObject({
+      cemeteryId, graveId: block, rule: "marker", expected: marker, markerWidth: 37, approval: "Updated written approval",
+    });
+    return route.fulfill({ json: { max_width_inches: 37, approval_reference: "Updated written approval" } });
+  });
+  await admin.getByRole("button", { name: "Policies", exact: true }).click();
+  await admin.getByRole("combobox", { name: "Cemetery", exact: true }).selectOption(cemeteryId);
+  await admin.getByText("Gravesite exceptions", { exact: true }).click();
+  await admin.getByLabel("Gravesite ID").fill("G-72");
+  await admin.getByRole("button", { name: "Find gravesite" }).click();
+  await expect(admin.getByLabel("Maximum sets of ashes without a casket")).toHaveValue("3");
+  const width = admin.getByRole("form", { name: "Flush marker width exception" });
+  await expect(width.getByLabel("Maximum width (inches)")).toHaveValue("36");
+  const deeds = admin.getByRole("region", { name: "Gravesite deeds" });
+  await expect(deeds).toContainText("No deed available");
+  await expect(width.getByLabel("Written approval reference")).toHaveValue(approval);
+  await deeds.getByLabel("Deed PDF").setInputFiles({ name: deed.filename, mimeType: "application/pdf", buffer: pdf });
+  await deeds.getByRole("button", { name: "Upload deed" }).click();
+  await expect(deeds.getByRole("checkbox", { name: "Deed on file", exact: true })).toBeChecked();
+  const download = page.waitForEvent("download");
+  const downloadButton = deeds.getByRole("button", { name: `Download ${deed.filename}` });
+  const deedBounds = await deeds.boundingBox();
+  const buttonBounds = await downloadButton.boundingBox();
+  expect(buttonBounds!.x + buttonBounds!.width).toBeLessThanOrEqual(deedBounds!.x + deedBounds!.width + 1);
+  await downloadButton.click();
+  expect((await download).suggestedFilename()).toBe(deed.filename);
+  await expect(width.getByLabel("Written approval reference")).toHaveValue(approval);
+  await width.getByLabel("Maximum width (inches)").fill("37");
+  await width.getByLabel("Written approval reference").fill("Updated written approval");
+  await width.getByRole("button", { name: "Update marker width exception" }).click();
+  await expect(admin.getByRole("status")).toHaveText("Approved exception saved.");
+});

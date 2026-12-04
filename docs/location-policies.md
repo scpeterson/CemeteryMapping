@@ -3,6 +3,99 @@
 
 # Location policies and existing rule inventory
 
+## Cemetery rules
+
+Open **Cemetery rules** from the application menu. With one cemetery selected,
+it shows that cemetery’s reference; in **All cemeteries**, choose a cemetery in
+the dialog. A cemetery without published rules shows an explicit empty state.
+
+System admins and cemetery admins with edit access can select **Edit rules** in
+the dialog to maintain the source document reference, optional HTTPS source link,
+effective date and plain-text summary. Enter a change reason and select **Save
+rules**. Changes are version-checked and retain attributed before/after history;
+readers and power users can view but cannot edit. This reference does not change
+enforced policies or approved exceptions. Migration 527 and refreshed API grants
+are required before activation. See [ADR 0223](adr/0223-cemetery-rule-references.md).
+
+### Trinity Cemetery Exhibit B
+
+Trinity’s initial reference summarizes the Council’s
+October 20, 2025 Exhibit B, including the marker types permitted in Sections
+A–E and F–G, fees, eligibility, and notice periods. Use the source Exhibit B
+and the applicable deed for operational decisions.
+
+The reference includes both automated and operator-reviewed rules. In Section G,
+the app enforces one casket plus up to one set of ashes or up to two sets of
+ashes alone. The signed G-72 deed specifies one casket or up to three sets of
+ashes in any approved cremation form, and separately allows a marker up to 36
+inches wide. The app enforces the G-72 burial limit and applies its marker-width exception
+only to a single-plot flush marker on G-72.
+
+Enter measurements in inches in **Add marker** or **Edit marker information**.
+Migration 525 validates supplied dimensions against Trinity's single-plot,
+shared-marker and foot-marker limits. A shared marker must span two adjoining
+plots in the app. Operators verify family eligibility and veteran status using
+the applicable deed and records. Measure a flush marker's rise separately
+from its overall height. An unrecorded measurement is treated as unknown, so
+historical records can still be maintained. The two-ashes depth allowance uses
+two recorded interments of ashes. A missing burial record may need updating
+before recording the extended depth. Plot-specific width exceptions require a written approval reference.
+
+Migration 524 stores the burial exception by gravesite UUID with a written
+approval reference. In **Admin → Policies**, select Trinity and open
+**Gravesite exceptions**. Search for a plot ID (for example, G-72), then add or
+update its burial capacity or flush-marker width exception. Enter the written
+approval reference for each rule. The editor records an existing approval.
+
+Migration 526 adds the guarded save operation. The database checks cemetery
+permission and the previously loaded value, validates existing burials or
+markers against the proposed limits, and records the actor and before/after
+values. The application role has read access and saves through this operation.
+The Section F rule prohibiting active gravesites still applies.
+
+## Gravesite deeds
+
+The gravesite **Overview** summarizes approved burial and marker exceptions.
+Select **View deed and approvals**, when available, to open **People and
+ownership**. Authorized administrators can add or edit exceptions there under
+**Approved exceptions**. The same editors and deed controls are available in
+**Admin → Policies → Gravesite exceptions**.
+
+Under **Gravesite deeds**, select **View** beside a PDF to read it in a pop-up.
+Use **Close** or Escape to return. Choose **Download PDF** inside the preview
+or **Download** beside the file to save a copy. Viewing and downloading require
+ownership access for the cemetery.
+
+Cemetery and system administrators can add a PDF up to 25 MiB for a gravesite
+they administer. Choose the file in **Deed PDF**, then select **Upload deed**.
+
+One PDF can cover multiple gravesites. Open another gravesite, select **Link
+existing deed**, choose a document from the same cemetery, then select **Link to
+this gravesite**. **Applies to** lists all current gravesite links. **Remove from
+this gravesite** removes only that association; it preserves the PDF and its
+other links. Even after removing its last link, an administrator can find the
+PDF through **Link existing deed** and link it again. These actions do not change
+ownership records or approved exceptions.
+
+To prepare ownership information from an uploaded deed, use **Record deed or
+transfer → Entry method → Review uploaded deed**. Extraction fills an editable
+draft only after **Fill draft for review**; review confirmation and the normal
+Save action are required to record ownership. Manual entry remains available.
+See [deed-assisted ownership entry](operator-workflows.md#enter-ownership-from-an-uploaded-deed).
+
+When an uploaded deed contains an exception, identify the deed and the relevant
+provision in that rule's **Written approval reference**. If the gravesite has no
+PDF, a new exception defaults to **No deed available** when the field is left
+blank. You can enter the deed's current status or cite a separate written
+approval. Record an exception only after it has been approved. Uploading a deed
+automatically checks **Deed on file** for that gravesite. Any existing limits
+and approval references are preserved.
+
+Deed PDFs use the private media upload store. Include that store and the
+database together in backups and restores.
+
+## Policy resolution
+
 Migration 521 introduces a typed policy foundation. Policies resolve per rule in
 this order: system default → cemetery → section → block. The nearest explicit
 value wins; `false` is an explicit override, and absence means inherit. With no
@@ -25,7 +118,7 @@ including changes to scoped parents.
 | `no_interactive_creation` | Reject the Add gravesite workflow at that location; existing/imported graves remain valid. |
 | `flat_markers_only` | Permit only Flat marker for every active directly or explicitly associated marker. |
 | `single_primary_marker` | Permit zero or one flat marker per grave, with Primary or Spans relationships. A shared marker counts once on each linked grave. |
-| `casket_or_two_urns` | Permit one casket or up to two urns, never a mixture. Unknown interment types continue to count as caskets. |
+| `casket_or_two_urns` | Enforce plot burial capacity. At Trinity this permits one casket plus one set of ashes or up to two sets of ashes alone, subject to approved plot exceptions. Other cemeteries retain the one-casket or two-urn limit without mixing. Unknown interment types count as caskets. |
 
 These are deliberately small, tested handlers, not user-written formulas or SQL.
 Adding a new kind of rule requires an application migration, enforcement and
@@ -80,7 +173,7 @@ DML on `location_policies`, `location_policy_revision`,
 entry is `change_location_policy`, a narrow SECURITY DEFINER function with a fixed
 search path, current-account/membership checks, hierarchy validation and a required
 reason. Apply migrations 521/522 and re-run the reviewed API grants before starting
-the new API; startup requires schema 522. Granting the function does not grant
+the new API; startup requires schema 526. Granting the function does not grant
 catalog/history DML.
 
 Policy changes require a nonempty reason and a READ COMMITTED transaction. Operator migrations remain available for reviewed configuration changes. A deployment should take its usual backup and

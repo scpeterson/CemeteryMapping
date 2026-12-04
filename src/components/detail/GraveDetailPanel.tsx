@@ -26,7 +26,6 @@ import type {
   SaveOwnershipEventInput,
   UpdateOwnerInput
 } from "../../types";
-import { CreateHeadstoneForm } from "./CreateHeadstoneForm";
 import { CreateBurialForm } from './CreateBurialForm';
 import { GraveGeometryMetadata } from "./DetailGeometry";
 import { inferredLotForGrave } from "./lotInference";
@@ -40,6 +39,8 @@ import { PickedMarkerPoint } from "./detailTypes";
 
 const ownerName = (ownersById: Map<string, Owner>, ownerId: string) => ownersById.get(ownerId)?.displayName ?? "Unknown owner";
 
+const GraveExceptions = lazy(() => import("./GraveExceptions"));
+const CreateHeadstoneForm = lazy(() => import("./CreateHeadstoneForm").then((module) => ({ default: module.CreateHeadstoneForm })));
 const BurialRecord = lazy(() => import("./BurialRecord").then((module) => ({ default: module.BurialRecord })));
 
 export function GraveDetailPanel({
@@ -129,7 +130,7 @@ export function GraveDetailPanel({
   canReorderPhotos: boolean;
   isLoading: boolean;
   error?: string;
-  onRetry?: () => void;
+  onRetry?: (options?: { preserveCurrent?: boolean }) => void;
 }) {
   const title = formatGraveLabel(summary);
   const [addingBurial, setAddingBurial] = useState(false);
@@ -166,7 +167,7 @@ export function GraveDetailPanel({
         <div className="detail-message is-error" role="alert">
           <p>Unable to load grave details: {error}</p>
           {onRetry ? (
-            <button type="button" onClick={onRetry}>
+            <button type="button" onClick={() => onRetry()}>
               Retry
             </button>
           ) : null}
@@ -183,13 +184,18 @@ export function GraveDetailPanel({
             aria-labelledby={`grave-detail-tab-${activeTab}`}
             className="detail-tab-panel"
           >
-          {activeTab === "overview" ? <GraveOverview
+          {activeTab === "overview" ? <><GraveOverview
             grave={grave} headstones={headstones}
             owners={grave.currentOwnerIds.flatMap((id) => ownersById.get(id) ? [ownersById.get(id)!] : [])}
             canViewOwnership={canViewOwnership} markerSummaries={cemeteryHeadstones} onSelectMarker={onSelectHeadstone}
             onShowPeople={() => { setActiveTab("people"); document.getElementById("grave-detail-tab-people")?.focus(); }}
             onShowMonuments={() => { setActiveTab("monuments"); document.getElementById("grave-detail-tab-monuments")?.focus(); }}
-          /> : null}
+          />
+          {grave.uuid && (grave.approvedExceptions || canViewOwnership) && <Suspense fallback={null}>
+            <GraveExceptions key={grave.uuid} grave={grave} canViewOwnership={canViewOwnership} onSaved={() => onRetry?.({ preserveCurrent: true })}
+              onShowApprovals={() => { setActiveTab("people"); document.getElementById("grave-detail-tab-people")?.focus(); }} />
+          </Suspense>}
+          </> : null}
 
           {activeTab === "people" ? <>
           {canViewOwnership ? (
@@ -205,7 +211,7 @@ export function GraveDetailPanel({
                     const isFirstOwnerForRight = owner?.ownershipEventRightId
                       ? grave.currentOwnerIds.findIndex((candidateId) => ownersById.get(candidateId)?.ownershipEventRightId === owner.ownershipEventRightId) === index
                       : false;
-                    return owner ? <OwnerRecord key={id} owner={owner} canUpdate={canUpdateGravesites} canRemove={canManageLotAssignment && isFirstOwnerForRight} onSave={onUpdateOwner} onRemove={onRemoveOwnershipConnection} /> : null;
+                    return owner ? <OwnerRecord key={id} owner={owner} hasDeedDocument={grave.hasDeedDocument} canUpdate={canUpdateGravesites} canRemove={canManageLotAssignment && isFirstOwnerForRight} onSave={onUpdateOwner} onRemove={onRemoveOwnershipConnection} /> : null;
                   })
                 ) : (
                   <p className="muted">No current ownership is recorded.</p>
@@ -220,6 +226,10 @@ export function GraveDetailPanel({
               ) : null}
             </section>
           ) : null}
+
+          {grave.uuid && (canViewOwnership || grave.canManageExceptions) && <Suspense fallback={null}>
+            <GraveExceptions key={grave.uuid} grave={grave} canViewOwnership={canViewOwnership} onSaved={() => onRetry?.({ preserveCurrent: true })} />
+          </Suspense>}
 
           <section className="detail-section">
             <div className="section-title burial-section-title">
@@ -314,17 +324,19 @@ export function GraveDetailPanel({
               <p className="muted">No markers are recorded for this grave site.</p>
             )}
             {canUpdateHeadstones ? (
-              <CreateHeadstoneForm
-                grave={grave}
-                headstones={headstones}
-                lookups={headstoneLookups}
-                sectionName={summary.section}
-                pickedMarkerPoint={pickedMarkerPoint}
-                isPickingMarkerPoint={isPickingMarkerPoint}
-                onSave={(headstone) => onCreateHeadstone(grave, headstone)}
-                onStartMarkerPointPick={onStartMarkerPointPick}
-                onCancelMarkerPointPick={onCancelMarkerPointPick}
-              />
+              <Suspense fallback={<p role="status">Loading marker form…</p>}>
+                <CreateHeadstoneForm
+                  grave={grave}
+                  headstones={headstones}
+                  lookups={headstoneLookups}
+                  sectionName={summary.section}
+                  pickedMarkerPoint={pickedMarkerPoint}
+                  isPickingMarkerPoint={isPickingMarkerPoint}
+                  onSave={(headstone) => onCreateHeadstone(grave, headstone)}
+                  onStartMarkerPointPick={onStartMarkerPointPick}
+                  onCancelMarkerPointPick={onCancelMarkerPointPick}
+                />
+              </Suspense>
             ) : null}
           </section>
 

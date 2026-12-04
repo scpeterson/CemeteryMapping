@@ -2,7 +2,9 @@ import { isRecordConflict } from "../../api/apiClient";
 import { ConflictRecovery } from "../ui/ConflictRecovery";
 import { fetchOwnerEdit } from "../../api/ownershipApi";
 import { useDraftState } from "../../hooks/useDraftState";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, lazy, Suspense, useState } from "react";
+import type { DeedOwnershipReview } from "./DeedOwnershipAssist";
+const DeedOwnershipAssist = lazy(() => import("./DeedOwnershipAssist"));
 import { Pencil, Trash2 } from "lucide-react";
 import { fetchOwnershipEditor, fetchDeedRegistrySuggestions } from "../../api/cemeteryApi";
 import { formatGraveLabel } from "../../lib/format";
@@ -114,6 +116,9 @@ function OwnershipPartyFields({
 
 export function OwnershipEventForm({ grave, cemeteryGraves, onSave, initial, onFinished }: { grave: GraveSpace; cemeteryGraves: GraveSpaceSummary[]; onSave: (event: SaveOwnershipEventInput) => Promise<void>; initial?: SaveOwnershipEventInput; onFinished?: () => void }) {
   const [isEditing, setIsEditing] = useState(Boolean(initial));
+  const [entryMethod, setEntryMethod] = useState("manual");
+  const [reviewedDeed, setReviewedDeed] = useState<DeedOwnershipReview>();
+  const [confirmedDeed, setConfirmedDeed] = useState(false);
   const [form, setForm] = useDraftState<SaveOwnershipEventInput>(() => initial ? {...initial, previousOwners:initial.previousOwners.length ? initial.previousOwners : [blankOwnershipParty()]} : blankOwnershipForm(grave));
   const selectedGravesiteIds = form.targetGravesiteIds;
   const [gravesiteFilter, setGravesiteFilter] = useState("");
@@ -131,6 +136,9 @@ export function OwnershipEventForm({ grave, cemeteryGraves, onSave, initial, onF
     setError(undefined);
     setRegistrySuggestions([]);
     setHasSearchedRegistry(false);
+    setEntryMethod("manual");
+    setReviewedDeed(undefined);
+    setConfirmedDeed(false);
     setIsEditing(true);
   };
 
@@ -167,8 +175,32 @@ export function OwnershipEventForm({ grave, cemeteryGraves, onSave, initial, onF
     setHasSearchedRegistry(false);
   };
 
+  const applyDeedReview = (review: DeedOwnershipReview) => {
+    const targets = review.appliesTo.flatMap(link => {
+      const match = cemeteryGraves.find(candidate => candidate.cemeteryId === grave.cemeteryId && candidate.id === link.label);
+      return match ? [match.id] : [];
+    });
+    setForm(current => ({ ...current,
+      owners: review.owners.length ? review.owners.map(party => {
+        const original = current.owners.find(candidate =>
+          candidate.firstName.trim().toLocaleLowerCase() === party.firstName.trim().toLocaleLowerCase()
+          && candidate.lastName.trim().toLocaleLowerCase() === party.lastName.trim().toLocaleLowerCase());
+        return { ...party, ...(original?.ownershipPartyId ? { ownershipPartyId: original.ownershipPartyId } : {}) };
+      }) : [blankOwnershipParty()],
+      effectiveDate: review.effectiveDate,
+      deedOnFile: true,
+      documentReference: review.filename,
+      targetScope: targets.length > 1 ? "listed_gravesites" : "selected_gravesite",
+      targetGravesiteIds: targets.length > 1 ? targets : [],
+    }));
+    setReviewedDeed(review);
+    setConfirmedDeed(false);
+    setMessage("Draft filled. Check the names, address, date and gravesites below before saving.");
+  };
+
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    if (reviewedDeed && !confirmedDeed) { setError("Review the deed details and confirm them before saving."); return; }
     setIsSaving(true);
     setMessage(undefined);
     setError(undefined);
@@ -208,6 +240,22 @@ export function OwnershipEventForm({ grave, cemeteryGraves, onSave, initial, onF
 
   return (
     <form aria-label={initial ? "Edit ownership" : "Record ownership"} className="ownership-form" onSubmit={(event) => void save(event)}>
+      <label className="ownership-wide-field">Entry method
+        <select value={entryMethod} onChange={event => setEntryMethod(event.target.value)} disabled={isSaving}>
+          <option value="manual">Enter manually</option>
+          <option value="deed" disabled={!grave.uuid}>Review uploaded deed</option>
+        </select>
+      </label>
+      {entryMethod === "deed" && <Suspense fallback={<p role="status">Loading deed review…</p>}>
+        <DeedOwnershipAssist grave={grave} onApply={applyDeedReview} />
+      </Suspense>}
+      {reviewedDeed && <section className="ownership-wide-field deed-review-summary" aria-label="Deed review guidance">
+        <p role="status">{message}</p>
+        <ul>{reviewedDeed.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>
+        {!initial && grave.currentOwnerIds.length > 0 && <p>Current ownership already exists for this gravesite. To correct that record, cancel and use Edit ownership. Record a new event only when the ownership history requires one.</p>}
+        {!!grave.owners.filter(owner => reviewedDeed.owners.some(party =>
+          party.lastName && owner.lastName?.toLocaleLowerCase() === party.lastName.toLocaleLowerCase())).length && <p>Possible existing owners: {grave.owners.filter(owner => reviewedDeed.owners.some(party => party.lastName && owner.lastName?.toLocaleLowerCase() === party.lastName.toLocaleLowerCase())).map(owner => owner.displayName).join(", ")}. Check these matches before creating a new record.</p>}
+      </section>}
       {initial ? <p className="ownership-wide-field">Update this ownership’s owners, deed details, and assignments. All gravesites covered by this record are affected. Use a new transfer to record a later change of ownership.</p> : null}
       {["sale", "gift"].includes(form.eventType) ? (
         <OwnershipPartyFields title="Previous owners (from)" parties={form.previousOwners} onChange={(previousOwners) => setForm((current) => ({ ...current, previousOwners }))} />
@@ -290,7 +338,7 @@ export function OwnershipEventForm({ grave, cemeteryGraves, onSave, initial, onF
       </label>
       <div className="ownership-file-status-fields">
         <label className="ownership-checkbox-field">
-          <input type="checkbox" checked={form.deedOnFile} onChange={(event) => setForm((current) => ({ ...current, deedOnFile: event.target.checked }))} />
+          <input type="checkbox" checked={grave.hasDeedDocument || form.deedOnFile} disabled={grave.hasDeedDocument} onChange={(event) => setForm((current) => ({ ...current, deedOnFile: event.target.checked }))} />
           Deed on file
         </label>
         <label className="ownership-checkbox-field">
@@ -310,12 +358,16 @@ export function OwnershipEventForm({ grave, cemeteryGraves, onSave, initial, onF
         Notes
         <textarea value={form.notes} onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} rows={3} />
       </label>
+      {reviewedDeed && <label className="ownership-checkbox-field ownership-wide-field">
+        <input type="checkbox" checked={confirmedDeed} onChange={event => setConfirmedDeed(event.target.checked)} />
+        I checked the owners, mailing address, effective date and gravesites against the deed.
+      </label>}
       {error ? <p className="detail-message is-error" role="alert">{error}</p> : null}
       <div className="ownership-form-actions">
-        <button type="button" className="secondary-button" onClick={() => {setIsEditing(false);onFinished?.();}} disabled={isSaving}>
+        <button type="button" className="secondary-button" onClick={() => {setIsEditing(false);setMessage(undefined);setReviewedDeed(undefined);setConfirmedDeed(false);onFinished?.();}} disabled={isSaving}>
           Cancel
         </button>
-        <button type="submit" disabled={isSaving || form.owners.some((party) => !party.firstName.trim() && !party.lastName.trim()) || (["sale", "gift"].includes(form.eventType) && form.previousOwners.some((party) => !party.firstName.trim() && !party.lastName.trim())) || (form.targetScope === "listed_gravesites" && selectedGravesiteIds.length === 0)}>
+        <button type="submit" disabled={isSaving || (Boolean(reviewedDeed) && !confirmedDeed) || form.owners.some((party) => !party.firstName.trim() && !party.lastName.trim()) || (["sale", "gift"].includes(form.eventType) && form.previousOwners.some((party) => !party.firstName.trim() && !party.lastName.trim())) || (form.targetScope === "listed_gravesites" && selectedGravesiteIds.length === 0)}>
           {isSaving ? (initial ? "Saving..." : "Recording...") : initial ? "Save ownership" : "Record ownership"}
         </button>
       </div>
@@ -329,7 +381,7 @@ function ownerEditForm(owner:Owner):UpdateOwnerInput {
     deedOnFile:owner.deedOnFile,deedRegisterOnFile:owner.deedRegisterOnFile,reason:"Owner information update"};
 }
 
-export function OwnerRecord({ owner, canUpdate, canRemove, onSave, onRemove }: { owner: Owner; canUpdate: boolean; canRemove: boolean; onSave: (partyId: string, eventId: string, update: UpdateOwnerInput) => Promise<void>; onRemove: (rightId: string) => Promise<void> }) {
+export function OwnerRecord({ owner, hasDeedDocument, canUpdate, canRemove, onSave, onRemove }: { owner: Owner; hasDeedDocument?: boolean; canUpdate: boolean; canRemove: boolean; onSave: (partyId: string, eventId: string, update: UpdateOwnerInput) => Promise<void>; onRemove: (rightId: string) => Promise<void> }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isConfirmingRemoval, setIsConfirmingRemoval] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -362,7 +414,7 @@ export function OwnerRecord({ owner, canUpdate, canRemove, onSave, onRemove }: {
       </div>
       {owner.contactNote ? <span>{owner.contactNote}</span> : null}
       <span>Date: {owner.effectiveDate || "Not recorded"}</span>
-      <label className="owner-deed-register-status"><input type="checkbox" checked={owner.deedOnFile} readOnly />Deed on file</label>
+      <label className="owner-deed-register-status"><input type="checkbox" checked={hasDeedDocument || owner.deedOnFile} readOnly />Deed on file</label>
       <label className="owner-deed-register-status"><input type="checkbox" checked={owner.deedRegisterOnFile} readOnly />Deed register on file</label>
       {isConfirmingRemoval ? (
         <div className="owner-remove-confirmation">
@@ -383,7 +435,7 @@ export function OwnerRecord({ owner, canUpdate, canRemove, onSave, onRemove }: {
       <label>ZIP<input value={form.zip} onChange={(event) => setForm((current) => ({ ...current, zip: event.target.value }))} /></label>
       <label>Effective date<input value={form.effectiveDate} placeholder="YYYY, YYYY-MM, or exact date" onChange={(event) => setForm((current) => ({ ...current, effectiveDate: event.target.value }))} /></label>
       <div className="ownership-file-status-fields ownership-wide-field">
-        <label className="ownership-checkbox-field"><input type="checkbox" checked={form.deedOnFile} onChange={(event) => setForm((current) => ({ ...current, deedOnFile: event.target.checked }))} />Deed on file</label>
+        <label className="ownership-checkbox-field"><input type="checkbox" checked={hasDeedDocument || form.deedOnFile} disabled={hasDeedDocument} onChange={(event) => setForm((current) => ({ ...current, deedOnFile: event.target.checked }))} />Deed on file</label>
         <label className="ownership-checkbox-field"><input type="checkbox" checked={form.deedRegisterOnFile} onChange={(event) => setForm((current) => ({ ...current, deedRegisterOnFile: event.target.checked }))} />Deed register on file</label>
       </div>
       {conflict&&<ConflictRecovery disabled={isSaving} reload={async()=>{if(!owner.ownershipEventId)return;const latest=await fetchOwnerEdit(owner.id,owner.ownershipEventId);setForm({...latest,expectedVersion:latest.version,reason:"Owner information update"});setError(undefined);setConflict(false);}}/>}

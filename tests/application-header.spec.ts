@@ -1,10 +1,52 @@
 import { expect, test } from "@playwright/test";
-import { fixture, showApplicationActions } from "./fixtures/cemetery";
+import { cemeteryId, fixture, geometry, showApplicationActions } from "./fixtures/cemetery";
 import { readFileSync } from "node:fs";
 import { resolveAppEnvironment } from "../shared/appEnvironment.mjs";
 
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
 const environment = resolveAppEnvironment(process.env.VITE_APP_ENV, process.env.APP_ENV ?? "dev");
+
+test("Cemetery rules follow selection and offer a chooser for all cemeteries", async ({ page }) => {
+  await fixture(page);
+  const otherId = "22222222-2222-4222-8222-222222222222";
+  await page.route("**/api/cemetery-map", (route) => route.fulfill({ json: {
+    boundaries: [
+      { type: "Feature", properties: { id: cemeteryId, name: "Trinity Lutheran Church Cemetery" }, geometry },
+      { type: "Feature", properties: { id: otherId, name: "Other Cemetery" }, geometry },
+    ],
+    sections: [], lots: [], graves: [], headstones: [],
+  } }));
+  await page.route("**/api/cemeteries/*/rules", route => {
+    const trinity = route.request().url().includes(cemeteryId);
+    return route.fulfill({json:{id:trinity?cemeteryId:otherId,name:trinity?"Trinity Lutheran Church Cemetery":"Other Cemetery",canManage:false,
+      rules:trinity?{source_title:"Exhibit B",source_url:"",effective_date:"2025-10-20",summary:"Sections F and G permit flush markers only.",revision:1}:null}});
+  });
+  await page.goto("/tests/auth.html");
+  await showApplicationActions(page);
+  const scope = page.getByLabel("Cemetery", { exact: true });
+  await scope.selectOption(otherId);
+  const rules = page.getByRole("button", { name: "Cemetery rules",exact:true });
+  await rules.click();
+  const dialog=page.getByRole("dialog",{name:"Cemetery rules",exact:true});
+  await expect(dialog).toContainText("No rules have been published for this cemetery.");
+  await expect(dialog).not.toContainText("Exhibit B");
+  await page.keyboard.press("Escape");
+  await expect(rules).toBeFocused();
+  await scope.selectOption(cemeteryId);
+  await rules.click();
+  await expect(dialog).toContainText("Sections F and G permit flush markers only.");
+  await expect(dialog).toContainText("2025-10-20");
+  await page.keyboard.press("Escape");
+  await scope.selectOption("");
+  await rules.click();
+  await expect(dialog).toContainText("Choose a cemetery to view its rules.");
+  await dialog.getByLabel("Rules for cemetery").selectOption(otherId);
+  await expect(dialog).toContainText("No rules have been published");
+  await dialog.getByLabel("Rules for cemetery").selectOption(cemeteryId);
+  await expect(dialog).toContainText("Exhibit B");
+  await expect(dialog.getByRole("button",{name:"Edit rules"})).toHaveCount(0);
+
+});
 
 for (const width of [320, 390, 760, 768, 1280, 1920]) {
   test(`application header fits and exposes actions at ${width}px`, async ({ page }, testInfo) => {
@@ -85,4 +127,37 @@ test("readers see Reports without administrative header actions", async ({ page 
   await expect(header.getByRole("button", { name: /^Open administration:/ })).toHaveCount(0);
   await expect(header.getByRole("button", { name: /^Open control point collector:/ })).toHaveCount(0);
   await expect(header.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+});
+
+
+test("rules editor retains failed drafts and saves only explicit changes",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await fixture(page);
+ let fail=true;
+ let saved={source_title:"Local handbook",source_url:"https://example.org/rules.pdf",effective_date:"2026-01-01",summary:"Local rules only.",revision:1};
+ await page.route("**/api/cemeteries/*/rules",async route=>{
+  if(route.request().method()==='PUT'){
+   if(fail){fail=false;return route.fulfill({status:409,json:{error:"Rules changed. Reload before saving."}});}
+   const input=route.request().postDataJSON();
+   saved={source_title:input.sourceTitle,source_url:input.sourceUrl,effective_date:input.effectiveDate,summary:input.summary,revision:2};
+   return route.fulfill({json:saved});
+  }
+  return route.fulfill({json:{id:cemeteryId,name:"Test Cemetery",canManage:true,rules:saved}});
+ });
+ await page.goto('/tests/auth.html');await showApplicationActions(page);
+ await page.getByRole('button',{name:'Cemetery rules',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Cemetery rules',exact:true});
+ await dialog.getByLabel('Rules for cemetery').selectOption(cemeteryId);
+ await dialog.getByRole('button',{name:'Edit rules'}).click();
+ await expect(dialog).toBeVisible();
+ await dialog.getByRole('textbox',{name:'Rules summary',exact:true}).fill('Updated local rules.');
+ await dialog.getByLabel('Change reason').fill('Approved handbook update');
+ await dialog.getByRole('button',{name:'Save rules',exact:true}).click();
+ await expect(dialog.getByRole('alert')).toContainText('Rules changed');
+ await expect(dialog.getByRole('textbox',{name:'Rules summary',exact:true})).toHaveValue('Updated local rules.');
+ await dialog.getByRole('button',{name:'Save rules',exact:true}).click();
+ await expect(dialog).toContainText('Updated local rules.');
+ await expect(dialog.getByRole('link',{name:'View source document'})).toHaveAttribute('href','https://example.org/rules.pdf');
+ await expect(dialog.getByRole('textbox',{name:'Rules summary',exact:true})).toHaveCount(0);
+ await page.screenshot({path:'/tmp/cemetery-rules-mobile.png'});
 });

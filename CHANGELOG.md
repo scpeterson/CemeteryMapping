@@ -4,7 +4,28 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ## Unreleased
 
+- Replace **Trinity rules** with **Cemetery rules**, selected per cemetery with
+  an all-cemeteries chooser and explicit unpublished states. Authorized cemetery
+  admins maintain source, effective date and summary with revision checks and
+  attributed history (migration 527; refresh restricted API grants).
+
+## 0.4.0 — 2026-12-01
+
 ### Added and improved
+
+- Add optional **Review uploaded deed** alongside manual ownership entry. Local
+  PDF text extraction/OCR suggests holders and mailing details for an editable,
+  explicitly reviewed draft. Extraction makes no ownership changes and flags
+  uncertain fields, possible existing owners and gravesite scope for review
+  ([PR #937](https://github.com/scpeterson/CemeteryMapping/pull/937)).
+- Link one uploaded deed PDF to multiple gravesites in the same cemetery.
+  **Link existing deed**, **Applies to** and per-gravesite unlinking share the
+  document without duplicating it or changing ownership rights
+  ([PR #933](https://github.com/scpeterson/CemeteryMapping/pull/933)).
+- View private deed PDFs from the ownership tab, and accept valid scanned-PDF
+  headers from scanner-generated files
+  ([PR #931](https://github.com/scpeterson/CemeteryMapping/pull/931),
+  [PR #932](https://github.com/scpeterson/CemeteryMapping/pull/932)).
 
 - Add scoped cemetery/section/block policy inheritance and Admin → Policies with
   previews, scoped editing authority and attributed history (PRs #880–#882,
@@ -29,6 +50,28 @@ This project uses semantic application versions and GitHub releases. Each releas
 Current main requires the complete changelog through migration **523** and refreshed
 restricted API grants. These entries describe merged source, not hosted deployment;
 see [dated deployment verification](docs/release-status.md).
+
+### Release requirements and verification limits
+
+- Tag `v0.4.0` identifies the release-preparation merge commit after successful
+  PR and main CI. Package versions and bundled **What's new** notes are 0.4.0.
+- Schema baseline: complete changelog through **523**, including policy migrations
+  **521–522** and pre-need capacity migration **523**, with restricted API grants
+  refreshed. Deed sharing and extraction add no migrations. This code rollout
+  requires no data repair scripts and does not migrate, seed or tag databases.
+- Native deed extraction requires Poppler and English Tesseract data; the hosted
+  API image includes them. Review uncertain names, dates and gravesite scope
+  before saving. PDF associations do not establish ownership rights.
+- PR #937 passed 948 server tests, database-backed permissions/non-writing checks,
+  browser regressions and Docker startup. Real scanned-deed draft review was
+  checked on DEV without saving. Fresh Access/Auth0 login, invitation delivery,
+  live token replay and disconnected offline synchronization remain pending;
+  deployment health does not establish completion of those checks.
+- Back up each target before activation. Use retained runtime releases or the
+  hosted deployment recovery set to restore prior code/settings. Code rollback
+  does not undo saved ownership events or reverse migrations; review any data
+  recovery separately. Record actual environment revisions after deployment in
+  [release status](docs/release-status.md).
 
 ## 0.3.0 — 2026-11-18
 

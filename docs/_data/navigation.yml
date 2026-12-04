@@ -12,6 +12,8 @@
   url: /rebuild.html
 - title: "Release Status"
   url: /release-status.html
+- title: "Operational Readiness Plan"
+  url: /operational-readiness-plan.html
 - title: "Database Upgrades and Review Tools"
   url: /postgresql-18-upgrade.html
 - title: "Data Sources"

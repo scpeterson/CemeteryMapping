@@ -312,3 +312,16 @@
   padding: 10px;
 }
 
+
+.deed-ownership-assist, .deed-review-summary {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--control-radius);
+  overflow-wrap: anywhere;
+}
+.deed-ownership-assist h4 { margin-top: 0; }
+.deed-ownership-assist dd { margin: 0 0 var(--space-2); }
+.deed-ownership-assist pre { max-height: 16rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ownership-form .ownership-checkbox-field { display: flex; align-items: start; }
+.ownership-form .ownership-checkbox-field input { width: auto; margin-top: .2rem; }
