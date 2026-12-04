@@ -425,6 +425,26 @@ The private recovery set is `backups/20261127T160648Z-39fe17262f2b-70c48505`
 under the hosted application root. The release report is in the corresponding
 staging directory.
 
+## November 27, 2026: 812f5af deployment
+
+Hosted TEST advanced from `8aaddef` to main commit
+**`812f5af3a689acc90112fab931338b3c9c51fc30`** (version **0.3.0**), built at
+**`2026-11-27T15:11:38Z`**. The deployer validated the database backup,
+rehearsed Liquibase changeset **526** on an isolated database copy, and applied
+it before cutover. The rehearsal exercised adding and updating exceptions and
+rejecting stale and unauthorized changes.
+
+The hosted origin reported the exact revision and a healthy
+`cemetery_mapping_test` database. Verification covered **217 runtime files**,
+recorded **zero API restarts**, and confirmed account and media preservation.
+Signed-in Chrome showed G-72's Council-approved deed limits in **Admin →
+Policies → Gravesite exceptions**.
+[Combined browser verification](release-status.md#g-72-signed-in-verification)
+
+The private schema backup is `backups/20261127-hosted-test-919-schema` and the
+application recovery set is `backups/20261127T151138Z-812f5af3a689-8435b41a`
+under the hosted application root.
+
 ## November 24, 2026: d2d01cc deployment
 
 Hosted TEST advanced from `8ea222b` to main commit
