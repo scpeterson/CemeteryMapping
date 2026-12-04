@@ -47,11 +47,19 @@ application account, cemetery membership or gateway allowance was created.
 Mailbox delivery, user-completed password setup and used-link rejection for
 this new alias still await confirmation.
 
+A subsequent Local TEST browser sign-in with the existing, unmapped password
+identity authenticated at Auth0 and was correctly denied by the application.
+Switching to the existing mapped Google identity reached the local application's
+consent prompt. Its acceptance is awaiting explicit approval, so this follow-up
+does not claim a completed Admin UI provisioning check or Google authorization.
+
 ### Remaining work
 
 DEV provisioning still needs tenant administration, and alternate Google/password
-identity mappings remain unchanged. Auth0 Dashboard administration currently
-requires user-completed MFA. No identities have been linked or remapped on the
+identity mappings remain unchanged. The Auth0 Dashboard session accessible to
+the verifier still presents an MFA challenge; the completed dashboard session
+must be made available before tenant administration can continue. No identities
+have been linked or remapped on the
 basis of matching email addresses. Existing mapped accounts and roles remain
 intact. The earlier hosted invitation delivery/setup/reuse result retains its
 original scope; it does not establish this new local TEST alias's result.
