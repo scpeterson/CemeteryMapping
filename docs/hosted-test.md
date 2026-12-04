@@ -9,11 +9,11 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#november-24-2026-environment-consistency-and-managed-local-services)
+[current release-status summary](release-status.md#december-4-2026-6e83814-deployed-and-gravesite-fixes-verified)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.4.0** at **`706fa06`**, deployed December 4,
-2026. See the [current deployment record](#december-4-2026-706fa06-deployment).
+Hosted TEST runs version **0.4.0** at **`6e83814`**, deployed December 4,
+2026. See the [current deployment and fix verification record](#december-4-2026-6e83814-deployment-and-fix-verification).
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 
@@ -102,6 +102,49 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 4, 2026: 6e83814 deployment and fix verification
+
+Hosted TEST advanced from `706fa06` to main commit
+**`6e838149e9dbe94b83eab43ceb870d501149404c`**, version **0.4.0**, built
+**`2026-12-04T16:33:35Z`**, after exact main CI and Pages passed. This deploys
+[PR #950](https://github.com/scpeterson/CemeteryMapping/pull/950); no migration,
+data sync or account/access configuration change was performed.
+
+The standard deployer validated database, application/settings and media recovery
+files, built the committed API Dockerfile without cache, verified candidate
+startup, and activated API/web while leaving the database and tunnel running.
+Exact health identity, **225 runtime files**, **zero API restarts**, protected
+settings, account/media preservation and anonymous API rejection passed.
+The image is
+`sha256:248aea3b778b3558505cafb5cf45284fce9d054cdbe89a9460037a4ce697ca7c`.
+Recovery files are under
+`/srv/nhcemeteries/backups/20261204T163335Z-6e838149e9db-a65af1d7`;
+the corresponding staging directory contains `verification.json`.
+
+Fresh password-based admin sign-in loaded the authorized workspace and exact
+frontend revision/build. The unmapped Google identity was denied before
+switching to the existing mapped password identity; no account mappings or
+memberships were changed. Creating a disposable gravesite at the formerly
+failing section-A location allocated **`TLC-GPS-0579` / A-0579**, preserving
+earlier identifiers, including retained deleted `TLC-GPS-0578`.
+
+A clearly marked synthetic ownership event was saved for **This gravesite**.
+**Remove connection** succeeded, and independent database readback confirmed
+the acting administrator's UUID in `deleted_by`, one attributed soft-delete audit,
+and the event retained immediately after unlinking. Audited cleanup then retired
+only the synthetic gravesite, event and new party. Final readback confirmed
+**zero active synthetic gravesites, events, rights or parties**, with rows and
+history retained. A separate final origin probe confirmed exact revision health
+and anonymous `/api/me` **HTTP 401**.
+
+The earlier creation-collision and unlink UUID defects are now deployed and
+verified as fixed. Full PDF extraction/invitation flows were not repeated; their
+earlier results and remaining configuration/mapping gaps retain their scope.
+Live Turnstile replay remains unverified and **physical-phone offline/reconnect
+remains deferred**. Private local copies of deployment and live-fix evidence are
+under `db/backups/20261204-6e83814-hosted/`.
+[Combined DEV and TEST verification](release-status.md#december-4-2026-6e83814-deployed-and-gravesite-fixes-verified)
 
 ## December 4, 2026: live workflow verification follow-up
 

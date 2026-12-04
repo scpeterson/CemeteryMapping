@@ -3,6 +3,80 @@
 
 # Release status and deployment checks
 
+## December 4, 2026: 6e83814 deployed and gravesite fixes verified
+
+DEV, local TEST and hosted TEST now run **0.4.0** at main commit
+**`6e838149e9dbe94b83eab43ceb870d501149404c`**, including the gravesite ID and
+ownership-unlink fixes from [PR #950](https://github.com/scpeterson/CemeteryMapping/pull/950).
+[Exact main CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/47375243135)
+and [GitHub Pages deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/47375241567)
+passed before rollout. This advances the running main revision from `706fa06`;
+the application version and published `v0.4.0` tag are unchanged. No schema
+migration, data synchronization or permission change was performed.
+
+| Environment | Build time (UTC) | Formerly failing section-A creation | Ownership Remove connection |
+| --- | --- | --- | --- |
+| DEV | `2026-12-04T16:34:21.165Z` | Passed: `TLC-GPS-0579` / A-0579 | Passed; saved actor UUID and attributed audit verified |
+| Local TEST | `2026-12-04T16:34:21.270Z` | Passed: `TLC-GPS-0579` / A-0579 | Passed; saved actor UUID and attributed audit verified |
+| Hosted TEST | `2026-12-04T16:33:35Z` | Passed: `TLC-GPS-0579` / A-0579 | Passed; saved actor UUID and attributed audit verified |
+
+### Deployment integrity and recovery
+
+Both managed local services were rebuilt/restarted using their existing private
+profiles after validated database dumps and settings backups. All **92 checked
+table fingerprints** and private settings were preserved through cutover. Exact
+API revision/build, healthy databases, signed-in frontend version metadata and
+anonymous `/api/me` **HTTP 401** passed. Local TEST's served HTML matched its
+isolated build, and its two mutation modules matched the selected source.
+Recovery and verification files are under
+`db/backups/20261204-6e83814-dev/` and
+`db/backups/20261204-6e83814-test/`.
+
+The standard hosted deployer validated database, application/settings and media
+backups, built the committed API image without cache, verified candidate health,
+and switched only API/web services. Verification passed for **225 runtime
+files**, **zero API restarts**, account/media preservation, private settings,
+frontend identity and anonymous API rejection. A separate post-test origin probe
+confirmed the exact revision and **HTTP 401**. The database and tunnel remained
+running. [Hosted recovery record](hosted-test.md#december-4-2026-6e83814-deployment-and-fix-verification)
+
+### Live regression checks and retained history
+
+Signed-in application UI checks created a disposable gravesite at the same
+section-A location that previously collided with a cemetery-wide identifier.
+Each environment allocated **`TLC-GPS-0579`**, preserving the earlier identifiers,
+including soft-deleted **`TLC-GPS-0578`**. A clearly labeled synthetic ownership
+event was saved with **This gravesite** scope, then its **Remove connection**
+action succeeded. Independent database readback confirmed `deleted_by` contains
+the acting administrator's UUID, exactly one matching soft-delete audit exists,
+and the underlying event remained intact immediately after unlinking.
+
+After verification, narrowly scoped audited transactions soft-deleted only the
+synthetic gravesite, event and newly created party; the right was already
+soft-deleted by the UI. Final readback in all three environments found **zero
+active synthetic gravesites, events, rights or parties**. Rows and audit history
+remain recoverable. No genuine ownership records were edited. On both local
+databases, excluding the new fixtures, **91 existing non-authentication table
+fingerprints** matched the pre-deployment snapshot; sign-in metadata was outside
+that final comparison. Hosted checks use the deployer's preservation checks and
+the narrowly scoped fixture/audit readback, rather than claiming that same full
+local fingerprint comparison.
+
+DEV used its existing mapped signed-in identity. Local TEST restored its mapped
+Google session through the previously approved application consent. Hosted TEST
+completed a fresh password-based admin sign-in. An unmapped Google subject was
+correctly denied there before switching identities; no mappings or memberships
+were added. Full deed PDF extraction, invitations and Turnstile replay were not
+repeated in this rollout. Concurrent creation and five-digit ID growth passed
+the isolated regression suite in CI; they were not stress-tested on live data.
+
+The two application defects below are now **fixed, deployed and verified**.
+Remaining gaps are unchanged: local Auth0 invitation provisioning is not
+configured, alternate Auth0 subjects lack application mappings, and live
+Turnstile single-use/replay remains unverified. **Physical-phone offline/reconnect
+remains explicitly deferred at the user's request.** Earlier dated checks below
+retain their original revision and scope.
+
 ## December 4, 2026: live authentication, deed and invitation verification
 
 These follow-up checks exercise the deployed **0.4.0 / `706fa06`** application;
