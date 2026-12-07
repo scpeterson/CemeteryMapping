@@ -3,8 +3,9 @@
 
 # ADR 0226: Fix ExcelJS archive dependencies while preserving XLSX importers
 
-- Status: Implemented; not deployed
+- Status: Implemented; deployed to DEV, local TEST and hosted TEST on December 7, 2026
 - Date: December 7, 2026
+- Deployment evidence: [Release, synchronization and signed-in verification](../release-status.md#december-7-2026-all-three-environments-synchronized-at-942655f)
 - Related: [ADR 0210](0210-retain-exceljs-pending-reevaluation.md), [ADR 0225](0225-package-reliability-and-incremental-map-updates.md)
 
 ## Decision
@@ -90,11 +91,19 @@ documentation build/link validation.
 
 ## Rollout and rollback
 
+[PR #956](https://github.com/scpeterson/CemeteryMapping/pull/956) merged as
+`942655f77f649a343af4a5b7910bd11c66a952c5` after PR checks passed. The exact merged
+commit also passed CI before deployment to DEV, local TEST and hosted TEST on
+December 7, 2026. All three run version **0.4.0** at that revision. The linked
+deployment record includes build times, recovery locations and signed-in checks.
+The later DEV-authoritative business-data/media synchronization was a separate
+reviewed operation; the package/importer deployment itself did not refresh data,
+accounts, access settings or media, and required no schema migration.
+
 Install operator dependencies with `npm ci --include=dev`. ExcelJS remains absent
-from production API installs. This change has not been merged or deployed. Stop
-managed local services before changing their shared dependency tree; use the
-normal selected-ref deployment process for a later rollout. Existing application
-records, access, private settings and media are not refreshed by this change.
+from production API installs. For future dependency changes, stop managed local
+services before changing their shared dependency tree and use the normal
+selected-ref deployment process.
 
 Roll back by reverting the package/lockfile and importer changes and reinstalling
 the prior lockfile. Preserve normal backups and validate the intended schema;
