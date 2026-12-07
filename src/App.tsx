@@ -27,9 +27,6 @@ import type {
 
 const UserProfilePanel = lazy(() => import("./components/UserProfilePanel").then(module => ({ default: module.UserProfilePanel })));
 const AdminPanel = lazy(() => import("./components/AdminPanel").then((module) => ({ default: module.AdminPanel })));
-const ControlPointCollector = lazy(() =>
-  import("./components/ControlPointCollector").then((module) => ({ default: module.ControlPointCollector })),
-);
 const ReportsPanel = lazy(() => import("./components/ReportsPanel").then((module) => ({ default: module.ReportsPanel })));
 const WhatsNewPanel = lazy(() => import("./components/WhatsNewPanel"));
 
@@ -54,7 +51,6 @@ export default function App() {
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [isReportsPanelOpen, setIsReportsPanelOpen] = useState(false);
   const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
-  const [isControlPointCollectorOpen, setIsControlPointCollectorOpen] = useState(false);
   const [isPickingMarkerPoint, setIsPickingMarkerPoint] = useState(false);
   const [pickedMarkerPoint, setPickedMarkerPoint] = useState<PickedMarkerPoint>();
   const [isCreatingGravesite, setIsCreatingGravesite] = useState(false);
@@ -246,7 +242,6 @@ export default function App() {
           onOpenProfile={() => setIsProfileOpen(true)}
           onOpenWhatsNew={() => setIsWhatsNewOpen(true)}
           onOpenReports={() => setIsReportsPanelOpen(true)}
-          onOpenControl={() => setIsControlPointCollectorOpen(true)}
           onOpenAdmin={() => setIsAdminPanelOpen(true)}
           onOpenCreateGravesite={() => {
             const isSystemAdmin = currentUser?.role === "admin";
@@ -394,9 +389,6 @@ export default function App() {
           }} onClose={() => setIsReportsPanelOpen(false)} /> : null}
           {isProfileOpen && currentUser ? <UserProfilePanel user={currentUser} cemeteries={cemeteries} onClose={() => setIsProfileOpen(false)} onSaved={refreshCurrentUser} /> : null}
           {isAdminPanelOpen && currentUser ? <AdminPanel currentUser={currentUser} onLookupsChanged={retryLookups} onClose={() => {setIsAdminPanelOpen(false);refreshCemeteryData();refreshDetails();}} /> : null}
-          {isControlPointCollectorOpen && currentUser?.permissions.canOpenAdminPanel ? (
-            <ControlPointCollector data={data} onClose={() => setIsControlPointCollectorOpen(false)} />
-          ) : null}
         </Suspense>
       </div>
     </ConfirmationProvider>

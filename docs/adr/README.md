@@ -404,3 +404,5 @@ For real cemetery data imports, see ADR 0007 and ADR 0008 before running import 
 - [ADR 0222: Managed local runtimes and environment parity](0222-managed-local-runtimes-and-parity.md)
 
 - [ADR 0223: Cemetery-specific rule references](0223-cemetery-rule-references.md)
+
+- [ADR 0224: Retire the Control point collector UI](0224-retire-control-point-ui.md)

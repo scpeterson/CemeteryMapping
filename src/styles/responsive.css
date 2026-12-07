@@ -33,19 +33,6 @@
     grid-template-columns: 220px minmax(0, 1fr);
   }
 
-  .control-point-workspace {
-    grid-template-columns: 1fr;
-    overflow: auto;
-  }
-
-  .control-point-card {
-    min-height: 440px;
-  }
-
-  .control-point-list-card {
-    min-height: 360px;
-  }
-
   .data-quality-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -80,11 +67,6 @@
     width: auto;
   }
 
-  .control-point-panel {
-    inset: 12px;
-    padding: var(--space-3);
-  }
-
   .reports-panel {
     inset: 12px;
     padding: var(--space-3);
@@ -101,10 +83,6 @@
   .report-list {
     max-height: 210px;
     padding-right: 0;
-  }
-
-  .control-point-defaults {
-    grid-template-columns: 1fr;
   }
 
   .admin-form,

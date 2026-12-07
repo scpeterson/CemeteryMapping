@@ -17,13 +17,12 @@ type ApplicationHeaderProps = {
   onOpenProfile: () => void;
   onOpenWhatsNew: () => void;
   onOpenReports: () => void;
-  onOpenControl: () => void;
   onOpenAdmin: () => void;
   onOpenCreateGravesite: () => void;
 };
 
 export function ApplicationHeader({
-  cemeteryScopeLabel, cemeteries, cemeteryScope, onCemeteryScopeChange, currentUser, onOpenProfile, onOpenWhatsNew, onOpenReports, onOpenControl, onOpenAdmin, onOpenCreateGravesite,
+  cemeteryScopeLabel, cemeteries, cemeteryScope, onCemeteryScopeChange, currentUser, onOpenProfile, onOpenWhatsNew, onOpenReports, onOpenAdmin, onOpenCreateGravesite,
 }: ApplicationHeaderProps) {
   const session = useAccountSession();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -94,11 +93,6 @@ export function ApplicationHeader({
           {currentUser.role!=="reader"?<TaskReminderLink accountId={currentUser.id}/>:null}
           {currentUser.role!=="reader"?<a href="/field/" aria-label="Open field collection: prepare records and save work offline" title="Prepare records and collect field observations and photos."><MapPinned size={16} aria-hidden="true"/>Field</a>:null}
           {currentUser.permissions.canOpenAdminPanel ? <>
-            <button type="button" onClick={onOpenControl}
-              aria-label="Open control point collector: align historic map images to cemetery coordinates"
-              title="Open control point collector: align historic map images to cemetery coordinates.">
-              <MapPinned size={16} aria-hidden="true" /> Control
-            </button>
             <button type="button" onClick={onOpenAdmin}
               aria-label="Open administration: manage users, records, lookups, audits, and system events"
               title="Open administration: manage users, records, lookups, audits, and system events.">

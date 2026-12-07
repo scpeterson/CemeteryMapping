@@ -90,7 +90,8 @@ test("place search preserves permission guidance and can retry", async ({ page }
   await expect(page.getByText("No matching places found.")).toBeVisible();
 });
 
-test("unreadable saved points are preserved and loading can be retried", async ({ page }) => {
+// Retained for restoration: docs/adr/0224-retire-control-point-ui.md.
+test.skip("unreadable saved points are preserved and loading can be retried", async ({ page }) => {
   await fixture(page);
   await page.addInitScript(() => localStorage.setItem("cemetery-mapping-control-points-v1", "broken-json"));
   await page.goto("/"); await showApplicationActions(page);
