@@ -3,6 +3,46 @@
 
 # Release status and deployment checks
 
+## December 7, 2026: 6c17e50 deployed to hosted TEST and signed-in checks passed
+
+**Hosted TEST now runs version 0.4.0 at
+`6c17e5095af40967269515259063822d7bff492e`, built `2026-12-07T15:40:37Z`.**
+[PR #954](https://github.com/scpeterson/CemeteryMapping/pull/954) merged after all
+PR checks passed; [CI for the exact merged commit](https://github.com/scpeterson/CemeteryMapping/actions/runs/47855808124)
+also passed before the standard TEST deployment. This includes the new required
+Linux Safari/iPhone WebKit checks.
+
+The release adds the reviewed dependency refresh, clearer connection-error
+guidance, incremental map updates, Safari dialog focus/Escape fixes and the
+short-phone search scrolling correction. It follows the same-day `3e1ef68`
+deployment of [PR #953](https://github.com/scpeterson/CemeteryMapping/pull/953),
+which removed Control while retaining the collector for later restoration.
+
+Validated backups and candidate startup preceded cutover. Exact TEST/database
+health, **225 runtime-file hashes**, **zero API restarts**, protected settings,
+account/media preservation and anonymous API rejection passed. No migration,
+data sync or account/access change was performed. Live runtime checks confirmed
+MapLibre **6.21.0**, Auth0 React **2.31.0**, Sharp **0.35.6**, successful native
+image generation, and exclusion of ExcelJS and development tooling from the API
+installation. Recovery paths and image identity are in the
+[detailed hosted deployment record](hosted-test.md#december-7-2026-6c17e50-test-deployment-and-signed-in-verification).
+
+The user restored Chrome after the initial unavailable-window attempt. A hard
+refresh in the existing signed-in administrator session confirmed the exact
+release, Control's absence, Reports and Cemetery rules loading and focus
+restoration, list/map record selection, status filtering, Geographic/Diagram
+selection persistence, cemetery-scope switching, and thumbnail/full-size photo
+display. All cemeteries, original status filters and Geographic mode were
+restored; no records were changed.
+
+This closes the pending signed-in browser smoke check for this hosted TEST
+release. Fresh sign-in, token/network failure injection and record-save behavior
+were not repeated live; the existing authentication evidence and automated
+regressions retain their scope. Mobile WebKit coverage does not establish a
+physical-phone test. **Physical-phone offline/reconnect remains deferred.**
+This workflow did not redeploy DEV or local TEST, or promote STAGE or PROD. A
+documentation PR records this evidence without changing the running TEST release.
+
 ## December 7, 2026: Auth0 identities linked and fresh sign-ins verified
 
 This completes the administrator identity-mapping follow-up on the existing
