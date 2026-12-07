@@ -97,3 +97,12 @@ now scrolls the complete panel with an intrinsic-height results list. A 390 × 5
 regression verifies that results remain selectable after scrolling past filters.
 Snapshots retain only serialized feature values, avoiding redundant feature
 references while preserving the existing production bundle budget.
+
+## December 7 verification follow-up
+
+The [non-phone verification record](../release-status.md#december-7-2026-non-phone-verification-completed)
+adds a desktop Chrome performance trace and repeated synthetic timing results,
+plus browser token/API failure injection, built-shell offline/photo recovery and
+live read-only network recovery. The earlier missing trace is now supplied for
+that desktop fixture scope; physical-phone timing and offline/reconnect remain
+outside these results.

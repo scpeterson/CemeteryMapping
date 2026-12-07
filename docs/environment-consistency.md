@@ -213,6 +213,12 @@ they do not establish fresh sign-in or physical-phone behavior. The user deferre
 the physical phone offline observation/photo/reconnect test on November 24, 2026.
 Track that check explicitly until performed.
 
+The [December 7 non-phone verification follow-up](release-status.md#december-7-2026-non-phone-verification-completed)
+records built-browser offline/photo recovery, token/API failure injection,
+PostgreSQL concurrency, live hosted consumed-token concurrent replay rejection,
+live read-only network recovery and desktop performance traces. Its fixture and
+live-service boundaries are explicit; the physical-phone check remains deferred.
+
 Use the same identity provider as the existing application-user mapping. A Google
 identity and a password identity with the same email have different Auth0
 subjects. An authenticated but unmapped identity must remain denied; do not grant
