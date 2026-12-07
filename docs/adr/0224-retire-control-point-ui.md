@@ -1,3 +1,6 @@
+---
+---
+
 # ADR 0224: Retire the Control point collector UI
 
 - Status: Accepted
