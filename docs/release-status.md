@@ -3,6 +3,86 @@
 
 # Release status and deployment checks
 
+## December 7, 2026: non-phone verification completed
+
+This follow-up checked the existing **0.4.0 / `942655f`** applications after the
+three-environment synchronization. No application release, dependency, schema,
+account permission or authentication configuration was changed. Browser
+network simulation was restored to **No throttling** and verification tabs were
+closed after use. Physical-phone offline/photo/reconnect remains deferred.
+
+| Check | Result and scope |
+| --- | --- |
+| Targeted API/authentication/protection/configuration regressions | **42 passed**. Network failures, Auth0 SDK timeouts, unknown token errors, cancellation, explicit authentication failure, role/cemetery restrictions, host/action validation and fail-closed verification were exercised. |
+| Token failure injection in Chromium | **4 passed** using the application's authenticated shell/API client and real SDK error types in an isolated Auth0-context harness. Drafts survived, failed token acquisition sent **zero writes**, non-authentication errors did not incorrectly demand sign-in, and explicit retry after simulated recovery sent exactly one fixture write. |
+| Browser API-error, authenticated startup and access-request recovery checks | **14 passed**. HTTP 401/403/404/409/413/500 and disconnected saves retained entered edits; widget expiry/download failure allowed safe recovery; initial authenticated requests included their token. APIs/widgets were fixture-backed. |
+| Built field shell, encrypted drafts, photos and retries in Chromium | **64 passed, 1 intentionally skipped**. Actual browser disconnection/reload and service-worker assets, encrypted draft/original-photo recovery, wrong-passphrase rejection, stable retry IDs, lost-response replay, pending-photo-only retry and reader restrictions passed. Phone-sized viewports are emulation. |
+| Concurrent capacity and approval/replay against PostgreSQL | **2 passed** against an owned disposable restore of local TEST. Concurrent clients respected the advisory lock and hourly/pending ceilings; approval was atomic, duplicate requests preserved their original contents, rejected/approved requests could not be approved again, and failed approval rolled back. The disposable database was removed. |
+| Isolated concurrent token replay and rate limiting | **32 simultaneous HTTP requests:** one 202, nineteen 403 and twelve 429; only one verification success reached the isolated storage sink. Siteverify's atomic single-use response was modeled here; this check alone does not establish Cloudflare behavior. |
+| Live TEST invalid-token rejection | Four simultaneous deliberately invalid tokens returned the expected verification **403** from local TEST and, separately, the hosted API inside its existing container. The anonymous public hosted probe was rejected by the edge before reaching application verification. |
+| Live hosted TEST real-token concurrent replay | The user approved completing the real managed Turnstile widget. A normal form submission returned **202**. One sequential replay and two overlapping replays of the consumed token each returned **403**. Both overlapping requests were visibly pending together in DevTools before rejection. No test keys, verification bypass or direct browser-to-Siteverify call was used. |
+| Live signed-in network failure and recovery | On local TEST, DevTools Offline made a read-only report display “Couldn't reach the server. Check your connection and try again.” Restoring networking and explicitly retrying loaded the report results table. No live record save was attempted. |
+| Desktop map timing and Chrome performance trace | The existing synthetic worker-update benchmark passed, with seven measured samples per mode after warm-up. Both a Playwright action trace and a Chrome timeline trace were retained; results below are desktop measurements. |
+
+The built suite intentionally skips the source-module-only competing-tab/
+identity-change/conflict-merge scenario when `FIELD_BUILD=1`. It was run
+separately against the isolated development fixture server: **1 passed**,
+verifying competing-tab/identity rejection, original photo bytes and conflict
+merges that preserve unrelated server fields. Automated fixtures establish
+browser behavior within their stated boundaries, rather than a new live
+record-save or field-device claim.
+
+### Real-token fixture cleanup
+
+Independent hosted database readback found exactly **one** clearly labeled
+synthetic access request. A narrowly scoped audited transaction rejected that
+request, retaining its history. Final readback found **zero pending requests**
+and **zero application accounts** for its test address. No Auth0 provisioning,
+invitation, membership or access grant was performed. Turnstile tokens, browser
+credentials and synthetic personal details are excluded from this public record.
+
+This verifies overlapping reuse of an already consumed authentic token. It does
+not claim simultaneous first redemption of a fresh token, production load
+capacity or equivalent local managed-widget behavior: local environments retain
+their existing environment-specific anti-bot configuration.
+
+### Desktop performance observations
+
+| Synthetic graves | Full replacement median | Complete application updater median |
+| --- | --- | --- |
+| 1,000 | 4.0 ms | 2.2 ms |
+| 5,000 | 20.4 ms | 11.6 ms |
+
+The Chrome trace contains **35,545 events**. Among the **3,817** observed
+`FunctionCall`, `TimerFire` and `HandlePostMessage` duration spans, the longest was
+**21.795 ms**; none of those spans exceeded 50 ms. These spans include main and
+worker threads and may overlap. They are not a complete long-task census, frame
+rate measurement, hosted Core Web Vitals or physical-phone performance result.
+Timing remains observational and is not enforced as a CI threshold.
+
+### Evidence and remaining boundary
+
+A final independent read-only audit passed in DEV, local TEST and hosted TEST:
+application revision/source, schema, **83 business tables / 22,348 rows**, and
+**815 media files / 7,667,135,832 bytes** still match. The synthetic request and
+its rejection remain only in hosted TEST's intentionally separate operational
+history; no business-data/media refresh was needed after verification.
+
+Private methods, traces and reports are retained in
+`db/backups/20261207-nonphone-verification/`: `verification-methods/`,
+`targeted-tests.log`, `focused-browser/`, `token-failure-browser/`,
+`built-browser/`, `vault-browser/`, `summary.json`, `database-concurrency.json`, `protection-concurrency.json`,
+`live-concurrent-rejection.json`, `live-browser-checks.json`,
+`hosted-synthetic-cleanup.json`, `map-benchmark/` and the final parity report.
+The source workbooks, database restore, tokens and credentials are not published.
+
+These checks complete the planned non-phone follow-up at the scopes above.
+Real external-issuer outage/forced token expiry and simultaneous first-use token
+redemption were not induced against live services. No destructive live fault or
+production load test is implied. **The remaining device acceptance check is a
+physical-phone offline observation/photo/reconnect exercise**, deferred by the
+user; emulated phone sizes and automated WebKit do not replace it.
+
 ## December 7, 2026: all three environments synchronized at 942655f
 
 DEV, local TEST and hosted TEST run **0.4.0 / `942655f77f649a343af4a5b7910bd11c66a952c5`**
