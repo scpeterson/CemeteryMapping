@@ -123,6 +123,7 @@ test("readers see Reports without administrative header actions", async ({ page 
   await fixture(page);
   await page.route("**/api/me", (route) => route.fulfill({ json: { role: "reader", assignedCemeteryIds: [], permissions: { canOpenAdminPanel: false } } }));
   await page.goto("/");
+  await showApplicationActions(page);
   const header = page.getByRole("banner");
   await expect(header.getByRole("button", { name: /^Open reports:/ })).toBeVisible();
   await expect(header.getByRole("button", { name: /^Open administration:/ })).toHaveCount(0);

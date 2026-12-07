@@ -75,15 +75,16 @@
     "db:query-stats": "node scripts/db-query-stats.mjs",
     "test:policies:browser": "playwright test --config playwright.location-policies.config.ts",
     "local:runtime": "node scripts/local-runtime.mjs",
-    "verify:environments": "python3 scripts/verify-environments.py"
+    "verify:environments": "python3 scripts/verify-environments.py",
+    "test:webkit": "playwright test --config playwright.webkit.config.ts",
+    "benchmark:map": "playwright test --config playwright.map-benchmark.config.ts"
   },
   "dependencies": {
-    "@auth0/auth0-react": "^2.30.0",
-    "exceljs": "^4.4.0",
+    "@auth0/auth0-react": "^2.31.0",
     "express": "^5.3.0",
     "express-oauth2-jwt-bearer": "^1.11.0",
     "lucide-react": "^1.85.0",
-    "maplibre-gl": "6.20.0",
+    "maplibre-gl": "6.21.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -93,15 +94,16 @@
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.0.7",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "exceljs": "^4.4.0",
     "globals": "^17.14.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
@@ -110,13 +112,13 @@
   "overrides": {
     "uuid": "^11.1.1",
     "eslint": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.10"
     },
     "@eslint/config-array": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.10"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.10"
     }
   },
   "engines": {
