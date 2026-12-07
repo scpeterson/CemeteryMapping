@@ -72,14 +72,25 @@ test("map point picking fills marker coordinates and keeps the selected gravesit
   const form = page.locator("form").filter({ has: page.getByLabel("Marker ID", { exact: true }) });
   await form.getByRole("button", { name: "Pick point on map", exact: true }).click();
   await expect(page.locator(".map-placement")).toContainText("Pick marker point");
+  await page.locator(".map-canvas canvas").scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => {
+    const map = window.mapHighlightTest.map;
+    return Math.abs(map.getCanvas().width / map.getPixelRatio() - map.getCanvas().clientWidth);
+  })).toBeLessThanOrEqual(1);
   await expect.poll(() => page.evaluate(() => window.mapHighlightTest.map.isMoving())).toBe(false);
   const point = await page.evaluate(() => {
     const map = window.mapHighlightTest.map;
     const rect = map.getCanvas().getBoundingClientRect();
-    const x = Math.floor(rect.left + rect.width * .5);
-    const y = Math.floor(rect.top + rect.height * .65);
-    const coordinate = map.unproject([x - rect.left, y - rect.top]);
-    return { x, y, latitude: coordinate.lat.toFixed(8), longitude: coordinate.lng.toFixed(8) };
+    for (const yFraction of [.65, .85, .95, .5, .3, .05]) {
+      for (const xFraction of [.5, .25, .75, .95, .05]) {
+        const x = Math.floor(rect.left + rect.width * xFraction);
+        const y = Math.floor(rect.top + rect.height * yFraction);
+        if (document.elementFromPoint(x, y)?.tagName !== "CANVAS") continue;
+        const coordinate = map.unproject([x - rect.left, y - rect.top]);
+        return { x, y, latitude: coordinate.lat.toFixed(8), longitude: coordinate.lng.toFixed(8) };
+      }
+    }
+    throw new Error("No unobstructed map point is available");
   });
   expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, point)).toBe("CANVAS");
   await page.mouse.click(point.x, point.y);

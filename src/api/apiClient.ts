@@ -25,7 +25,19 @@ export async function authorizedFetch(url: string, init?: RequestInit) {
     token = await accessTokenProvider?.();
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") throw error;
-    throw new ApiError("Your session could not be verified. Sign in again and try again.", 401);
+    // Auth0's stable error codes survive SDK subclasses and browser realms.
+    // Keep this module independent of the lazily loaded authentication SDK.
+    const code = error && typeof error === "object" && "error" in error ? error.error : undefined;
+    if (code === "network_error") {
+      throw new ApiError("Couldn't reach the sign-in service. Check your connection and try again.", 0);
+    }
+    if (code === "timeout") {
+      throw new ApiError("The sign-in service took too long to respond. Check your connection and try again.", 0);
+    }
+    if (typeof code === "string" && ["login_required", "interaction_required", "consent_required", "invalid_grant", "missing_refresh_token", "mfa_required"].includes(code)) {
+      throw new ApiError("Your session could not be verified. Sign in again and try again.", 401);
+    }
+    throw new ApiError("Your session could not be verified. Try again or contact an administrator.", 0);
   }
   const headers = new Headers(init?.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);

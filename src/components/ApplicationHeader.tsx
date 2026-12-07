@@ -37,8 +37,12 @@ export function ApplicationHeader({
   },[menuOpen]);
 
   return (
-    <header className="application-header" onKeyDown={(event) => {
-      if (event.key === "Escape" && menuOpen) {
+    <header className="application-header" onClickCapture={(event) => {
+      // Safari does not focus clicked buttons. Record the opener before a lazy
+      // dialog mounts so closing it restores focus to the action that opened it.
+      if (event.target instanceof Element) event.target.closest<HTMLButtonElement>("button")?.focus();
+    }} onKeyDown={(event) => {
+      if (event.key === "Escape" && menuOpen && !(event.target instanceof Element && event.target.closest("dialog"))) {
         event.preventDefault();
         setMenuOpen(false);
         menuButton.current?.focus();

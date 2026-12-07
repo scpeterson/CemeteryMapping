@@ -215,6 +215,11 @@ Use the `id` value as `<batch-uuid>`.
 
 Source details are tracked in [ADR 0008](adr/0008-headstone-spreadsheet-import.md).
 
+Install operator dependencies with `npm ci --include=dev` before running either
+the headstone or deed-registry XLSX importer. ExcelJS remains available to these
+tools but is intentionally excluded from the production API image; see
+[ADR 0225](adr/0225-package-reliability-and-incremental-map-updates.md).
+
 Dry run:
 
 ```bash

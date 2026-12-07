@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createGeoJsonSourceUpdater } from "../src/components/geoJsonSourceUpdates.ts";
+const feature = (id, properties = { status: "available" }, coordinates = [0, 0]) => ({ type: "Feature", id, properties, geometry: { type: "Point", coordinates } });
+const collection = features => ({ type: "FeatureCollection", features });
+function harness() {
+  let records = new Map();
+  const calls = [];
+  return {
+    calls, records: () => [...records.values()],
+    async setData(data) { calls.push("full"); records = new Map(data.features.map(f => [f.id, structuredClone(f)])); },
+    async updateData(diff) {
+      calls.push("incremental");
+      for (const id of diff.remove) records.delete(id);
+      for (const f of diff.add) records.set(f.id, structuredClone(f));
+      for (const update of diff.update) {
+        const properties = { ...records.get(update.id).properties };
+        for (const key of update.removeProperties) delete properties[key];
+        Object.assign(properties, Object.fromEntries(update.addOrUpdateProperties.map(({key,value}) => [key,value])));
+        records.set(update.id, feature(update.id, properties, update.newGeometry.coordinates));
+      }
+    },
+  };
+}
+
+test("sparse edits, additions and removals preserve exact geometry and remove old properties", async () => {
+  const source = harness(), sync = createGeoJsonSourceUpdater();
+  const initial = Array.from({length: 20}, (_, id) => feature(String(id)));
+  await sync(source, collection(initial));
+  const next = initial.map((f, i) => i === 0 ? feature(f.id, { label: "Changed" }, [1, 2]) : f).slice(0, -1);
+  next.push(feature("new"));
+  await sync(source, collection(next));
+  assert.deepEqual(source.calls, ["full", "incremental"]);
+  assert.deepEqual(source.records(), next);
+  await sync(source, collection(structuredClone(next)));
+  assert.equal(source.calls.length, 2, "identical refreshed records do not resubmit geometry");
+});
+
+test("rapid edits are serialized and failed diffs recover with a full replacement", async () => {
+  const source = harness(), sync = createGeoJsonSourceUpdater();
+  const initial = Array.from({length: 20}, (_, id) => feature(String(id)));
+  const second = initial.map((f, i) => i === 0 ? feature(f.id, {status:"sold"}) : f);
+  const third = second.map((f, i) => i === 1 ? feature(f.id, {status:"occupied"}) : f);
+  source.updateData = async () => { throw new Error("worker failed"); };
+  await Promise.all([sync(source, collection(initial)), sync(source, collection(second)), sync(source, collection(third))]);
+  assert.deepEqual(source.records(), third);
+  assert.deepEqual(source.calls, ["full", "full", "full"]);
+});
+
+test("new source instances, broad scope changes and invalid IDs use full replacements", async () => {
+  const source = harness(), other = harness(), sync = createGeoJsonSourceUpdater();
+  await sync(source, collection([feature("a"), feature("b")]));
+  await sync(source, collection([feature("c"), feature("d")]));
+  await sync(other, collection([feature("c")]));
+  await sync(source, collection([feature("same"), feature("same")]));
+  await sync(source, collection([feature(undefined)]));
+  assert.deepEqual(source.calls, ["full", "full", "full", "full"]);
+  assert.deepEqual(other.calls, ["full"]);
+});
+
+test("a failed full replacement invalidates the snapshot so the next edit retries safely", async () => {
+  const source = harness(), sync = createGeoJsonSourceUpdater();
+  const setData = source.setData.bind(source);
+  source.setData = async () => { throw new Error("source removed"); };
+  await assert.rejects(sync(source, collection([feature("a")])), /source removed/);
+  source.setData = setData;
+  await sync(source, collection([feature("b")]));
+  assert.deepEqual(source.records(), [feature("b")]);
+  assert.deepEqual(source.calls, ["full"]);
+});

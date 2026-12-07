@@ -406,3 +406,5 @@ For real cemetery data imports, see ADR 0007 and ADR 0008 before running import 
 - [ADR 0223: Cemetery-specific rule references](0223-cemetery-rule-references.md)
 
 - [ADR 0224: Retire the Control point collector UI](0224-retire-control-point-ui.md)
+
+- [ADR 0225: Package reliability and incremental map updates](0225-package-reliability-and-incremental-map-updates.md)

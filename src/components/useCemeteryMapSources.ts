@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type RefObject } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { CemeteryData, CemeteryLot, GraveSpaceSummary, GraveStatus, HeadstoneSummary } from "../types";
 import { boundariesFeatureCollection, gravesFeatureCollection, headstonesFeatureCollection, lotRestrictedAreasFeatureCollection, lotsFeatureCollection, sectionsFeatureCollection } from "../lib/geojson";
@@ -6,6 +6,7 @@ import { graveSelectionKey, lotSelectionKey } from "../lib/format";
 import { createMapHighlightState, markerIdsByGrave, linkedMarkerIds } from "./mapHighlightState";
 import { applyGraveStatusFilters } from "./mapStatusFilters";
 import { syncCemeteryMarkers } from "./cemeteryMapMarkers";
+import { createGeoJsonSourceUpdater } from "./geoJsonSourceUpdates";
 
 export function veteranGraveKeySet(graves: GraveSpaceSummary[]) {
   return new Set(graves.filter(grave => grave.hasVeteran).map(grave => graveSelectionKey(grave)));
@@ -31,6 +32,7 @@ type Input = {
 export function useCemeteryMapSources({ mapRef, cemeteryMarkersRef, highlightStateRef, mapLoaded, data,
   selectedGrave, selectedLot, selectedHeadstone, selectedStatuses, searchResultIds }: Input) {
   const { boundary, boundaries, sections, lots, lotRestrictedAreas, headstones } = data;
+  const [updateSource] = useState(createGeoJsonSourceUpdater);
   const markerIndex = useMemo(() => markerIdsByGrave(headstones ?? []), [headstones]);
   const veteranKeys = useMemo(() => veteranGraveKeySet(data.graves), [data.graves]);
   const selectedGraveKey = selectedGrave ? graveSelectionKey(selectedGrave) : undefined;
@@ -57,18 +59,21 @@ export function useCemeteryMapSources({ mapRef, cemeteryMarkersRef, highlightSta
 
   useEffect(() => {
     const map = mapRef.current;
-    if (map && mapLoaded) getGeoJsonSource(map, "lots")?.setData(lotsFeatureCollection({ lots }));
-  }, [lots, mapLoaded, mapRef]);
+    const source = map && mapLoaded ? getGeoJsonSource(map, "lots") : undefined;
+    if (source) void updateSource(source, lotsFeatureCollection({ lots })).catch(() => {});
+  }, [lots, mapLoaded, mapRef, updateSource]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (map && mapLoaded) getGeoJsonSource(map, "graves")?.setData(gravesFeatureCollection(data.graves));
-  }, [data.graves, mapLoaded, mapRef]);
+    const source = map && mapLoaded ? getGeoJsonSource(map, "graves") : undefined;
+    if (source) void updateSource(source, gravesFeatureCollection(data.graves)).catch(() => {});
+  }, [data.graves, mapLoaded, mapRef, updateSource]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (map && mapLoaded) getGeoJsonSource(map, "headstones")?.setData(headstonesFeatureCollection(headstones ?? [], veteranKeys));
-  }, [headstones, veteranKeys, mapLoaded, mapRef]);
+    const source = map && mapLoaded ? getGeoJsonSource(map, "headstones") : undefined;
+    if (source) void updateSource(source, headstonesFeatureCollection(headstones ?? [], veteranKeys)).catch(() => {});
+  }, [headstones, veteranKeys, mapLoaded, mapRef, updateSource]);
 
   useEffect(() => {
     const map = mapRef.current;

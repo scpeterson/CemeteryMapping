@@ -13,7 +13,12 @@ export async function fixture(page: Page) {
   for (const grave of summaries) await page.route(gravePath(grave.id), (route) => route.fulfill({ json: detail(grave.id) }));
 }
 export async function select(page: Page, id: string) {
-  await page.getByLabel("Search cemetery records").fill(id);
+  const search = page.getByLabel("Search cemetery records");
+  await expect(search).toBeAttached();
+  if (!await search.isVisible()) {
+    await page.getByRole("navigation", { name: "Workspace views" }).getByRole("button", { name: "Search", exact: true }).click();
+  }
+  await search.fill(id);
   await page.locator(".result-card").filter({ hasText: id }).first().click();
   await expect(page.locator(".detail-panel")).toContainText(`Record ID: ${id}`);
 }
