@@ -108,7 +108,8 @@ test("phone application dialogs open from Search and Details and restore focus",
     await expect(page.getByRole("banner").locator(".environment-badge")).toBeVisible();
     await expect(page.locator(".map-region")).toBeHidden();
     await showApplicationActions(page);
-    for (const [action, dialog] of [[/^Open reports:/, "Reports"], [/^Open administration:/, "Admin management"], [/^Open control point collector:/, "Control point collector"]] as const) {
+    await expect(page.getByRole("button", { name: /^Open control point collector:/ })).toHaveCount(0);
+    for (const [action, dialog] of [[/^Open reports:/, "Reports"], [/^Open administration:/, "Admin management"]] as const) {
       const opener = page.getByRole("button", { name: action });
       await opener.click();
       await expect(page.getByRole("dialog", { name: dialog, exact: true })).toBeVisible();

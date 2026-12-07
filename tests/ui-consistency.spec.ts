@@ -57,7 +57,8 @@ for (const width of [390, 1280]) {
     await page.screenshot({ path: testInfo.outputPath(`lookup-controls-${width}.png`) });
   });
 
-  test(`control-point tools retain compact controls and fit at ${width}px`, async ({ page }, testInfo) => {
+  // Retained for restoration: docs/adr/0224-retire-control-point-ui.md.
+  test.skip(`control-point tools retain compact controls and fit at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await fixture(page);
     await page.goto("/");
