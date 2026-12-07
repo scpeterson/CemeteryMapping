@@ -9,11 +9,12 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-4-2026-6e83814-deployed-and-gravesite-fixes-verified)
+[current release-status summary](release-status.md#december-7-2026-6c17e50-deployed-to-hosted-test-and-signed-in-checks-passed)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.4.0** at **`6e83814`**, deployed December 4,
-2026. See the [current deployment and fix verification record](#december-4-2026-6e83814-deployment-and-fix-verification).
+Hosted TEST runs version **0.4.0** at **`6c17e50`**, deployed December 7,
+2026, built **`2026-12-07T15:40:37Z`**. See the
+[current deployment and signed-in verification record](#december-7-2026-6c17e50-test-deployment-and-signed-in-verification).
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 
@@ -102,6 +103,80 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 7, 2026: 6c17e50 TEST deployment and signed-in verification
+
+Hosted TEST advanced from `3e1ef68` to merged main commit
+**`6c17e5095af40967269515259063822d7bff492e`**, version **0.4.0**, built
+**`2026-12-07T15:40:37Z`**, deploying
+[PR #954](https://github.com/scpeterson/CemeteryMapping/pull/954).
+[Exact merged-commit CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/47855808124)
+passed, including the required Linux Safari/iPhone WebKit job, before deployment.
+See [ADR 0225](adr/0225-package-reliability-and-incremental-map-updates.md) for the
+package, connection-guidance, incremental-map and short-phone search changes.
+
+The earlier deployment that day activated
+[PR #953](https://github.com/scpeterson/CemeteryMapping/pull/953) at
+`3e1ef6817204c38661e742a8fecf7160959095c5`, built `2026-12-07T14:40:49Z`,
+removing the Control action. Signed-in administrator inspection confirmed its
+absence while Admin remained available. The collector source, styles and saved
+browser data remain retained under
+[ADR 0224](adr/0224-retire-control-point-ui.md).
+
+The standard selected-ref command deployed the exact merged revision:
+
+```sh
+umask 022
+npm run deploy:test -- --ref 6c17e5095af40967269515259063822d7bff492e
+```
+
+Validated database, application/settings and media backups preceded an uncached
+API image build and candidate startup checks. API/web cut over while the database
+and tunnel remained running. Final health matched TEST, `cemetery_mapping_test`,
+version, full SHA and build time. The deployer verified **225 runtime files**,
+**zero API restarts**, account/media preservation, protected settings and anonymous
+API rejection. No schema migration, data sync, identity linking or access-policy
+change was performed.
+
+- API image: `sha256:711bd368622c95a92b70d95a5ac794dd113f3972111e98235c72db500d377b0d`.
+- Recovery directory: `/srv/nhcemeteries/backups/20261207T154037Z-6c17e5095af4-22579d1c`.
+- Deployment report: `/srv/nhcemeteries/staging/20261207T154037Z-6c17e5095af4-22579d1c/verification.json`.
+
+Additional live runtime checks confirmed **Auth0 React 2.31.0**, **MapLibre 6.21.0**
+and **Sharp 0.35.6**. ExcelJS, ESLint and cross-spawn were absent from the production
+API installation; native Sharp generated an image successfully. Release assets
+contained the connection guidance and incremental updater, and the deployed
+source included the mobile search scrolling fix. The earlier clean
+production-only install audit reported zero findings; the retained ExcelJS
+operator dependencies still have six moderate package findings outside the API
+image. No fresh registry audit was run inside the live container.
+
+The initial post-deployment browser attempt had no accessible Chrome window.
+The user subsequently restored Chrome, and the following checks completed on
+**December 7** in the existing signed-in administrator session after a hard
+refresh of `https://test.nhcemeteries.org/`:
+
+| Live signed-in check | Observed result |
+| --- | --- |
+| Release and header | Exact `6c17e50` SHA/build shown; signed-in workspace and Admin available; Control absent. |
+| Reports dialog | Approved report list loaded; Escape closed the dialog and returned focus to Reports. |
+| Record selection and map modes | Selecting G-1 opened record G-001 and highlighted it; selection persisted between Geographic and Diagram modes. Clicking G-2 directly on the map opened G-002. |
+| Status filters | Turning Occupied off changed 784 results to 110 and hid occupied polygons; reset restored 784 results and the selected highlight. |
+| Photos | G-1's linked-marker thumbnail loaded; opening it displayed the full-size original; Escape returned focus to the photo opener. |
+| Cemetery scope | Trinity scope loaded 772 results; returning to All cemeteries restored 784 results. |
+| Cemetery rules | Trinity's Exhibit B, effective 2025-10-20, loaded; Escape returned focus to Cemetery rules. |
+
+All cemeteries, original status filters and Geographic mode were restored. No
+records were created, edited or deleted. These checks used an existing session;
+they did not repeat fresh sign-out/sign-in, provisioning, failure injection or a
+save that exercises incremental record updates. Those update/error paths have
+automated regression coverage; synthetic benchmark timings are not live-device
+performance measurements. Mobile search has automated WebKit coverage, not a new
+physical-phone observation. **Physical-phone offline/reconnect remains deferred.**
+
+This record establishes hosted TEST deployment and signed-in verification only.
+It does not promote DEV, local TEST, STAGE or PROD. Merging a documentation-only
+follow-up publishes this evidence without redeploying the application.
 
 ## December 7, 2026: linked administrator sign-ins verified
 

@@ -3,8 +3,9 @@
 
 # ADR 0225: Package reliability and incremental map updates
 
-- Status: Implemented; deployment pending
+- Status: Implemented; deployed to hosted TEST on December 7, 2026
 - Date: December 7, 2026
+- Deployment evidence: [Hosted TEST release and signed-in verification](../hosted-test.md#december-7-2026-6c17e50-test-deployment-and-signed-in-verification)
 
 ## Dependency decisions
 
