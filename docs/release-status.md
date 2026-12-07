@@ -3,32 +3,60 @@
 
 # Release status and deployment checks
 
-## December 7, 2026: identity-linking preflight
+## December 7, 2026: Auth0 identities linked and fresh sign-ins verified
 
-The user selected TEST's existing password identity as primary. This preserves
-its existing Auth0 admin role; DEV will retain its existing Google primary.
-The intended database change is limited to local TEST's external subject, while
-preserving the existing application administrator UUID, roles and memberships.
-Hosted TEST already maps to the selected password primary.
+This completes the administrator identity-mapping follow-up on the existing
+**0.4.0 / `6e83814`** deployments and supersedes the pending linking prerequisites
+in the December 4 record below. No application revision or migration was deployed.
 
-The user reported completing DEV password setup and TEST email verification.
-However, fresh Auth0 email lookup **and direct user-ID readback** still report
-both base administrator password identities as unverified. The DEV identity has
-no recorded password reset and is unchanged since its December 4 creation.
-This discrepancy needs resolution before linking; verified synthetic alias
-setup results from December 4 do not establish verification of the base admin.
-The correct GitHub dashboard sign-in also requires fresh MFA.
+Fresh emails for the base administrator address resolved the earlier confusion
+with verification aliases. The user completed DEV password setup and TEST email
+verification. Direct Auth0 user-ID readback confirmed both password identities
+verified, DEV's password reset at **`2026-12-07T13:43:00.031Z`**, and TEST email
+verification reflected at **`2026-12-07T13:42:24.990Z`**. The correct tenant
+administrator dashboard was accessed through GitHub with fresh MFA.
 
-No identity link or subject remapping has been performed. Both provisioning
-clients retain only **`read:users` / `create:users`**. Fresh private recovery
-snapshots preserve the existing admin account and memberships in all three
-databases. DEV, local TEST and hosted TEST health checks confirm **0.4.0 /
-`6e83814`** and anonymous `/api/me` **HTTP 401**. Post-link Google/password
-sign-in verification remains pending the linking prerequisites above.
+With explicit user approval, the two verified login identities were linked in
+each tenant. **DEV retains Google as primary; TEST retains its existing password
+identity as primary.** Dashboard readback confirmed the same existing Auth0
+admin role on each primary. No role copying or additional application access was
+needed. Auth0 readback confirmed one administrator identity with two login
+methods per tenant; matching email alone was not used to establish ownership.
 
-Private preflight evidence is under
-`db/backups/20261207-auth0-identity-linking/`.
-**Physical-phone offline/reconnect remains explicitly deferred.**
+Only local TEST's application `external_subject` changed, from the old Google
+subject to the retained TEST password primary. The audited transaction changed
+only `external_subject` and `updated_at`. DEV and hosted TEST already mapped to
+their selected primaries and needed no database update. Fresh before/after
+snapshots in all three environments confirmed preservation of the existing
+administrator UUID, email, display name, active status, role and cemetery
+memberships. Existing audit history was retained.
+
+The temporary **`update:users`** grant was removed from both provisioning clients
+immediately after linking. Fresh client-credentials tokens independently
+confirmed exactly **`read:users` / `create:users`** in both tenants.
+
+| Post-link live check | DEV | Local TEST | Hosted TEST |
+| --- | --- | --- | --- |
+| Fresh Google sign-in after explicit application sign-out | Passed | Passed | Passed after Cloudflare email gateway |
+| Fresh password sign-in after explicit application sign-out | Passed | Passed | Passed |
+| Authorized records workspace and existing administrator access with both methods | Passed | Passed | Passed |
+| Authenticated **Find or create Auth0 user** lookup after scope cleanup | Existing Google primary returned | Existing password primary returned | Existing password primary returned |
+| Exact `6e83814` health and anonymous `/api/me` rejection | Healthy / HTTP 401 | Healthy / HTTP 401 | Healthy / HTTP 401 |
+
+Lookup drafts were discarded without **Save user**; no application users,
+roles or memberships were added by these checks. The December 4 environment
+provisioning/setup-link and hosted live Turnstile sequential replay results
+remain valid within their recorded scope. The earlier deed and gravesite-fix
+checks were not repeated during this identity-only follow-up.
+
+Private account recovery snapshots, direct identity readback and mapping audit
+evidence are under `db/backups/20261207-auth0-identity-linking/`. No credential,
+access token, setup link or gateway code is included in the published record.
+
+The administrator provisioning and alternate sign-in mapping gaps are now
+closed for these verified accounts. Concurrent/load Turnstile replay and
+local-widget equivalence were not tested. **Physical-phone offline/reconnect
+remains explicitly deferred at the user's request.**
 
 ## December 4, 2026: live Turnstile replay and local TEST provisioning
 

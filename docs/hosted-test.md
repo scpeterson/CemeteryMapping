@@ -103,6 +103,27 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 7, 2026: linked administrator sign-ins verified
+
+Hosted TEST retains its existing password-based Auth0 primary and application
+subject mapping. With explicit approval, the verified Google identity was linked
+to that primary in the TEST tenant. Its existing Auth0 admin role and application
+administrator UUID, role, active status and cemetery memberships were preserved.
+Only local TEST needed a subject-mapping update to use that same primary.
+
+After the Cloudflare email gateway, fresh Google and password sign-ins each
+loaded the authorized records and administration workspaces. An authenticated
+provisioning lookup returned the retained password primary; its unsaved draft
+was discarded without creating or saving an application user. Temporary
+`update:users` access was removed, with fresh tokens confirming only
+`read:users` / `create:users`. Origin health remains **0.4.0 / `6e83814`**, and
+anonymous `/api/me` remains **HTTP 401**.
+
+See the [combined identity verification record](release-status.md#december-7-2026-auth0-identities-linked-and-fresh-sign-ins-verified)
+for DEV and local TEST checks and private recovery evidence. The December 4 live
+Turnstile replay result below remains scoped to one accepted submission and one
+rejected sequential replay. **Physical-phone offline/reconnect remains deferred.**
+
 ## December 4, 2026: live Turnstile single-use verification
 
 On the existing **0.4.0 / `6e83814`** deployment, the public request-access form's
