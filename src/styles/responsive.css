@@ -191,6 +191,9 @@
   .app-shell > .map-region,
   .app-shell > .search-panel,
   .app-shell > .detail-panel { min-height: 0; grid-column: 1; grid-row: 2; }
+  /* On short screens the filters can consume all available height. Scroll the
+     whole panel instead of shrinking the nested results list to zero pixels. */
+  .search-panel .results-list { flex: 0 0 auto; overflow: visible; }
   .status-chip, .filter-reset, .single-status-filter select { min-height: 44px; }
   .map-legend summary { min-height: 44px; display: list-item; align-content: center; }
   .map-legend:not([open]) { left: auto; width: auto; padding: 0 12px; }

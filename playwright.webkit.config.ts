@@ -6,7 +6,7 @@ process.env.VITE_APP_ENV = "test";
 // Real WebKit, isolated fixture APIs, and no dependency on a running DEV database.
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["map-controls.spec.ts", "map-highlighting.spec.ts", "map-source-updates.spec.ts", "photo-orientation.spec.ts", "photo-loading.spec.ts", "application-header.spec.ts"],
+  testMatch: ["map-controls.spec.ts", "search-mobile.spec.ts", "map-highlighting.spec.ts", "map-source-updates.spec.ts", "photo-orientation.spec.ts", "photo-loading.spec.ts", "application-header.spec.ts"],
   workers: 2,
   reporter: "list",
   outputDir: "test-results/webkit",
@@ -18,6 +18,6 @@ export default defineConfig({
   },
   projects: [
     { name: "safari", use: { ...devices["Desktop Safari"] } },
-    { name: "iphone", testMatch: ["map-controls.spec.ts", "photo-orientation.spec.ts", "photo-loading.spec.ts", "application-header.spec.ts"], use: { ...devices["iPhone 13"] } },
+    { name: "iphone", testMatch: ["map-controls.spec.ts", "search-mobile.spec.ts", "photo-orientation.spec.ts", "photo-loading.spec.ts", "application-header.spec.ts"], use: { ...devices["iPhone 13"] } },
   ],
 });

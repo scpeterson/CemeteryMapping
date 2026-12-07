@@ -86,6 +86,13 @@ Recover by reverting the application/package changes and rebuilding, preserving
 normal deployment backups and existing data/media.
 
 Local validation passed: 956 server/script tests, 31 Chromium regressions (the
-retired Control scenario remains skipped), 43 WebKit/iPhone checks, deployment
+retired Control scenario remains skipped), 45 WebKit/iPhone checks, deployment
 tool tests, lint, reproducible production build/bundle checks, documentation
 build/link validation, and a clean production-only native Sharp smoke check.
+
+Linux WebKit CI exposed a short-phone search layout where filters exhausted the
+panel height and the nested results list collapsed to zero pixels. Mobile Search
+now scrolls the complete panel with an intrinsic-height results list. A 390 × 568
+regression verifies that results remain selectable after scrolling past filters.
+Snapshots retain only serialized feature values, avoiding redundant feature
+references while preserving the existing production bundle budget.

@@ -1,29 +1,30 @@
 import type { GeoJSONSource, GeoJSONSourceDiff } from "maplibre-gl";
 
-type Snapshot = Map<string | number, { feature: GeoJSON.Feature; serialized: string }>;
+type Snapshot = Map<string | number, string>;
 
 function snapshot(data: GeoJSON.FeatureCollection): Snapshot | undefined {
   const result: Snapshot = new Map();
   for (const feature of data.features) {
     if (feature.id === undefined || result.has(feature.id) || !feature.geometry) return undefined;
-    result.set(feature.id, { feature, serialized: JSON.stringify(feature) });
+    result.set(feature.id, JSON.stringify(feature));
   }
   return result;
 }
 
-function changes(previous: Snapshot, next: Snapshot): GeoJSONSourceDiff {
+function changes(previous: Snapshot, next: Snapshot, data: GeoJSON.FeatureCollection): GeoJSONSourceDiff {
   const remove = [...previous.keys()].filter(id => !next.has(id));
   const add: GeoJSON.Feature[] = [];
   const update: NonNullable<GeoJSONSourceDiff["update"]> = [];
-  for (const [id, entry] of next) {
+  for (const feature of data.features) {
+    const id = feature.id!;
     const old = previous.get(id);
-    if (!old) add.push(entry.feature);
-    else if (entry.serialized !== old.serialized) {
+    if (old === undefined) add.push(feature);
+    else if (next.get(id) !== old) {
       update.push({
         id,
-        newGeometry: entry.feature.geometry!,
-        removeProperties: Object.keys(JSON.parse(old.serialized).properties ?? {}).filter(key => !Object.hasOwn(entry.feature.properties ?? {}, key)),
-        addOrUpdateProperties: Object.entries(entry.feature.properties ?? {}).map(([key, value]) => ({ key, value })),
+        newGeometry: feature.geometry!,
+        removeProperties: Object.keys(JSON.parse(old).properties ?? {}).filter(key => !Object.hasOwn(feature.properties ?? {}, key)),
+        addOrUpdateProperties: Object.entries(feature.properties ?? {}).map(([key, value]) => ({ key, value })),
       });
     }
   }
@@ -40,7 +41,7 @@ export function createGeoJsonSourceUpdater() {
     const current = state;
     const task = current.tail.then(async () => {
       const next = snapshot(data);
-      const diff = current.previous && next ? changes(current.previous, next) : undefined;
+      const diff = current.previous && next ? changes(current.previous, next, data) : undefined;
       const count = diff ? diff.remove!.length + diff.add!.length + diff.update!.length : 0;
       if (diff && count === 0) return;
       // Full replacements are simpler and cheaper for initial loads, invalid IDs,
