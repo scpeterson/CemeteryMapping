@@ -10,6 +10,17 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
+## Latest verified refresh: December 7, 2026
+
+All three environments run **0.4.0 / `942655f`** and match exactly across
+**83 business tables / 22,348 rows** and **815 media files / 7,667,135,832 bytes**.
+The reviewed refresh preserved DEV and each TEST's protected users, access,
+settings and operational history. Signed-in checks confirmed matching records,
+G-1 ownership and the retained signed deed in all three environments.
+See the [release and recovery record](release-status.md#december-7-2026-all-three-environments-synchronized-at-942655f)
+for rehearsals, preservation checks and verification limits. This supersedes
+older business-data parity counts; future edits can introduce new drift.
+
 ## Managed local services
 
 Use Node **24.22.3** (`.nvmrc`) and lockfile-installed dependencies. Both local
@@ -168,7 +179,7 @@ comparison; snapshots across three databases are not one global transaction.
    and dump readability. Take a cold volume copy before container/database work.
    Check free space and an independent recoverable copy first; see
    [backup retention](backup-retention.md).
-3. Produce a reviewed plan for the 78 business tables from DEV. Preserve complete
+3. Produce a reviewed plan for the current business tables (83 at the December 7 refresh) from DEV. Preserve complete
    UUIDs, timestamps, soft-deleted history, JSON numeric values and geometry EWKB.
    Exclude the tables above. Check every referenced user exists in the target;
    stop for explicit identity mapping rather than creating or overwriting users.

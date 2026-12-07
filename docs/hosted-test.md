@@ -9,12 +9,14 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-7-2026-6c17e50-deployed-to-hosted-test-and-signed-in-checks-passed)
+[current release-status summary](release-status.md#december-7-2026-all-three-environments-synchronized-at-942655f)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.4.0** at **`6c17e50`**, deployed December 7,
-2026, built **`2026-12-07T15:40:37Z`**. See the
-[current deployment and signed-in verification record](#december-7-2026-6c17e50-test-deployment-and-signed-in-verification).
+Hosted TEST runs version **0.4.0** at **`942655f`**, deployed December 7,
+2026, built **`2026-12-07T20:37:23Z`**. The subsequent DEV-authoritative refresh
+verified **83 business tables / 22,348 rows** and **815 media files** identical
+across DEV and both TEST environments, including the retained signed deed. See
+the [current deployment, sync and signed-in verification record](release-status.md#december-7-2026-all-three-environments-synchronized-at-942655f).
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 

@@ -3,6 +3,56 @@
 
 # Release status and deployment checks
 
+## December 7, 2026: all three environments synchronized at 942655f
+
+DEV, local TEST and hosted TEST run **0.4.0 / `942655f77f649a343af4a5b7910bd11c66a952c5`**
+([PR #956](https://github.com/scpeterson/CemeteryMapping/pull/956)).
+[PR CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/47909095722)
+and [merged-commit CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/47910172682)
+passed before deployment. This release retains both ExcelJS import tools while
+fixing their dependency findings and headstone-import burial status handling.
+
+| Environment | Build time (UTC) | Business tables / rows | Media files / bytes |
+| --- | --- | --- | --- |
+| DEV | 2026-12-07T20:20:40.113Z | 83 / 22,348 | 815 / 7,667,135,832 |
+| Local TEST | 2026-12-07T20:20:40.239Z | 83 / 22,348 | 815 / 7,667,135,832 |
+| Hosted TEST | 2026-12-07T20:37:23Z | 83 / 22,348 | 815 / 7,667,135,832 |
+
+The subsequent controlled DEV-authoritative refresh passed independent exact
+business-row, geometry, media SHA-256, schema and application-source comparisons
+in all three environments. DEV remained unchanged. Each TEST retained its users,
+roles, cemetery access, authentication/settings, migration ledger and existing
+operational/audit history. Environment-specific OAuth scopes and anti-bot
+configuration remain intentional differences; matching business data does not
+require matching credentials or copying accounts.
+
+Validated database/settings/media recovery sets preceded disposable rollback
+and commit rehearsals. Both live target transactions checked all **174 native
+foreign keys**, preserved protected rows and restored original trigger states.
+Audit triggers remained active, appending **378** local TEST and **381** hosted
+TEST events. Only two timestamp-touch triggers were temporarily suspended to
+retain source history timestamps. Hosted TEST received **26** missing media
+files; **three** target-only files were quarantined for recovery. DEV and local
+TEST already shared identical media.
+
+The requested signed deed remains in all three environments, linked to G-1 and
+G-2. DEV already contained the identical PDF; its canonical copy and links were
+retained and the redundant hosted copy was quarantined. Signed-in browser checks
+at the configured origins confirmed **784 results**, matching G-1 owners and
+**View/Download Deed Signed_Irlbacher.pdf** controls in all three environments.
+These were read-only checks; live record saves and physical-phone
+offline/reconnect were not repeated. Control remains retired in this release.
+
+Private evidence is retained under
+`db/backups/20261207-dev-authoritative-sync/`, including
+`sync-verification.json`, `final-parity/summary.json`, reviewed plans and local
+recovery/rehearsal records. Hosted database, global-role/settings backups,
+rehearsals and media quarantine remain on the host under
+`/srv/nhcemeteries/backups/20261207-dev-authoritative-sync/`; credential-bearing
+backups were not downloaded. The release recovery set is separately retained at
+`/srv/nhcemeteries/backups/20261207T203723Z-942655f77f64-1cbba826`.
+Private records and media are not committed to the documentation repository.
+
 ## December 7, 2026: 6c17e50 deployed to hosted TEST and signed-in checks passed
 
 **Hosted TEST now runs version 0.4.0 at
