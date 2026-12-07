@@ -201,7 +201,7 @@ function cellValue(value) {
   return value;
 }
 
-async function normalizedRows(workbookPath, sheetName) {
+export async function normalizedRows(workbookPath, sheetName) {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(workbookPath);
   const worksheet = sheetName ? workbook.getWorksheet(sheetName) : workbook.worksheets[0];
@@ -533,7 +533,7 @@ export async function upsertHeadstoneGravesite(client, headstoneUuid, gravesiteU
   );
 }
 
-async function replaceBurials(client, imported, generatedGravesite, gravesiteUuid, headstoneUuid, notes) {
+export async function replaceBurials(client, imported, generatedGravesite, gravesiteUuid, headstoneUuid, notes) {
   await client.query("DELETE FROM burials WHERE gravesite_uuid = $1", [gravesiteUuid]);
 
   let burialCount = 0;
@@ -550,11 +550,12 @@ async function replaceBurials(client, imported, generatedGravesite, gravesiteUui
           death_date,
           death_date_text,
           interment_type_id,
+          burial_record_status_type_id,
           notes,
           gravesite_id,
           updated_at
         )
-        VALUES ($1, $2, $3, $4, NULL, $5, NULL, $6, (SELECT id FROM burial_interment_types WHERE code = 'casket'), $7, $8, now())
+        VALUES ($1, $2, $3, $4, NULL, $5, NULL, $6, (SELECT id FROM burial_interment_types WHERE code = 'casket'), (SELECT id FROM burial_record_status_types WHERE code = 'interred'), $7, $8, now())
         RETURNING id
       `,
       [

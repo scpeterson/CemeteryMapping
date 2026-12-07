@@ -5,6 +5,7 @@ test('only recognized documentation-only PRs skip application checks', () => {
   assert.deepEqual(classifyChanges(['docs/adr/new.md', 'CHANGELOG.md'], 'pull_request'), { application: false, documentation: true });
   for (const paths of [[], ['server/api.mjs'], ['docs/new.md', 'package.json'], ['unknown.txt']]) assert.equal(classifyChanges(paths, 'pull_request').application, true);
   assert.equal(classifyChanges(['docs/new.md'], 'push').application, true);
+  assert.deepEqual(classifyChanges(['docs/new.md'], 'workflow_dispatch'), { application: true, documentation: true });
 });
 function results(application = 'true', documentation = 'true') {
   return { changes: { result: 'success', outputs: { application, documentation } }, ...Object.fromEntries(['quick', 'database', 'browser', 'browser_webkit', 'browser_database'].map((job) => [job, { result: application === 'true' ? 'success' : 'skipped' }])), documentation: { result: documentation === 'true' ? 'success' : 'skipped' } };

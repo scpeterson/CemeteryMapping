@@ -53,3 +53,11 @@ and add regression coverage for every intentional behavior change.
 No package, lockfile, importer, database or deployment change accompanies this
 record. Keep the current dependency review and import validation practices, and
 record any later replacement decision with its evidence and migration plan.
+
+## December 7, 2026 reevaluation
+
+The owner requested remediation of the remaining dependency findings while
+preserving both import tools. [ADR 0226](0226-exceljs-archive-dependency-fixes.md)
+records scoped archive dependency updates, real source-workbook comparisons and
+current-schema importer verification. ExcelJS 4.4.0 and its reader semantics remain
+in place; the archive dependencies are no longer held at the earlier lockfile.

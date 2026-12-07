@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -32,7 +33,7 @@ jobs:
           node-version: 24
       - id: paths
         env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
         run: node scripts/ci-changes.mjs
 
   quick:
@@ -216,7 +217,7 @@ jobs:
         run: bundle exec jekyll build --source docs --destination /tmp/cemetery-docs-site
       - name: Validate changed documentation links and archived report hashes
         env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
         run: python3 scripts/check-docs.py /tmp/cemetery-docs-site "$CI_BASE_SHA"
 
   test:
