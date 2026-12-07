@@ -3,6 +3,33 @@
 
 # Release status and deployment checks
 
+## December 7, 2026: identity-linking preflight
+
+The user selected TEST's existing password identity as primary. This preserves
+its existing Auth0 admin role; DEV will retain its existing Google primary.
+The intended database change is limited to local TEST's external subject, while
+preserving the existing application administrator UUID, roles and memberships.
+Hosted TEST already maps to the selected password primary.
+
+The user reported completing DEV password setup and TEST email verification.
+However, fresh Auth0 email lookup **and direct user-ID readback** still report
+both base administrator password identities as unverified. The DEV identity has
+no recorded password reset and is unchanged since its December 4 creation.
+This discrepancy needs resolution before linking; verified synthetic alias
+setup results from December 4 do not establish verification of the base admin.
+The correct GitHub dashboard sign-in also requires fresh MFA.
+
+No identity link or subject remapping has been performed. Both provisioning
+clients retain only **`read:users` / `create:users`**. Fresh private recovery
+snapshots preserve the existing admin account and memberships in all three
+databases. DEV, local TEST and hosted TEST health checks confirm **0.4.0 /
+`6e83814`** and anonymous `/api/me` **HTTP 401**. Post-link Google/password
+sign-in verification remains pending the linking prerequisites above.
+
+Private preflight evidence is under
+`db/backups/20261207-auth0-identity-linking/`.
+**Physical-phone offline/reconnect remains explicitly deferred.**
+
 ## December 4, 2026: live Turnstile replay and local TEST provisioning
 
 This follow-up uses the existing **0.4.0 / `6e83814`** deployments. No new
