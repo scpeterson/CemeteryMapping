@@ -3,6 +3,25 @@
 
 # Release status and deployment checks
 
+## December 8, 2026: disposable phone-verification marker prepared
+
+Hosted TEST now contains **`TEST-PHONE-20261208`** in **Trinity Lutheran Church
+Cemetery** for the deferred physical-phone offline/photo/reconnect check. The
+standalone synthetic marker has one Front face and its native initial inspection,
+no photos, and no linked gravesites or people. Its map position is a placeholder,
+not a real monument location. Creation passed a rollback rehearsal, audited
+commit, preservation checks across all 83 existing business tables, field-search
+and download-snapshot checks, and administrator editor-scope verification.
+
+The [physical-phone runbook](phone-field-workflow-validation.md) records the
+fixture IDs, setup evidence, exact preparation/offline/photo/reconnect/retry steps,
+acceptance checklist and cleanup boundaries. **The physical-phone trial is still
+pending; fixture preparation does not close it.** The fixture exists only in
+hosted TEST and intentionally introduces two temporary business rows relative to
+DEV/local TEST. Retain it until the user completes verification and confirms
+cleanup; review it before another DEV-authoritative refresh. No application
+release, schema, authentication configuration or access grant changed.
+
 ## December 7, 2026: non-phone verification completed
 
 [PR #959](https://github.com/scpeterson/CemeteryMapping/pull/959) merged this
