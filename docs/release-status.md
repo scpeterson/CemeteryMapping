@@ -5,6 +5,22 @@
 
 ## December 7, 2026: non-phone verification completed
 
+[PR #959](https://github.com/scpeterson/CemeteryMapping/pull/959) merged this
+verification record as **`49a590cd3993bacc788304011dcbbeeb955a2aaa`** after all
+applicable PR checks passed. The [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/47925641161)
+for that exact merge commit succeeded. Anonymous public readback returned
+**HTTP 200** for the [published verification record](https://scpeterson.github.io/CemeteryMapping/release-status.html#december-7-2026-non-phone-verification-completed),
+[environment consistency page](https://scpeterson.github.io/CemeteryMapping/environment-consistency.html)
+and [ADR 0225](https://scpeterson.github.io/CemeteryMapping/adr/0225-package-reliability-and-incremental-map-updates.html),
+and confirmed their new verification content and the release-record section
+anchor. The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/47925640423)
+completed successfully with **all 11 jobs passing**, including Safari/iPhone,
+all four Chromium fixture shards, database-backed browser tests, database/Docker,
+lint/unit/build and documentation validation. The prolonged WebKit dependency
+installation finished successfully; no failed or pending jobs remained.
+This was a documentation publication; the running application remained at
+**0.4.0 / `942655f`** and the verification limits below still apply.
+
 This follow-up checked the existing **0.4.0 / `942655f`** applications after the
 three-environment synchronization. No application release, dependency, schema,
 account permission or authentication configuration was changed. Browser
