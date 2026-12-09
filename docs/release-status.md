@@ -3,6 +3,36 @@
 
 # Release status and deployment checks
 
+## December 9, 2026: PR #973 Cloudflare setup instructions published and verified
+
+The Cloudflare Access setup documentation [PR #973](https://github.com/scpeterson/CemeteryMapping/pull/973)
+merged as **`71559c45bba1dd54d07b0df421f9a74cf79f584f`** after all applicable PR
+checks passed. The [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48433543756)
+for that exact merge commit succeeded. Anonymous readback returned **HTTP 200**
+for the [published eight-step hosted TEST checklist](https://scpeterson.github.io/CemeteryMapping/cloudflare-access-sync.html#one-time-hosted-test-setup)
+and confirmed its group/token setup instructions, account-scoped permissions,
+initial disabled configuration, protected runtime path, API recreation command,
+activation and approval/deactivation/reactivation steps, and section anchor.
+The public [hosted TEST deployment guide](https://scpeterson.github.io/CemeteryMapping/hosted-test.html)
+and [documentation home](https://scpeterson.github.io/CemeteryMapping/index.html)
+also returned **HTTP 200** with the new checklist links.
+
+The [final PR #973 post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48433544918)
+passed **all 11 jobs on attempt 1**, including all four Chromium fixture shards,
+database-backed browser tests, database/Docker startup, lint/unit/build,
+documentation validation and the aggregate gate. The Safari/iPhone job reported
+**49 passed** with **no workflow/job reruns or individual test retries**. No failed
+or pending checks remained.
+
+PR #973 changed documentation only. This publication verification did not deploy
+or activate the Cloudflare Access integration from PR #972. **Hosted TEST token
+installation, dedicated group/policy setup, application deployment and live
+synchronization/fresh gateway sign-in verification remain pending**; follow the
+[published setup checklist](cloudflare-access-sync.md#one-time-hosted-test-setup).
+The application release, retained hosted phone fixture and pending physical-phone
+acceptance were unchanged.
+
+
 ## December 9, 2026: bound cold map startup separately in browser checks
 
 [PR #963](https://github.com/scpeterson/CemeteryMapping/pull/963) merged the
