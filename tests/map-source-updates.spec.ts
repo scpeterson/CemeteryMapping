@@ -1,3 +1,4 @@
+import { waitForMapSources } from "./fixtures/mapReady";
 import { expect, test } from "@playwright/test";
 import { fixture, cemeteryId, select } from "./fixtures/cemetery";
 import type { GeoJSONSource } from "maplibre-gl";
@@ -7,7 +8,7 @@ test("incremental worker updates preserve selection and replace properties, geom
   await page.route("https://imagery.pasda.psu.edu/**", route => route.abort());
   await page.route("https://gisdata.alleghenycounty.us/**", route => route.abort());
   await page.goto("/tests/map-highlighting.html");
-  await expect.poll(() => page.evaluate(() => Boolean(window.mapHighlightTest?.map.getSource("graves")))).toBe(true);
+  await waitForMapSources(page, ["graves"]);
   await select(page, "A-TEST");
   const key = `${cemeteryId}:A-TEST`;
   const result = await page.evaluate(async key => {

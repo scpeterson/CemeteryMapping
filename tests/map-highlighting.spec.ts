@@ -1,3 +1,4 @@
+import { waitForMapSources } from "./fixtures/mapReady";
 import { expect, test } from "@playwright/test";
 import { cemeteryId, fixture, select, geometry, summaries } from "./fixtures/cemetery";
 import { marker, markerSummary, overviewFixture } from "./fixtures/overview";
@@ -8,7 +9,7 @@ declare global { interface Window { mapHighlightTest: { map: Map; calls: Record<
 test("selection and search highlight stable features without resubmitting geometry", async ({ page }) => {
   await fixture(page);
   await page.goto("/tests/map-highlighting.html");
-  await expect.poll(() => page.evaluate(() => Boolean(window.mapHighlightTest?.map.getSource("graves")))).toBe(true);
+  await waitForMapSources(page, ["graves"]);
   await select(page, "A-TEST");
   const key = `${cemeteryId}:A-TEST`;
   await expect.poll(() => page.evaluate((id) => window.mapHighlightTest.map.getFeatureState({ source: "graves", id }).selected, key)).toBe(true);
