@@ -1,3 +1,4 @@
+import { waitForMapSources } from "./fixtures/mapReady";
 import { expect, test } from "@playwright/test";
 import { cemeteryId, fixture, select } from "./fixtures/cemetery";
 import { overviewFixture, marker } from "./fixtures/overview";
@@ -10,7 +11,7 @@ for (const width of [390, 1280]) {
     await page.route("https://imagery.pasda.psu.edu/**", route => route.abort());
     await page.route("https://gisdata.alleghenycounty.us/**", route => route.abort());
     await page.goto("/tests/map-highlighting.html");
-    await expect.poll(() => page.evaluate(() => Boolean(window.mapHighlightTest?.map.getSource("measurement")))).toBe(true);
+    await waitForMapSources(page, ["measurement"]);
     await page.getByRole("button", { name: /^Diagram view:/ }).click();
     const scale = page.getByLabel("Map scale", { exact: true });
     await expect(scale).toContainText(/Scale 1:[\d,]+/);
@@ -107,7 +108,7 @@ for (const width of [390, 1280]) {
     await page.route("https://imagery.pasda.psu.edu/**", route => route.abort());
     await page.route("https://gisdata.alleghenycounty.us/**", route => route.abort());
     await page.goto("/tests/map-highlighting.html");
-    await expect.poll(() => page.evaluate(() => Boolean(window.mapHighlightTest?.map.getSource("graves")))).toBe(true);
+    await waitForMapSources(page, ["graves"]);
     await page.getByRole("button", { name: /^Diagram view:/ }).click();
     const menu = page.getByRole("button", { name: "Menu", exact: true });
     if (await menu.isVisible()) await menu.click();
@@ -161,5 +162,29 @@ for (const width of [390, 1280]) {
     }
     await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(dialog).toHaveCount(0);
+  });
+}
+
+// Exercise both startup boundaries explicitly; a warm local run cannot
+// demonstrate tolerance of the five-second CI failure window.
+for (const boundary of ["lazy entry", "workers"] as const) {
+  test(`cold map ${boundary} can initialize beyond the normal interaction wait`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await fixture(page);
+    await page.route("https://imagery.pasda.psu.edu/**", route => route.abort());
+    await page.route("https://gisdata.alleghenycounty.us/**", route => route.abort());
+    let delayedRequests = 0;
+    await page.route(url => boundary === "lazy entry" ? url.pathname === "/src/App.tsx"
+      : url.pathname.endsWith("/maplibre-gl-worker.mjs") && url.searchParams.has("worker_file"), async route => {
+      delayedRequests++;
+      await new Promise(resolve => setTimeout(resolve, 6_000));
+      await route.continue();
+    });
+    await page.goto("/tests/map-highlighting.html");
+    await waitForMapSources(page, ["graves", "measurement"]);
+    expect(delayedRequests).toBeGreaterThan(0);
+    await page.getByRole("button", { name: /^Diagram view:/ }).click();
+    await page.getByRole("button", { name: "Measure distances between map points" }).click();
+    await expect(page.locator(".map-measurement")).toContainText("Choose a starting point.");
   });
 }

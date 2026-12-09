@@ -3,6 +3,39 @@
 
 # Release status and deployment checks
 
+## December 9, 2026: bound cold map startup separately in browser checks
+
+The repeated Safari 390px map-control failure in PRs #961/#962 was a fixture
+startup wait: the five-second interaction assertion began while the lazily loaded
+application and cold MapLibre workers were still initializing. The failed trace
+reported no JavaScript exception; worker-module downloads consumed part of that
+startup window. A controlled delayed-entry probe reproduced the old assertion's
+failure, then passed the new readiness check on the same page.
+
+Map-control, highlight and source-update tests now share a **15-second bounded
+startup check** that requires a connected map and the requested GeoJSON sources
+to exist and finish loading. Failures report missing/loading source IDs. Normal
+interaction assertions retain their existing five-second budgets; no test retry,
+global timeout increase or production map behavior change is introduced.
+
+Permanent regressions delay either the lazy application entry or real MapLibre
+worker requests for six seconds, then verify source readiness and working
+measurement controls at 390px in Chromium, Safari and the iPhone WebKit profile.
+These controlled delays exercise the former failure window rather than relying
+on warm local startup. The physical-phone acceptance check and hosted disposable
+fixture remain pending/retained as documented in the
+[phone runbook](phone-field-workflow-validation.md).
+
+Local validation passed: **49 Safari/iPhone tests**, **12 Chromium map tests**,
+and **10 consecutive runs** of the formerly failing Safari 390px scenario,
+without test retries. The controlled old-wait/new-readiness comparison, lint,
+whitespace checks and documentation build/link validation also passed. Separate
+artifact directories were used for the clean final run after a local parallel-run
+trace-output collision; that collision was not an application assertion failure.
+
+This is a browser-test reliability change. It does not redeploy the application,
+refresh data/media, alter authentication, or claim faster physical-device startup.
+
 ## December 8, 2026: disposable phone-verification marker prepared
 
 [PR #961](https://github.com/scpeterson/CemeteryMapping/pull/961) merged this
