@@ -5,6 +5,34 @@
 
 ## December 8, 2026: disposable phone-verification marker prepared
 
+[PR #961](https://github.com/scpeterson/CemeteryMapping/pull/961) merged this
+fixture/runbook documentation as **`484f18873040df15907d62298cab845f39aaddba`**
+after all applicable PR checks passed. The [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48141959307)
+for that exact merge commit succeeded. Publication verification, reconfirmed on
+December 9, returned anonymous **HTTP 200** for the
+[published phone runbook](https://scpeterson.github.io/CemeteryMapping/phone-field-workflow-validation.html),
+[deployment record](https://scpeterson.github.io/CemeteryMapping/release-status.html)
+and [environment consistency page](https://scpeterson.github.io/CemeteryMapping/environment-consistency.html).
+Readback confirmed the marker ID, phone instructions, pending acceptance status,
+runbook links and the fixture/steps section anchors.
+
+The [initial post-merge CI attempt](https://github.com/scpeterson/CemeteryMapping/actions/runs/48141959614/attempts/1)
+failed one Safari map-control test: the 390px fixture did not expose its
+`measurement` source within the five-second initialization wait
+(`tests/map-controls.spec.ts:13`). The other **44 WebKit tests passed**. The
+aggregate **Lint, build, and test** gate also failed because Safari failed; it was
+not a second independent test failure. The successful jobs were retained, and
+only failed checks were retried once without code changes. The
+[final CI result, attempt 2](https://github.com/scpeterson/CemeteryMapping/actions/runs/48141959614/attempts/2)
+completed successfully with **all 11 jobs passing**, including Safari/iPhone and
+the aggregate gate. No failed or pending jobs remained. The initial timeout is
+retained here as an intermittent fixture-initialization observation; a successful
+retry does not establish that its underlying timing sensitivity was fixed.
+
+This was documentation publication, not an application redeployment or completion
+of the physical-phone test. The hosted fixture and the pending phone acceptance
+check below remain in place.
+
 Hosted TEST now contains **`TEST-PHONE-20261208`** in **Trinity Lutheran Church
 Cemetery** for the deferred physical-phone offline/photo/reconnect check. The
 standalone synthetic marker has one Front face and its native initial inspection,
