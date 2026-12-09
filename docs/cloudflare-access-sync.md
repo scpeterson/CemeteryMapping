@@ -11,55 +11,170 @@ default** and requires the one-time hosted setup below. Local DEV/TEST do not ne
 a Cloudflare gateway or token. Auth0 invitations and application cemetery roles
 continue to work independently.
 
-## One-time hosted setup
+## One-time hosted TEST setup
 
-1. In the correct Cloudflare account, inspect the Access application and existing
-   Allow/Block policies for the target hostname. Export a rollback copy of the
-   policies and review the existing allowlist. Retain a separately managed
-   administrator allowance so a configuration error cannot lock out operators.
-2. Create a **dedicated Access group** named exactly
-   `CemeteryMapping TEST approved users` for hosted TEST (use `DEV`, `STAGE` or
-   `PROD` to match `APP_ENV` elsewhere). It must not be the default group or shared
-   with another environment. Use exact email Include rules only; no Require or
-   Exclude rules. The worker owns the entire membership of this group.
-   For an initially empty group, use Include Everyone **and Exclude Everyone**
-   together: this deliberately matches nobody. Never use Include Everyone alone.
-3. Reference this group in the protected application's Allow policy as an
-   additional Include rule, retaining the existing gateway authentication and
-   other restrictions. Keep the public request-form exceptions unchanged. For a
-   new policy use Cloudflare's reusable policy API, then attach it to the app.
-4. Create a server-side API token scoped to the intended account with Access
-   group read/write permissions. Do not use a global API key, put the token in
-   frontend/VITE variables, commit it, or paste it into chat. Set these in the
-   protected API runtime secret environment (hosted TEST: `deploy/test/runtime.env`,
-   mode `0600`, on the server):
+Follow these steps for **hosted TEST only**, protecting `test.nhcemeteries.org`.
+Keep the existing administrator allowance in place throughout setup. Merging the
+implementation or these instructions does not deploy or activate synchronization.
 
-   ```dotenv
-   CLOUDFLARE_ACCESS_SYNC_ENABLED=true
-   CLOUDFLARE_ACCESS_ACCOUNT_ID=<account ID>
-   CLOUDFLARE_ACCESS_GROUP_ID=<dedicated Access group UUID>
-   CLOUDFLARE_ACCESS_API_TOKEN=<server-side secret>
+### 1. Record the existing policy and account ID
+
+1. Sign in to the [Cloudflare dashboard](https://dash.cloudflare.com/) and select
+   the account containing `nhcemeteries.org`.
+2. Open **Zero Trust → Access controls → Applications** and select the protected
+   application for `test.nhcemeteries.org`. Save a rollback copy or screenshots of
+   its current policies, including existing Include/Require/Exclude rules and
+   administrator allowances.
+3. Copy the **Account ID**. Dashboard search supports **Copy account ID**. Use the
+   account ID, not the zone ID; see [Cloudflare's account ID instructions](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/).
+
+### 2. Create the dedicated Access rule group
+
+1. Go to **Zero Trust → Access controls → Policies → Rule groups → Add a group**.
+2. Name it exactly **`CemeteryMapping TEST approved users`**. The name is checked
+   by the worker. Do not reuse an administrator group or share this group with
+   another database/environment.
+3. Add one initial rule:
+
+   | Rule type | Selector | Value |
+   | --- | --- | --- |
+   | Include | Emails | Your existing approved, active administrator email |
+
+4. Leave **Require** and **Exclude** empty. Do not make this the default group.
+   Save it. Use an exact email, not an email domain or Everyone rule.
+5. Record the **group UUID**, distinct from the policy/application ID. Copy it
+   from the group details if available; if it is not exposed clearly, retrieve
+   the exact named group using the API after the token is installed.
+
+The application owns the group's entire email membership and will replace this
+initial list with all active application accounts. Separate administrator access
+remains in the existing policy. See [Cloudflare rule groups](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/groups/).
+
+### 3. Attach the group to the TEST Allow policy
+
+1. Return to the application protecting `test.nhcemeteries.org` and edit its
+   existing **Allow** policy.
+2. Add an additional **Include** rule using selector **Rule groups** and value
+   **CemeteryMapping TEST approved users**. This adds another way to satisfy the
+   policy's inclusion rules; do not add it as a Require rule.
+3. Retain authentication settings, existing Require/Exclude rules and deliberate
+   administrator email allowances. Keep public access-request exceptions
+   unchanged. Check whether a reused policy also applies to other applications
+   before editing it; the managed group must authorize only the intended TEST
+   application.
+4. Save. If a new policy is necessary, create a reusable policy and attach it to
+   the TEST application. See [Cloudflare policy management](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/policy-management/).
+
+### 4. Create the API token
+
+1. Open [My Profile → API Tokens](https://dash.cloudflare.com/profile/api-tokens),
+   select **Create token**, then **Create Custom Token** or **Start from scratch**.
+   In the newer Settings view, use **User settings → API credentials → API tokens**.
+2. Name the token **`CemeteryMapping hosted TEST Access sync`**.
+3. Create an **Account** permission policy, including only the specific account
+   recorded in step 1. Do not select all accounts or use the zone ID.
+4. Select **Access: Groups → Edit** if available. The API permission name is
+   **Access: Groups Write**. If only the older combined permission is offered,
+   select **Access: Organizations, Identity Providers, and Groups → Edit**.
+   Edit supplies group read/write access. No DNS or application-policy editing
+   permission is needed. The token is account-scoped; the application's ID/name
+   checks constrain its writes to the configured group.
+5. Choose an expiration you can maintain, for example **90 days**, and record
+   the rotation date securely. Optional client-IP restrictions must use the
+   hosted server's verified outbound IP; an incorrect restriction blocks sync.
+6. Review the summary and create the token. Save the secret immediately in your
+   password manager; Cloudflare displays it only once.
+
+**Never paste the token into chat, a PR, screenshots or logs.** Do not use a global
+API key. See [token creation](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/)
+and [accepted group-update permissions](https://developers.cloudflare.com/api/resources/zero_trust/subresources/access/subresources/groups/methods/update/).
+
+### 5. Install the server-side configuration, initially disabled
+
+Using a secure server-side editor, preserve existing entries and add these to
+**`/srv/nhcemeteries/app/deploy/test/runtime.env`** on hosted TEST:
+
+```dotenv
+CLOUDFLARE_ACCESS_SYNC_ENABLED=false
+CLOUDFLARE_ACCESS_ACCOUNT_ID=<account ID from step 1>
+CLOUDFLARE_ACCESS_GROUP_ID=<group UUID from step 2>
+CLOUDFLARE_ACCESS_API_TOKEN=<token secret from step 4>
+```
+
+Keep the file mode at **`0600`** and restrict access to the host administrator.
+Keep the token out of Git, frontend/VITE configuration and shell commands/history.
+Leave synchronization disabled until deployment and the active-user review are
+complete. Share only the account ID, group UUID and confirmation of the protected
+server file location when handing off deployment; never share the token itself.
+
+### 6. Deploy and activate
+
+1. Review all active application accounts before enabling. The first run includes
+   **all active accounts**, including existing users, not just newly approved
+   applicants. Use a distinct group for each environment.
+2. Follow the [hosted TEST deployment procedure](hosted-test.md) to deploy the
+   release containing PR #972, migrate through **528-cloudflare-access-sync** and
+   refresh restricted API-role grants. Startup requires the new schema even
+   when synchronization is disabled. Do not perform a new-user approval trial
+   until the candidate application/database health checks pass.
+3. In the protected runtime file, change `CLOUDFLARE_ACCESS_SYNC_ENABLED` to
+   `true`. Enabled startup rejects incomplete credentials or invalid IDs.
+4. From the hosted deployment directory, recreate the API container:
+
+   ```bash
+   cd /srv/nhcemeteries/app/deploy/test
+   docker compose up -d --no-deps --force-recreate api
    ```
 
-5. Deploy the application, migrate through **528-cloudflare-access-sync**, and
-   refresh restricted API-role grants with the existing deployment procedure.
-   Restart/recreate the API to load the secret environment. Startup rejects an
-   enabled integration with incomplete credentials or invalid IDs. Startup also
-   requires the new database schema even when synchronization is disabled.
-6. Under **Admin → Users → Cloudflare Access**, check status, then choose
-   **Retry Cloudflare synchronization** to request immediate reconciliation.
-   The first run includes **all active application accounts**, including existing
-   accounts; it does not require a new access request. Check that these are the
-   intended users before enabling. Use the Cloudflare policy tester for approved
-   and unapproved emails, then verify fresh gateway/application sign-in.
-7. After successful reconciliation, review and remove obsolete individual user
-   Include rules from the old manual allowlist. An independent Allow rule can
-   continue granting gateway access after removal from the managed group.
-   Retain deliberate operator/break-glass allowances separately and document
-   them. The worker never edits policies or other groups.
+   A plain container restart does not reload `runtime.env`. This configuration
+   change does not require a separate frontend rebuild once the PR #972 release
+   has been deployed.
+5. In hosted TEST, open **Admin → Users → Cloudflare Access**, choose **Retry
+   Cloudflare synchronization**, and wait for **synced**. Confirm the dedicated
+   group's emails match the reviewed active-account list. In **System events**,
+   filter source `cloudflare-access-sync` and confirm a succeeded outcome.
 
-Current references: [Access group API](https://developers.cloudflare.com/api/zero-trust/access/rule-groups/methods/update/),
-[Access policies](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/).
+### 7. Verify approval, deactivation and reactivation
+
+Use a separate test email you control, not your administrator account. Ensure it
+is not already admitted by another manual email/domain/group Allow rule. Retain
+your normal administrator browser session throughout the trial.
+
+1. Use the Cloudflare policy tester, when available, to check a known approved
+   email and an unapproved email. Confirm the unapproved email has no unintended
+   alternate allowance. Check that the public access-request form still loads.
+2. Submit an access request with the test email. Confirm a pending request alone
+   does not add the email to the managed group. Approve it through the normal
+   active-user workflow, assign the intended cemetery/role, and save.
+3. Wait for **synced**, then confirm the email appears in the dedicated group
+   without manually adding it. Complete Auth0 password setup if needed.
+4. In a separate/private browser session, perform fresh Cloudflare and
+   application sign-in. Confirm only the approved cemetery/role is available.
+5. Deactivate the test account. Confirm its next protected application API use
+   is denied, including with its existing valid application session. Wait for
+   **synced**, then confirm the email disappears from the managed group.
+6. Verify a fresh gateway authentication attempt no longer qualifies under the
+   managed group. Cloudflare policy propagation/session refresh can delay this;
+   group removal does not immediately revoke existing Cloudflare sessions.
+   Distinguish this delay from an independent Allow rule still admitting it.
+7. Reactivate the account, wait for **synced**, and confirm the email returns and
+   fresh sign-in works. Deactivate the disposable account again when finished,
+   confirm final group removal, and retain its audit history.
+
+Record the deployed revision, verification date/time, sync status, group
+membership readback, fresh sign-in/denial outcomes and System event references.
+Keep token values, authentication codes and session credentials out of evidence.
+If synchronization fails, review its safe error/status and correct the token,
+account/group IDs or group shape before retrying. Approval/deactivation remains
+saved; do not recreate the account or approve the request again.
+
+### 8. Complete the allowlist transition
+
+After successful verification, review and remove obsolete individual allowances
+for ordinary users from the old manual policy. Otherwise, those rules can
+continue allowing gateway access independently after managed-group removal.
+Retain documented operator/break-glass allowances and verify administrator access
+again. The worker never edits policies or other groups.
 
 ## Approval, deactivation and recovery
 
@@ -115,8 +230,10 @@ group, installing the secret and deploying the application are still required;
 merging the code alone does not enable automation in hosted TEST. Existing DEV,
 local TEST and hosted TEST services/data are not changed by these isolated checks.
 
-For rollback, set `CLOUDFLARE_ACCESS_SYNC_ENABLED=false` and restart the API; queued
-work remains durable. Restore the reviewed policy/manual allowlist if needed.
+For rollback, set `CLOUDFLARE_ACCESS_SYNC_ENABLED=false` in the protected runtime
+file and **recreate** the API container using the command in step 6; a plain
+restart does not reload that file. Queued work remains durable. Restore the
+reviewed policy/manual allowlist if needed.
 Keep migration 528 while running this API version. To roll back the migration,
 stop the worker/API first and deploy the previous API version together with the
 schema rollback; never drop the outbox underneath a running worker.

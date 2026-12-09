@@ -1016,6 +1016,17 @@ Create `.env` containing distinct, fresh `POSTGRES_PASSWORD` and
 to the host administrator. Optional Auth0 Management API credentials must be
 scoped to the TEST tenant. Never copy a DEV database password to the host.
 
+### Cloudflare Access synchronization setup
+
+Follow the [hosted TEST token, Access group, activation and verification checklist](cloudflare-access-sync.md#one-time-hosted-test-setup)
+for the optional approved-user synchronization added in PR #972. It covers the
+exact dedicated group name, account-scoped token permissions, protected runtime
+file, initial disabled configuration, migration 528 and API recreation, followed
+by fresh sign-in and approval/deactivation/reactivation checks. Retain separate
+administrator access and review all active accounts before enabling. Live setup
+and gateway verification remain pending until that checklist is completed;
+merging documentation does not activate the integration.
+
 ### GeoNames location search
 
 Birth and death location searches require the backend's GeoNames configuration.

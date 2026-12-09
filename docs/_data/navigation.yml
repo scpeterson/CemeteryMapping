@@ -40,6 +40,8 @@
   url: /hosted-test.html
 - title: "Requesting and Approving Access"
   url: /access-requests.html
+- title: Cloudflare Access synchronization
+  url: /cloudflare-access-sync.html
 - title: "Auth0 Production Checklist"
   url: /auth0-production-checklist.html
 - title: "ADR Index"
