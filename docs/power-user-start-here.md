@@ -9,7 +9,7 @@ Use this guide if you are new to using Cemetery Mapping to find cemetery records
 
 1. Obtain the correct application address from your administrator. [Hosted TEST](https://test.nhcemeteries.org) is a testing environment: confirm where you should enter real work before making changes.
 2. Ask for a **Power user** membership in each cemetery you maintain. One account can have a different role in each cemetery. If access has not been arranged, follow [Requesting and Approving Access](access-requests.md).
-3. On hosted TEST, your administrator must also allow your email through Cloudflare Access. Complete the gateway's sign-in prompts, then the application's sign-in prompts.
+3. On hosted TEST, your approved email must also be allowed through Cloudflare Access (automatically when synchronization is configured, otherwise by your administrator). Complete the gateway's sign-in prompts, then the application's sign-in prompts.
 4. For a new application account, complete account/password setup and the email verification or setup link sent to your inbox. Return to the application and sign in using the approved email address.
 5. Choose an assigned cemetery in the header and confirm its permitted edit controls appear. Set your preferred initial cemetery in **My profile**. If controls are missing, ask the administrator to check that cemetery's membership and refresh the app. Sign out and back in when Auth0 token permissions change.
 

@@ -13,7 +13,7 @@ import urllib.request
 
 PROTECTED = (
     'app_users', 'app_user_activity', 'app_user_cemetery_access', 'access_requests',
-    'field_operations', 'audit_events', 'system_events', 'databasechangelog',
+    'field_operations', 'audit_events', 'system_events', 'cloudflare_access_sync', 'databasechangelog',
     'databasechangeloglock', 'app_roles', 'audit_retention_policies',
     'system_event_retention_policies',
 )

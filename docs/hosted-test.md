@@ -1187,7 +1187,9 @@ Admin reviews requests under **Admin → Users**. To permit Trinity editing, sel
 Read-only testers also require a cemetery assignment. Every non-admin account
 requires an assignment on creation and update; system admins remain exempt.
 The tester edits the hosted TEST copy, not DEV or the future production database.
-Add the approved email to the existing Cloudflare Access allowlist as well;
+Configure [Cloudflare Access synchronization](cloudflare-access-sync.md) to add
+approved active users automatically, or add the email to the existing allowlist
+while synchronization is disabled;
 application approval does not yet synchronize that list.
 
 As verified on September 29, 2026, hosted TEST has Auth0 account provisioning

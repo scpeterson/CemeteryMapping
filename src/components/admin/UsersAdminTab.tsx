@@ -1,3 +1,4 @@
+import { CloudflareAccessSyncPanel } from "./CloudflareAccessSyncPanel";
 import { ConflictRecovery } from "../ui/ConflictRecovery";
 import { EmptyState, Notice } from "../ui/Feedback";
 import { useState } from "react";
@@ -72,6 +73,7 @@ export function UsersAdminTab({ cemeteryRecords }: { cemeteryRecords: CemeteryAd
   const visibleUsers = users;
   return (
     <>
+      <CloudflareAccessSyncPanel refreshKey={requestRefreshKey} />
       {isLoading ? <Notice>Loading users…</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
       {message ? <Notice tone="success">{message}</Notice> : null}
