@@ -5,6 +5,25 @@
 
 ## December 9, 2026: bound cold map startup separately in browser checks
 
+[PR #963](https://github.com/scpeterson/CemeteryMapping/pull/963) merged the
+startup-readiness fix and this verification record as
+**`e2d17b49ca4aea2dcf8645c79e9ce92f128c9850`** after all **11 PR CI checks passed
+without retries**. The [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48324770116)
+for that exact merge commit succeeded. Anonymous public readback returned
+**HTTP 200** for the [published startup-readiness record](https://scpeterson.github.io/CemeteryMapping/release-status.html#december-9-2026-bound-cold-map-startup-separately-in-browser-checks)
+and confirmed its new content and section anchor.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48324771685)
+completed successfully on **attempt 1**, with **all 11 jobs passing** and no failed
+or pending checks. The Safari/iPhone job reported **49 passed**, including both
+delayed-start regressions, **without workflow/job reruns or individual test
+retries**. All four Chromium fixture shards, database-backed browser tests,
+database/Docker startup, lint/unit/build, documentation validation and the
+aggregate gate also passed. This supplies first-attempt Linux CI evidence for the
+fix; it does not claim that a finite run proves absence of every possible timing
+failure. No application deployment or phone-fixture cleanup accompanied the merge
+or publication; physical-phone acceptance remains pending.
+
 The repeated Safari 390px map-control failure in PRs #961/#962 was a fixture
 startup wait: the five-second interaction assertion began while the lazily loaded
 application and cold MapLibre workers were still initializing. The failed trace
