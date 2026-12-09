@@ -24,6 +24,20 @@ fix; it does not claim that a finite run proves absence of every possible timing
 failure. No application deployment or phone-fixture cleanup accompanied the merge
 or publication; physical-phone acceptance remains pending.
 
+The documentation follow-up [PR #964](https://github.com/scpeterson/CemeteryMapping/pull/964)
+merged as **`84ac57bc1c05794bc4c65c21d4a16900bbdd263b`** after all applicable PR
+checks passed. Its exact-commit [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48326499021)
+succeeded. Anonymous readback of the
+[published deployment record](https://scpeterson.github.io/CemeteryMapping/release-status.html#december-9-2026-bound-cold-map-startup-separately-in-browser-checks)
+returned **HTTP 200** and confirmed the PR #963 merge/publication/CI content,
+evidence links and section anchor. The
+[final PR #964 post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48326498486)
+passed **all 11 jobs on attempt 1**. The Safari/iPhone log reported **49 passed**
+with **no workflow/job reruns or individual test retries**; no failed or pending
+checks remained. This documents a second first-attempt Linux WebKit success after
+the startup-readiness fix. PR #964 published documentation only: the application
+release, hosted phone fixture and pending physical-phone acceptance were unchanged.
+
 The repeated Safari 390px map-control failure in PRs #961/#962 was a fixture
 startup wait: the five-second interaction assertion began while the lazily loaded
 application and cold MapLibre workers were still initializing. The failed trace
