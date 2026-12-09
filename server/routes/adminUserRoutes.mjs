@@ -1,8 +1,17 @@
+import { getCloudflareAccessSyncStatus, retryCloudflareAccessSync } from "../cloudflareAccessSync.mjs";
 import { listUserActivity } from "../profileRepository.mjs";
 import { selectUserById } from "../adminRepository.mjs";
 import { validateExpectedVersion } from "../recordVersions.mjs";
 
 export function registerAdminUserRoutes(app, context) {
+  app.get("/api/admin/cloudflare-access-sync", context.requireAdmin, async (_request, response, next) => {
+    try { response.set("Cache-Control", "no-store").json(await getCloudflareAccessSyncStatus(context.pool, context.config?.cloudflareAccess)); }
+    catch (error) { next(error); }
+  });
+  app.post("/api/admin/cloudflare-access-sync/retry", context.requireAdmin, async (request, response, next) => {
+    try { response.set("Cache-Control", "no-store").status(202).json(await retryCloudflareAccessSync(context.pool, context.config?.cloudflareAccess, request.user)); }
+    catch (error) { next(error); }
+  });
   const {
     Auth0ProvisioningNotConfiguredError, auth0ManagementClient, createUser, listAssignableRoles,
     listRoles, listUsers, pool, requireAdmin, updateUser, validateAdminUserPayload,

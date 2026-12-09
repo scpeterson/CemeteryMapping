@@ -1,4 +1,4 @@
-export const requiredSchemaChangeset = "526-gravesite-exception-administration";
+export const requiredSchemaChangeset = "528-cloudflare-access-sync";
 
 export async function assertCurrentSchema(pool) {
   let result;

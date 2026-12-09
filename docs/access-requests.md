@@ -44,13 +44,18 @@ return to the application's sign-in page.
    existing identity does not resend an invitation; arrange a password-reset
    email when needed. A failed save after Auth0 creation can leave an identity
    without application access until you retry successfully.
-6. Tell the approved user where to sign in. If the deployment uses a gateway
-   email allowlist, add them there too. Application approval does not change
-   Cloudflare Access policy.
+6. Check **Admin → Users → Cloudflare Access**. With
+   [automatic synchronization configured](cloudflare-access-sync.md), the saved
+   active user is queued for gateway access automatically. Wait for **synced**
+   before notifying the user. If synchronization is disabled, follow the manual
+   allowlist steps below. A failed sync can be retried without re-approving or
+   recreating the account.
 
 ### Add an approved user to the hosted TEST Cloudflare allowlist
 
 Hosted TEST uses Cloudflare Access as a gateway in front of the application.
+These manual steps apply while automatic synchronization is disabled; see
+[setup and recovery](cloudflare-access-sync.md) for automated approval/deactivation.
 The request form is publicly reachable, but an approved user must also be on
 the Cloudflare Access allowlist before they can use the protected application.
 

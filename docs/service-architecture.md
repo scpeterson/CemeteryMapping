@@ -229,8 +229,10 @@ roles for the target cemetery; a map selection is not an authorization grant.
 See [profiles and cemetery roles](operator-workflows.md#my-profile).
 
 An administrator approves requests in the application and can provision an Auth0
-identity. They must **also add the approved email to Cloudflare Access manually**;
-application approval does not synchronize the gateway allowlist. No automatic
+identity. With the optional [Cloudflare Access integration](cloudflare-access-sync.md)
+configured, active application accounts synchronize to a dedicated gateway group;
+deactivation queues removal. While it is disabled, administrators must add approved
+emails to the gateway manually. No automatic
 email notification to administrators is currently sent for new access requests.
 See [Requesting and Approving Access](access-requests.md) for the full workflow.
 

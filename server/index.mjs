@@ -1,3 +1,4 @@
+import { startCloudflareAccessSyncWorker } from "./cloudflareAccessSync.mjs";
 import { registerCemeteryRulesRoutes } from "./routes/cemeteryRulesRoutes.mjs";
 import { getHeadstoneOverview } from "./markerOverviewRepository.mjs";
 import express from "express";
@@ -188,8 +189,9 @@ export async function startServer(config = loadApiConfig(), pool = new Pool(conf
     throw error;
   }
   console.log(`Cemetery API listening on http://127.0.0.1:${server.address().port} (${config.appEnv.toUpperCase()})`);
+  const stopWorker = startCloudflareAccessSyncWorker(pool, config.cloudflareAccess);
   const stop = createGracefulShutdown(server, pool);
-  const shutdown = () => stop().finally(() => {
+  const shutdown = () => stopWorker().then(stop).finally(() => {
     process.off("SIGINT", onSignal);
     process.off("SIGTERM", onSignal);
   });
