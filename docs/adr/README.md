@@ -29,6 +29,9 @@ Use [the current map guide](../map-layout-and-passageways.md) for later accepted
 
 ## Index
 
+- [ADR 0230: Opt-in operational email alerts](0230-opt-in-operational-alerts.md)
+- [ADR 0229: Staged browser security headers](0229-staged-browser-security-headers.md)
+
 - [ADR 0220: Separate location evidence operational geography and schematic layouts](0220-evidence-operational-and-schematic-geometry.md) — Proposed
 
 - [ADR 0206: Compare unsaved drafts when navigating](0206-draft-guard-navigation-comparison.md)

@@ -94,6 +94,14 @@ AUTH0_PASSWORD_RESET_CLIENT_ID=<prod-spa-client-id>
 
 The Management API client needs `read:users` and `create:users` for user lookup/create workflows.
 
+## Administrator MFA and browser policy
+
+Review the [administrator MFA evidence and Access enrollment checklist](browser-security.md#administrator-mfa-review-december-10-2026).
+Administrator/dashboard MFA and application-user MFA are separate controls.
+Verify each environment's headers and identity origins before promotion; the
+resource CSP starts in report-only mode and hosted HSTS starts at five minutes.
+Do not assume an Allow policy or a synced group proves MFA enforcement.
+
 ## Cloudflare Access gateway
 
 If PROD will use Cloudflare Access in front of the application, complete the

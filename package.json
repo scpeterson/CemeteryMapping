@@ -27,6 +27,7 @@
     "release:minor": "npm version minor --no-git-tag-version",
     "release:major": "npm version major --no-git-tag-version",
     "test:server": "node --test server/*.test.mjs scripts/*.test.mjs",
+    "test:security-headers": "node scripts/check-browser-security-headers.mjs",
     "test:docker-startup": "APP_ENV=test node scripts/docker-startup-check.mjs",
     "test:e2e": "playwright test",
     "test:ui:browser": "playwright test --config playwright.ui-consistency.config.ts",

@@ -22,6 +22,15 @@ object storage and independent credentials. Reconciled November 17, 2026 from
 committed tooling and the November 13 records; no new live audit or restore was
 performed for this documentation update.
 
+## Delivered operational alerts
+
+The [operational email monitor](operational-alerts.md) is prepared with delivery
+**disabled** pending provider/credential setup and confirmed receipt at both
+recipients. It records backup failures without masking the backup exit code and
+checks offsite verification freshness, disk pressure and persistent Access sync
+failures. Existing backup schedules and retention remain unchanged; do not treat
+prepared monitoring code as delivered-alert acceptance evidence.
+
 ## Secrets and installation
 
 The bucket key is limited to Read/Write/Delete on this bucket. It cannot administer

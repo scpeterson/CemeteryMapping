@@ -12,6 +12,10 @@
   url: /rebuild.html
 - title: "Release Status"
   url: /release-status.html
+- title: "Browser Security and MFA"
+  url: /browser-security.html
+- title: "Operational Email Alerts"
+  url: /operational-alerts.html
 - title: "Operational Readiness Plan"
   url: /operational-readiness-plan.html
 - title: "Database Upgrades and Review Tools"

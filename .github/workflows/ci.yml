@@ -94,6 +94,7 @@ jobs:
         env:
           DOCKER_STARTUP_CACHE: ${{ runner.temp }}/docker-startup-cache
         run: npm run test:docker-startup
+      - run: npm run test:security-headers
       # These tests share schema fixtures and must remain serial.
       - run: npm run test:db-rules
       - if: always()
