@@ -10,17 +10,19 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
-## Current hosted-only release: December 10, 2026
+## Current verified release and parity: December 10, 2026
 
-Hosted TEST now runs **0.4.0 / `baa797b`**, with migration **528** and Cloudflare
-Access synchronization enabled/synced. DEV and local TEST were not redeployed or
-resynchronized by that operation; the all-three runtime/schema parity below is
-historical. Existing hosted business/account/media rows were preserved during
-the migration/release. A new inactive synthetic synchronization user and its
-approved test request retain operational audit history; they are protected TEST
-access records, not business-data refresh inputs. The previously retained hosted
-physical-phone marker also remains in place. See the
-[deployment and verification record](hosted-test.md#december-10-2026-baa797b-deployment-and-cloudflare-access-activation).
+All three environments run **0.4.0 / `46ded80`**, migration **528**, with Node
+**24.24.0**. Application source/dependencies, schema, **83 business tables /
+22,350 rows** and **815 media files / 7,667,135,832 bytes** match exactly.
+The reviewed phone marker and initial inspection are retained in all three;
+DEV remains authoritative. Signed-in checks showed **784 results** everywhere.
+Hosted Cloudflare synchronization is enabled/synced, with ordinary users admitted
+through the managed group and separate administrator recovery access retained.
+Local synchronization remains disabled. Protected accounts, credentials and
+operational records remain environment-specific. See the
+[current deployment and verification record](hosted-test.md#december-10-2026-runtime-security-maintenance-and-access-cleanup).
+The December 7 refresh and earlier hosted-only activation below are historical.
 
 ## Latest verified refresh: December 7, 2026
 

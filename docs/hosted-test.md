@@ -9,17 +9,16 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-10-2026-hosted-test-cloudflare-access-synchronization-active)
+[current release-status summary](release-status.md#december-10-2026-security-maintenance-and-all-environment-verification)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.4.0** at
-**`baa797b9c72ee468cdeb45135562b436ebd8e1a3`**, deployed December 10, 2026,
-built **`2026-12-10T13:38:35Z`**, with migration **528** and **Cloudflare Access
-synchronization enabled and synced**. See the
-[current deployment, activation and signed-in verification record](#december-10-2026-baa797b-deployment-and-cloudflare-access-activation).
-The December 7 DEV-authoritative business/media refresh remains historical
-verification; this hosted-only release did not redeploy or resynchronize DEV or
-local TEST. See [environment consistency](environment-consistency.md).
+Hosted TEST, DEV and local TEST run **0.4.0 / `46ded80`**, with migration **528**
+and Node **24.24.0**. Hosted TEST also runs nginx **1.30.9**, cloudflared
+**2026.12.0** and kernel **6.8.0-155-generic** after the maintenance reboot.
+Cloudflare synchronization is enabled/synced on hosted TEST; ordinary users now
+use the managed group while administrator recovery access remains separate.
+See the [current security, deployment and parity record](#december-10-2026-runtime-security-maintenance-and-access-cleanup).
+
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 
@@ -108,6 +107,96 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 10, 2026: runtime security maintenance and Access cleanup
+
+[PR #977](https://github.com/scpeterson/CemeteryMapping/pull/977) merged as
+**`46ded8099fcdc4a459180ba0cf34b221682e3e83`**. DEV, local TEST and hosted TEST
+now run that same **0.4.0** release with migration **528**. Node is **24.24.0**
+in all three API processes; hosted nginx is **1.30.9** and cloudflared is
+**2026.12.0**, using the reviewed digest-pinned images.
+
+| Environment | Build time (UTC) | Runtime verification |
+| --- | --- | --- |
+| DEV | `2026-12-10T15:32:48.448Z` | Node 24.24.0; health ok; anonymous identity request 401 |
+| Local TEST | `2026-12-10T15:32:48.483Z` | Node 24.24.0; health ok; anonymous identity request 401 |
+| Hosted TEST | `2026-12-10T15:38:17Z` | Node 24.24.0; nginx 1.30.9; health ok; candidate/release checks passed |
+
+### Host maintenance and recovery
+
+Applied **61 Ubuntu 24.04 package updates**, preserving existing configuration,
+then rebooted from kernel **6.8.0-151** into **6.8.0-155-generic**. SSH socket
+activation and Docker restart policies were checked beforehand. SSH, Docker,
+the database, API, nginx and tunnel recovered automatically. The database became
+healthy, no failed systemd units remained, no updates were pending and the
+reboot-required flag cleared. No major Ubuntu release upgrade was performed.
+Package inventories, upgrade logs, SSH configuration backup and credential-free
+recovery/runtime reports stay on the host under
+`/srv/nhcemeteries/backups/20261210-security-maintenance`.
+
+The guarded application release backed up the database, application/settings and
+media to `/srv/nhcemeteries/backups/20261210T153817Z-46ded8099fcd-293a68a3`.
+Candidate startup, all **228 runtime-file hashes**, protected settings,
+account/media preservation, nginx configuration, health and public-page checks
+passed; there were no schema changes and the new API had zero crash restarts.
+Credentials and full database backups remain on the host.
+
+### Connector and Access transition
+
+The patched temporary connector reached **four ready connections** before the
+primary was recreated. The new primary also reached four ready connections;
+public request-access checks returned **HTTP 200** before and after removing the
+temporary replica. Token ownership/mode remained **UID 65532 / 0400**. One
+Python-urllib public-page probe returned HTTP 403; subsequent curl checks and
+signed-in Chrome verification succeeded. Edge protection was unchanged.
+
+The managed **CemeteryMapping TEST approved users** group matched all **four
+active application accounts** before and after cleanup. Removed the **three
+ordinary-user manual email allowances** from the existing TEST Allow policy,
+keeping its managed-group Include rule and the separate administrator recovery
+email. Saved-policy readback confirmed those exact remaining alternatives.
+Cloudflare's policy tester allowed **all three last-seen identities** it could
+evaluate: the administrator and two ordinary users. The fourth active account
+was verified in group readback but had no last-seen identity in that tester.
+Application users, roles and account activity flags were not changed.
+
+Hosted synchronization remains **enabled, caught up and without errors**; the
+synthetic verification account remains inactive and absent from the group.
+DEV/local TEST retain disabled gateway synchronization and their own Auth0
+configuration. Existing gateway sessions can persist until refresh. This cleanup
+verified policy evaluation and group membership; it did not repeat a fresh
+ordinary-user OTP/Auth0 login or a real-user deactivation/re-login test.
+
+### Final application, data and CI verification
+
+Signed-in Chrome checks passed in **all three environments**, showing the same
+release and **784 results**. Hosted Admin → Users displayed Cloudflare access
+synced. Local TEST renewed its previously approved Auth0 application consent.
+The known external Allegheny County parcel-layer warning remains.
+
+Read-only parity checks passed for application source/dependencies, schema,
+**83 business tables / 22,350 rows** and **815 media files / 7,667,135,832 bytes**.
+DEV remains the business-data source of truth. The reviewed phone marker
+**TEST-PHONE-20261208** and initial inspection are retained in all three
+business-data sets. Each environment retains its own accounts, credentials,
+access records and operational/audit history. Evidence is in the ignored local
+`db/backups/20261210-security-final-parity` directory; a separate post-reboot
+parity check also passed before the runtime release.
+
+Local validation passed **967 server/script tests**, **5 Node deployment tests**,
+**37 Python deployment tests (one existing skip)**, the TEST build and rendered
+documentation/link validation. `npm audit` reported **zero vulnerabilities**.
+[PR CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48577171625)
+and [post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48581622431)
+both passed **all 11 jobs on attempt 1**. Both Safari/iPhone jobs reported
+**49 passed without individual test retries or workflow/job reruns**; the PR job
+spent extra time downloading WebKit operating-system dependencies.
+[PR #977's Pages deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48581620520)
+succeeded, and the published ADR 0228 returned HTTP 200 with the new runtime pins.
+See [ADR 0228](adr/0228-runtime-and-host-security-maintenance.md).
+
+The deferred physical-phone offline/photo/reconnect acceptance check remains
+separate; this maintenance did not perform it or remove its fixture.
 
 ## December 10, 2026: baa797b deployment and Cloudflare Access activation
 
