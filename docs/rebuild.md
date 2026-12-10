@@ -15,7 +15,7 @@ Existing PostgreSQL 17 environments must follow the [PostgreSQL 18 upgrade guide
 
 Install:
 
-- Node.js 24.22.3 from `.nvmrc` for local development
+- Node.js 24.24.0 from `.nvmrc` for local development
 - npm
 - Ruby 3.4.1
 - Bundler 2.6.2
