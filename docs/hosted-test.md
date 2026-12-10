@@ -108,6 +108,14 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## Browser security and operational alert rollout
+
+See the [staged browser policy and MFA verification](browser-security.md) and
+[secure operational email alert setup](operational-alerts.md). Browser policy
+live rollout verification is pending; SMTP delivery remains disabled until a
+provider, dedicated credential and receipt at both recipients are verified.
+Administrator MFA was verified separately; Access independent MFA is not activated.
+
 ## December 10, 2026: PR #979 publication and final CI verified
 
 The deployment-documentation update

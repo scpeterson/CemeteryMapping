@@ -1,4 +1,5 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
+import { browserSecurityHeaders } from "./shared/browserSecurityHeaders.mjs";
 import react from "@vitejs/plugin-react";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -16,7 +17,13 @@ function gitSha() {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode, command, isPreview }) => {
+  const env = { ...loadEnv(mode, process.cwd(), "VITE_"), ...process.env };
+  const securityHeaders = browserSecurityHeaders({
+    auth0Domain: env.VITE_AUTH0_DOMAIN,
+    development: command === "serve" && !isPreview,
+  });
+  return {
   plugins: [react(), {
     name:"field-offline-assets",
     writeBundle(options){
@@ -92,7 +99,9 @@ export default defineConfig({
       },
     },
   },
+  preview: { headers: securityHeaders },
   server: {
+    headers: securityHeaders,
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
@@ -107,4 +116,5 @@ export default defineConfig({
       },
     },
   },
+  };
 });
