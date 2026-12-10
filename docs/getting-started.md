@@ -21,7 +21,7 @@ Start here when you want to run the application locally with demo data. After th
 Install these before running the project:
 
 - **Git**: downloads the project source code.
-- **Node.js 24.22.3 or a newer 24.x patch**: runs the frontend, API, and project scripts. Node includes `npm`.
+- **Node.js 24.24.0 or a newer 24.x patch**: runs the frontend, API, and project scripts. Node includes `npm`.
 - **Docker Desktop**: runs the local PostgreSQL/PostGIS database and Liquibase migration container.
 - **Ruby 3.4.1 and Bundler 2.6.2**: only needed to build the documentation site locally.
 - **GDAL/OGR**: only needed when importing Esri File Geodatabases.
