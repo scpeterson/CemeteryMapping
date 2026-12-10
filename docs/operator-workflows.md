@@ -985,6 +985,14 @@ a release does not deploy it or change the database. Record actual migration
 state separately and preserve the pending login, delivery, token-replay and
 disconnected offline checks until verified.
 
+Before promoting to STAGE, complete the
+[Cloudflare environment setup matrix](cloudflare-access-sync.md#environment-setup-matrix)
+if STAGE uses an Access gateway. Provision its own group/token, record its actual
+hostname and backend secret location/reload commands, start disabled, and verify
+approval/deactivation/reactivation plus fresh group-only gateway admission/denial
+before promoting to PROD. Do not reuse TEST's managed group or credentials. If
+STAGE will not use Access, document that decision and keep sync disabled.
+
 Before promoting to STAGE:
 
 1. Confirm `main` contains the merged PRs intended for release.
@@ -1018,6 +1026,13 @@ Do not promote to PROD until STAGE uses the same migration level and the smoke t
 ### STAGE To PROD
 
 Promote to PROD only from a known-good `main` commit that has passed TEST and STAGE.
+
+Before PROD migration, confirm the
+[production Cloudflare gateway checklist](auth0-production-checklist.md#cloudflare-access-gateway)
+and [environment setup matrix](cloudflare-access-sync.md#environment-setup-matrix)
+are complete for the chosen topology. Record PROD-specific resources and secret
+handling; do not copy STAGE/TEST groups, tokens or runtime files. Require the
+STAGE gateway/synchronization acceptance results if PROD will use Access.
 
 Before PROD migration:
 

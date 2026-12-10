@@ -94,6 +94,30 @@ AUTH0_PASSWORD_RESET_CLIENT_ID=<prod-spa-client-id>
 
 The Management API client needs `read:users` and `create:users` for user lookup/create workflows.
 
+## Cloudflare Access gateway
+
+If PROD will use Cloudflare Access in front of the application, complete the
+[environment setup matrix and provisioning checklist](cloudflare-access-sync.md#environment-setup-matrix)
+in addition to Auth0 setup. Auth0 and the Cloudflare gateway are separate controls.
+
+- Record the actual PROD hostname, owning Cloudflare account, dedicated group
+  UUID, protected backend secret location and deployment/secret-reload procedure
+  before enabling. These infrastructure values are pending provisioning.
+- Use exact group name **`CemeteryMapping PROD approved users`** with
+  `APP_ENV=prod`, a separate API token and `CLOUDFLARE_ACCESS_SYNC_ENABLED=false`
+  during bootstrap. Never copy TEST/STAGE credentials or share their groups.
+- Preserve operator access, review all active PROD accounts, deploy migration
+  528 and the supported API, then activate and verify synchronization.
+- Rehearse approval/deactivation/reactivation and fresh group-only gateway
+  admission/denial in STAGE first. Record PROD acceptance results and any limits;
+  an independent manual allowance can hide a managed-group failure.
+- Preserve protected configuration during normal releases; record token
+  expiration/rotation and recovery instructions without storing secret values.
+
+If PROD will not use an Access gateway, leave Cloudflare synchronization disabled
+and document that decision. Approved application users, Auth0 authentication and
+application cemetery authorization remain required.
+
 ## Application User Mapping
 
 Auth0 authenticates the user. Cemetery Mapping authorizes the user from local database rows.
