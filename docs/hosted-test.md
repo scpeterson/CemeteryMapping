@@ -108,6 +108,35 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 10, 2026: PR #979 publication and final CI verified
+
+The deployment-documentation update
+[PR #979](https://github.com/scpeterson/CemeteryMapping/pull/979) merged as
+**`c183c94a591ca0feb5f28db8c9e8826398faf17b`** on December 10, 2026 at
+**21:00:13 UTC (4:00:13 PM EST)**, after all applicable PR checks passed.
+The [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48646354415)
+for that exact merge commit succeeded.
+
+Anonymous publication readback returned **HTTP 200** for both changed pages:
+the [hosted deployment guide](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#december-10-2026-pr-978-publication-and-final-ci-verified)
+and [release-status summary](https://scpeterson.github.io/CemeteryMapping/release-status.html#december-10-2026-pr-978-publication-and-final-ci-verified).
+Both pages contained PR #979's record of PR #978's merge, publication and final
+CI results; their new section anchors were also verified.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48646357491)
+passed **all 11 jobs on attempt 1** for that merge commit, including all four
+Chromium fixture shards, database-backed browser tests, database/Docker startup,
+lint/unit/build, documentation validation and the aggregate gate. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48646357491/job/149509562664)
+reported **49 passed (2.6 minutes)**, with **no individual test retries, flaky
+results, or workflow/job reruns**. No failed or pending checks remained.
+
+PR #979 changed documentation only. This publication did not redeploy the
+application, change data or Access policies, or complete physical-phone
+acceptance. The verified application release remains **0.4.0 / `46ded80`**
+in DEV, local TEST and hosted TEST, and the deferred phone fixture remains
+retained in all three environments.
+
 ## December 10, 2026: PR #978 publication and final CI verified
 
 The security-maintenance deployment documentation

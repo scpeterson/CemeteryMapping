@@ -3,6 +3,23 @@
 
 # Release status and deployment checks
 
+## December 10, 2026: PR #979 publication and final CI verified
+
+[PR #979](https://github.com/scpeterson/CemeteryMapping/pull/979) merged as
+**`c183c94a591ca0feb5f28db8c9e8826398faf17b`**. Its
+[Pages deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48646354415)
+succeeded. Anonymous readback verified **HTTP 200**, PR #979's content and the
+new section anchors on both changed documentation pages. The
+[final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48646357491)
+passed **all 11 jobs on attempt 1**. Safari/iPhone reported **49 passed**, with
+**no individual retries, flaky results, or workflow/job reruns**; no failed or
+pending checks remained.
+
+This was documentation publication. The verified application release remains
+**0.4.0 / `46ded80`** in all three environments, and physical-phone acceptance
+remains deferred. See the
+[detailed merge, publication and CI record](hosted-test.md#december-10-2026-pr-979-publication-and-final-ci-verified).
+
 ## December 10, 2026: PR #978 publication and final CI verified
 
 [PR #978](https://github.com/scpeterson/CemeteryMapping/pull/978) merged as
