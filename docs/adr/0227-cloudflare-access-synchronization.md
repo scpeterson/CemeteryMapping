@@ -41,7 +41,7 @@ Those implementation checks used simulated Cloudflare HTTP responses. The
 December 10 hosted TEST rollout subsequently verified the real worker and API
 for group add/remove/re-add on approval/deactivation/reactivation, leaving its
 synthetic fixture inactive. A fresh user-assisted Cloudflare/Auth0 login confirmed
-Power user / Trinity record access. That real account retains an independent
+Power user / Trinity record access. At that verification, the real account retained an independent
 manual gateway allowance, so group-only fresh gateway admission/revocation was
 not independently verified. Synthetic authorization checks exercised middleware
 after its JWT-validation boundary; production JWT validation was unchanged.
@@ -50,3 +50,9 @@ for exact release, migration rehearsal, preservation, recovery and external
 parcel-layer warning. DEV/local TEST were not redeployed by this hosted rollout.
 
 See the [setup, validation limits and rollback runbook](../cloudflare-access-sync.md).
+
+The later December 10 security release **46ded80** aligned all three runtimes and
+completed ordinary-user manual allowlist cleanup while retaining administrator
+recovery. Group readback and the policy tester passed; fresh ordinary-user
+OTP/Auth0 admission/revocation was not repeated. See the
+[completed transition](../hosted-test.md#december-10-2026-runtime-security-maintenance-and-access-cleanup).

@@ -5,7 +5,7 @@ title: ADR 0228 — Runtime and host security maintenance
 
 # ADR 0228 — Runtime and host security maintenance
 
-Status: Accepted; rollout verification pending.
+Status: Accepted; runtime rollout, host reboot and Access cleanup verified December 10, 2026.
 
 ## Context
 
@@ -40,6 +40,18 @@ the old runtime images for rollback. Keep a ready connector replica until the
 replacement is healthy. Host package logs and configuration backups remain on
 the host. Record observed versions, reboot recovery, group/policy readback and
 parity results in the deployment record after verification.
+
+## Completed rollout
+
+PR #977 deployed as **46ded80** to DEV, local TEST and hosted TEST. Node 24.24.0,
+hosted nginx 1.30.9 and cloudflared 2026.12.0 were verified in running processes.
+Applied 61 Ubuntu package updates and verified automatic recovery after reboot
+into kernel 6.8.0-155. The connector handover used a ready temporary replica.
+Removed three ordinary-user manual allowances, retained administrator recovery,
+and confirmed group readback and policy-tester admission. Signed-in application
+checks and exact business/schema/media parity passed in all three environments.
+PR and post-merge CI passed all 11 jobs, including 49 Safari/iPhone tests without
+retries. See the [deployment evidence and verification limits](../hosted-test.md#december-10-2026-runtime-security-maintenance-and-access-cleanup).
 
 ## References
 

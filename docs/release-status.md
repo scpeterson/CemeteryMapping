@@ -3,6 +3,27 @@
 
 # Release status and deployment checks
 
+## December 10, 2026: security maintenance and all-environment verification
+
+DEV, local TEST and hosted TEST run **0.4.0 / `46ded80`**, migration **528**, with
+Node **24.24.0**. Hosted TEST runs nginx **1.30.9** and cloudflared **2026.12.0**.
+Applied **61 Ubuntu updates**, rebooted into **6.8.0-155-generic** and verified
+automatic service recovery with no pending reboot or package updates.
+
+The TEST Access policy now retains only the managed approved-users group and
+separate administrator recovery allowance. The group matches four active
+accounts; the policy tester allowed all three available last-seen identities.
+Hosted synchronization is enabled/synced; local gateway synchronization remains
+disabled. No real user was deactivated or granted broader access for this check.
+
+Signed-in checks showed the same release and **784 results** in all three
+environments. Source/schema/business/media parity passed: **83 tables / 22,350
+rows**, **815 files / 7,667,135,832 bytes**, including the retained phone fixture.
+PR #977 and post-merge CI passed all **11 jobs on attempt 1**, with **49
+Safari/iPhone tests passed without retries** in both runs. The external county
+parcel-layer warning and deferred physical-phone acceptance check remain.
+See the [deployment, recovery and verification limits](hosted-test.md#december-10-2026-runtime-security-maintenance-and-access-cleanup).
+
 ## December 10, 2026: hosted TEST Cloudflare Access synchronization active
 
 **Hosted TEST runs 0.4.0 / `baa797b9c72ee468cdeb45135562b436ebd8e1a3`, built

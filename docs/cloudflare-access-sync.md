@@ -294,12 +294,21 @@ was left inactive. Final health was ok and the managed group matched all four
 active application accounts with synchronization enabled/synced.
 
 A fresh user-assisted Cloudflare/Auth0 login also passed, confirming the existing
-account's Power user / Trinity scope and record access. That account still has a
-manual gateway allowance, so group-only fresh admission/revocation was not
+account's Power user / Trinity scope and record access. At that verification,
+the account still had a manual gateway allowance, so group-only fresh admission/revocation was not
 independently tested. Synthetic authorization checks ran after the JWT-validation
 boundary, not through a real synthetic Auth0 login. The external county parcel
 layer warning remained after retry. See the [deployment evidence and limits](hosted-test.md#december-10-2026-baa797b-deployment-and-cloudflare-access-activation).
 DEV and local TEST were not deployed or resynchronized by this hosted rollout.
+
+Later on December 10, release **46ded80** was deployed to all three environments.
+The three ordinary-user manual email allowances were removed after confirming
+the managed group matched all four active users. Saved-policy readback retained
+only that group and administrator recovery; the policy tester allowed its three
+available last-seen identities. Hosted synchronization remains enabled/synced;
+local synchronization remains disabled. This did not repeat a fresh ordinary-user
+OTP/Auth0 login or deactivate a real user. See the
+[completed transition and verification record](hosted-test.md#december-10-2026-runtime-security-maintenance-and-access-cleanup).
 
 For rollback, set `CLOUDFLARE_ACCESS_SYNC_ENABLED=false` in the protected runtime
 file and **recreate** the API container using the command in step 6; a plain
