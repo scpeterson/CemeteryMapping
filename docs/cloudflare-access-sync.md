@@ -11,6 +11,68 @@ default** and requires the one-time hosted setup below. Local DEV/TEST do not ne
 a Cloudflare gateway or token. Auth0 invitations and application cemetery roles
 continue to work independently.
 
+## Environment setup matrix
+
+Each environment that uses Cloudflare Access needs its own one-time group/policy
+setup and server-side secret installation. The application synchronizes approved
+active users after activation; it does not create its own Cloudflare token,
+group or application policy. If STAGE or PROD will not use an Access gateway,
+leave synchronization disabled and document that deployment decision instead.
+
+| Setting | Hosted TEST | STAGE | PROD |
+| --- | --- | --- | --- |
+| `APP_ENV` | `test` | `stage` | `prod` |
+| Protected application hostname | `test.nhcemeteries.org` | **TBD at provisioning** | **TBD at provisioning** |
+| Exact dedicated group name | `CemeteryMapping TEST approved users` | `CemeteryMapping STAGE approved users` | `CemeteryMapping PROD approved users` |
+| `CLOUDFLARE_ACCESS_ACCOUNT_ID` | Account owning the TEST Access application/group | Account owning the STAGE application/group; record at provisioning | Account owning the PROD application/group; record at provisioning |
+| `CLOUDFLARE_ACCESS_GROUP_ID` | Configured TEST group UUID | New STAGE group UUID; **TBD** | New PROD group UUID; **TBD** |
+| Separate API token name | `CemeteryMapping hosted TEST Access sync` | `CemeteryMapping STAGE Access sync` | `CemeteryMapping PROD Access sync` |
+| Backend secret location | `/srv/nhcemeteries/app/deploy/test/runtime.env` (mode `0600`) | Protected backend runtime file or secret-manager entry; **TBD at provisioning** | Protected backend runtime file or secret-manager entry; **TBD at provisioning** |
+| Deployment/secret reload procedure | Hosted TEST release procedure; recreate API after environment-file changes | Record STAGE deployment and secret-reload commands before activation; **TBD** | Record PROD deployment and secret-reload commands before activation; **TBD** |
+| Activation status | Enabled and verified December 10, 2026 | Not provisioned/verified; start disabled | Not provisioned/verified; start disabled |
+
+The exact group name comes from `APP_ENV`; do not substitute TEST's name in a
+STAGE or PROD configuration. Environments may use the same Cloudflare account,
+but **never share a managed group, group UUID or API token** between their
+workers. Each worker replaces its group's membership from its own database.
+Tokens are account-scoped; separate tokens support independent rotation and
+revocation, not a claim of group-level Cloudflare credential isolation. Never
+copy TEST's token or runtime file into another environment.
+
+### Provisioning and promotion checklist
+
+1. Decide whether the environment uses Cloudflare Access. Before activation,
+   replace every relevant **TBD** above with reviewed hostname, account/group
+   references, protected secret location and environment-specific deployment /
+   secret-reload instructions. Keep secret **values** out of this documentation.
+2. Adapt [steps 1–5 below](#one-time-hosted-test-setup) to that environment: preserve
+   operator access, create the exact dedicated group, attach it only to the
+   intended application's Allow policy, create a separate account-scoped token
+   with group read/write permission, and securely install all four
+   `CLOUDFLARE_ACCESS_*` settings with `CLOUDFLARE_ACCESS_SYNC_ENABLED=false`.
+   TEST's host path and Docker commands are examples for TEST only; do not assume
+   STAGE/PROD use the same host, directory or container layout.
+3. Deploy the approved release with migration 528 and restricted API grants.
+   Review that environment's complete active-account list; the first run
+   reconciles all of those accounts. Enable synchronization and reload its
+   backend secret environment using the recorded deployment procedure.
+4. Verify synced status and exact group membership, approval, deactivation,
+   reactivation, application authorization, operator access, public request-form
+   reachability and System events. Use a controlled disposable identity to test
+   fresh gateway admission/denial with **no independent manual Allow rule**;
+   existing gateway sessions can persist until refresh. Retain existing
+   operator allowances separately. Record any uncompleted checks explicitly.
+5. Document the environment, exact deployed revision/migration, activation time,
+   verification results, recovery locations and token rotation date (not token
+   value). Complete STAGE before PROD, following the
+   [promotion workflow](operator-workflows.md#test-to-stage) and
+   [production checklist](auth0-production-checklist.md#cloudflare-access-gateway).
+
+This is a one-time bootstrap per environment. Subsequent releases should preserve
+its protected configuration. Expiring/rotated tokens, changed target resources
+or server replacement require a reviewed secret/configuration update and reload.
+Application approval does not eliminate that operational credential maintenance.
+
 ## One-time hosted TEST setup
 
 Follow these steps for **hosted TEST only**, protecting `test.nhcemeteries.org`.
