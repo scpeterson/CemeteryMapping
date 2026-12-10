@@ -5,7 +5,7 @@ title: ADR 0227 — Cloudflare Access synchronization
 
 # ADR 0227 — Cloudflare Access synchronization
 
-Status: Accepted; live activation pending server-side credentials and deployment.
+Status: Accepted; deployed and active on hosted TEST December 10, 2026.
 
 ## Context
 
@@ -37,7 +37,16 @@ existing identity, reactivation, email replacement, outages, retries, audit
 outcomes, concurrent work and replica locking. Client and HTTP checks cover
 readback validation, fail-closed group checks, safe errors and admin-only routes;
 browser checks cover status/retry behavior at desktop and phone widths.
-Cloudflare HTTP responses are simulated. A live token was unavailable; live
-policy attachment, synchronization and fresh gateway sign-in remain pending.
+Those implementation checks used simulated Cloudflare HTTP responses. The
+December 10 hosted TEST rollout subsequently verified the real worker and API
+for group add/remove/re-add on approval/deactivation/reactivation, leaving its
+synthetic fixture inactive. A fresh user-assisted Cloudflare/Auth0 login confirmed
+Power user / Trinity record access. That real account retains an independent
+manual gateway allowance, so group-only fresh gateway admission/revocation was
+not independently verified. Synthetic authorization checks exercised middleware
+after its JWT-validation boundary; production JWT validation was unchanged.
+See the [deployment and verification record](../hosted-test.md#december-10-2026-baa797b-deployment-and-cloudflare-access-activation)
+for exact release, migration rehearsal, preservation, recovery and external
+parcel-layer warning. DEV/local TEST were not redeployed by this hosted rollout.
 
 See the [setup, validation limits and rollback runbook](../cloudflare-access-sync.md).
