@@ -12,7 +12,7 @@ does not mean copying entire databases over another environment.
 
 ## Current verified release and parity: December 10, 2026
 
-All three environments run **0.4.0 / `46ded80`**, migration **528**, with Node
+All three environments run **0.4.0 / `306a796`**, migration **528**, with Node
 **24.24.0**. Application source/dependencies, schema, **83 business tables /
 22,350 rows** and **815 media files / 7,667,135,832 bytes** match exactly.
 The reviewed phone marker and initial inspection are retained in all three;
@@ -21,7 +21,7 @@ Hosted Cloudflare synchronization is enabled/synced, with ordinary users admitte
 through the managed group and separate administrator recovery access retained.
 Local synchronization remains disabled. Protected accounts, credentials and
 operational records remain environment-specific. See the
-[current deployment and verification record](hosted-test.md#december-10-2026-runtime-security-maintenance-and-access-cleanup).
+[current deployment and verification record](hosted-test.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared).
 The December 7 refresh below is historical.
 
 ## Previous verified refresh: December 7, 2026

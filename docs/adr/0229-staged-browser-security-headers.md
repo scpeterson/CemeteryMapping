@@ -5,7 +5,8 @@ title: ADR 0229 — Staged browser security headers
 
 # ADR 0229 — Staged browser security headers
 
-Status: Accepted; live rollout verification pending.
+Status: Accepted; deployed to all three active environments December 10, 2026.
+HTTP/release/parity and hosted signed-in/PDF/widget browser verification passed.
 
 ## Decision
 
@@ -29,3 +30,8 @@ Administrator MFA was verified separately for Cloudflare dashboard, GitHub,
 DigitalOcean and Auth0. Cloudflare Access independent MFA remains an explicitly
 unactivated, enrollment/recovery-gated follow-up. See the
 [browser policy and MFA checklist](../browser-security.md).
+
+PR #981 deployed as **306a796**. Final-head and post-merge CI passed all 11 jobs,
+including 55 Safari/iPhone checks without individual retries. The initial Linux
+nginx test-fixture permission issue was fixed before merge. See the
+[deployment results and limits](../hosted-test.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared).

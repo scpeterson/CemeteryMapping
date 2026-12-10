@@ -7,9 +7,10 @@ title: Browser security headers and MFA verification
 
 ## Staged browser policy
 
-The header implementation is reviewed for DEV, local TEST and hosted TEST;
-live deployment verification is recorded separately in the hosted deployment
-record. The same policy builder configures Vite development/preview and the
+The header implementation is deployed to DEV, local TEST and hosted TEST at
+**0.4.0 / `306a796`**. Actual HTTP/release and exact source/schema/business/media
+parity checks passed. Hosted signed-in Chrome verified 784 results, the retained
+one-page deed PDF and successful Turnstile widget rendering. See the [deployment record](hosted-test.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared). The same policy builder configures Vite development/preview and the
 checked-in TEST nginx headers. The nginx regression check detects drift.
 
 | Control | Initial policy | Purpose and compatibility |

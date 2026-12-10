@@ -42,10 +42,11 @@ external monitoring and replacement-host recovery remain separate readiness work
    sending credential. Confirm provider/domain requirements and costs directly.
    Do not reuse a personal mailbox password or put mail credentials in VITE,
    Git, chat, shell history, application runtime.env or command arguments.
-2. On hosted TEST, preserve the installed backup wrapper in the private host
+2. On hosted TEST as root, preserve the installed backup wrapper in the private host
    maintenance backup directory. Install the monitor first, then the wrapper:
 
    ```sh
+   cd /srv/nhcemeteries/app
    install -m 0755 deploy/test/operational_alerts.py /usr/local/sbin/nhcemeteries-test-operational-alerts
    install -m 0755 deploy/test/backup.sh /usr/local/sbin/nhcemeteries-test-backup
    install -d -m 0700 /etc/nhcemeteries-alerts /var/lib/nhcemeteries-alerts
@@ -55,7 +56,16 @@ external monitoring and replacement-host recovery remain separate readiness work
    schedule. Do not add a second daily backup or run retention/pruning as a test.
 3. If no configuration exists, install `deploy/test/alerts.env.example` as
    root-owned mode **0600** `/etc/nhcemeteries-alerts.env`. Preserve existing entries
-   when editing. Keep `ALERTS_ENABLED=false` while configuring:
+   when editing. Create it without overwriting an existing file:
+
+   ```sh
+   test -e /etc/nhcemeteries-alerts.env || install -m 0600 deploy/test/alerts.env.example /etc/nhcemeteries-alerts.env
+   chown root:root /etc/nhcemeteries-alerts.env
+   chmod 0600 /etc/nhcemeteries-alerts.env
+   nano /etc/nhcemeteries-alerts.env
+   ```
+
+   Keep `ALERTS_ENABLED=false` while configuring:
 
    ```text
    ALERTS_ENABLED=false
@@ -72,8 +82,19 @@ external monitoring and replacement-host recovery remain separate readiness work
    Certificate verification cannot be disabled. The config/password must be
    regular files owned by root with mode 0600 or stricter; symlinks are rejected.
 4. Use a secure server-side editor or secret manager to place the sending secret
-   in the password file. Do not echo it into a terminal command. Confirm ownership
-   and permissions using `stat`, without displaying file contents.
+   in the password file. Keep an independently recoverable copy in the approved
+   password vault and update the private recovery inventory when it changes.
+   Do not echo it into a terminal command. Confirm ownership
+   and permissions using `stat`, without displaying file contents. Create a new
+   password file privately and edit it directly on the server:
+
+   ```sh
+   test -e /etc/nhcemeteries-alerts/smtp-password || install -m 0600 /dev/null /etc/nhcemeteries-alerts/smtp-password
+   chown root:root /etc/nhcemeteries-alerts/smtp-password
+   chmod 0600 /etc/nhcemeteries-alerts/smtp-password
+   nano /etc/nhcemeteries-alerts/smtp-password
+   stat -c '%a %U %n' /etc/nhcemeteries-alerts.env /etc/nhcemeteries-alerts/smtp-password
+   ```
 5. Run the read-only check before enabling delivery:
 
    ```sh

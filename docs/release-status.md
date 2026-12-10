@@ -3,6 +3,25 @@
 
 # Release status and deployment checks
 
+## December 10, 2026: browser security headers deployed and alerting prepared
+
+DEV, local TEST and hosted TEST run **0.4.0 / `306a796`**, migration **528**.
+New framing/base-URL protections and permissions headers are active; resource CSP
+is **report-only**. Public hosted HTTPS serves **five-minute host-only HSTS**;
+local HTTP omits it. Health, protected anonymous identity checks and all-three
+application/schema/business/media parity passed: **83 tables / 22,350 rows**,
+**815 files / 7,667,135,832 bytes**. Signed-in checks passed in all three environments with 784 results. Local and
+hosted TEST rendered the retained one-page deed PDF; the hosted public Turnstile
+widget rendered successfully without an access-request submission.
+
+Administrator MFA is verified for all four providers. Access independent MFA
+remains enrollment-gated; SMTP alerts are prepared with delivery disabled until
+provider/credential setup and receipt at both recipients are verified. Read-only
+hosted monitor probes reported no conditions. Physical-phone acceptance remains
+deferred. PR #981's final-head and post-merge CI passed **all 11 jobs**, including
+**55 Safari/iPhone tests without retries**. See the
+[deployment evidence, recovery and verification limits](hosted-test.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared).
+
 ## December 10, 2026: PR #979 publication and final CI verified
 
 [PR #979](https://github.com/scpeterson/CemeteryMapping/pull/979) merged as
