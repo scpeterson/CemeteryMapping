@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
@@ -17,11 +17,15 @@ function docker(args, allowFailure = false, input) {
   return `${result.stdout ?? ""}${result.stderr ?? ""}`;
 }
 try {
-  mkdirSync(join(directory, "assets"));
+  // Only public fixture files are mounted. Linux workers need explicit traversal
+  // and read permissions; Docker Desktop can hide a mkdtemp mode-0700 failure.
+  chmodSync(directory, 0o755);
+  mkdirSync(join(directory, "assets"), { mode: 0o755 });
   writeFileSync(join(directory, "index.html"), "<!doctype html><title>Header fixture</title>");
   writeFileSync(join(directory, "assets/probe.js"), "/* fixture */");
   const config = readFileSync("deploy/test/nginx.conf", "utf8") + '\nserver { listen 127.0.0.1:3001; location / { return 401; } }\n';
   writeFileSync(join(directory, "nginx.conf"), config);
+  for (const path of ["index.html", "assets/probe.js", "nginx.conf"]) chmodSync(join(directory, path), 0o644);
   docker(["run", "--detach", "--name", name, "--read-only", "--tmpfs", "/var/cache/nginx", "--tmpfs", "/var/run", "--tmpfs", "/tmp", "--mount", `type=bind,src=${directory},dst=/usr/share/nginx/html,readonly`, "--mount", `type=bind,src=${join(directory, "nginx.conf")},dst=/etc/nginx/conf.d/default.conf,readonly`, "--entrypoint", "nginx", image, "-g", "daemon off;"]);
   docker(["exec", name, "nginx", "-t"]);
   const expected = browserSecurityHeaders({ auth0Domain: "nhcemeteries-test.us.auth0.com", httpsOnly: true });
