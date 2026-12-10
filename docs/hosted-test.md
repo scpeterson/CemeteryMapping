@@ -108,6 +108,39 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 10, 2026: PR #978 publication and final CI verified
+
+The security-maintenance deployment documentation
+[PR #978](https://github.com/scpeterson/CemeteryMapping/pull/978) merged as
+**`18038c73564dd1157473545def9f3dd0a8e79969`** on December 10, 2026 at
+**15:51:53 UTC (10:51:53 AM EST)**, after all applicable PR checks passed.
+The [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48585448755)
+for that exact merge commit succeeded.
+
+Anonymous publication readback returned **HTTP 200** for all six changed pages
+and confirmed PR #978's content: the
+[hosted deployment record](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#december-10-2026-runtime-security-maintenance-and-access-cleanup),
+[release status](https://scpeterson.github.io/CemeteryMapping/release-status.html),
+[environment consistency](https://scpeterson.github.io/CemeteryMapping/environment-consistency.html),
+[Cloudflare Access synchronization guide](https://scpeterson.github.io/CemeteryMapping/cloudflare-access-sync.html),
+[ADR 0227](https://scpeterson.github.io/CemeteryMapping/adr/0227-cloudflare-access-synchronization.html)
+and [ADR 0228](https://scpeterson.github.io/CemeteryMapping/adr/0228-runtime-and-host-security-maintenance.html).
+The deployment-record section anchor was also verified.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48585462191)
+passed **all 11 jobs on attempt 1** for that merge commit, including all four
+Chromium fixture shards, database-backed browser tests, database/Docker startup,
+lint/unit/build, documentation validation and the aggregate gate. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48585462191/job/149290671391)
+reported **49 passed (2.6 minutes)**, with **no individual test retries, flaky
+results, or workflow/job reruns**. No failed or pending checks remained.
+
+PR #978 changed documentation only. Its publication did not redeploy the
+application, change data or Access policies, or complete the deferred
+physical-phone verification. The verified application release remains
+**0.4.0 / `46ded80`** in DEV, local TEST and hosted TEST; the preceding deployment
+record retains its runtime, parity and verification scope.
+
 ## December 10, 2026: runtime security maintenance and Access cleanup
 
 [PR #977](https://github.com/scpeterson/CemeteryMapping/pull/977) merged as
