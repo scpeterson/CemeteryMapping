@@ -9,15 +9,16 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-10-2026-security-maintenance-and-all-environment-verification)
+[current release-status summary](release-status.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST, DEV and local TEST run **0.4.0 / `46ded80`**, with migration **528**
-and Node **24.24.0**. Hosted TEST also runs nginx **1.30.9**, cloudflared
-**2026.12.0** and kernel **6.8.0-155-generic** after the maintenance reboot.
-Cloudflare synchronization is enabled/synced on hosted TEST; ordinary users now
-use the managed group while administrator recovery access remains separate.
-See the [current security, deployment and parity record](#december-10-2026-runtime-security-maintenance-and-access-cleanup).
+Hosted TEST, DEV and local TEST run **0.4.0 / `306a796`**, migration **528**,
+with the staged [browser security headers](browser-security.md) deployed. Hosted
+HSTS starts at five minutes; local HTTP omits HSTS. Node **24.24.0**, hosted nginx
+**1.30.9**, cloudflared **2026.12.0** and kernel **6.8.0-155-generic** are retained.
+Hosted Access synchronization remains enabled/synced. Email alerting is prepared
+but disabled pending provider and receipt verification. See the
+[current deployment and verification record](#december-10-2026-browser-security-headers-deployed-and-alerting-prepared).
 
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
@@ -108,13 +109,96 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
-## Browser security and operational alert rollout
+## December 10, 2026: browser security headers deployed and alerting prepared
 
-See the [staged browser policy and MFA verification](browser-security.md) and
-[secure operational email alert setup](operational-alerts.md). Browser policy
-live rollout verification is pending; SMTP delivery remains disabled until a
-provider, dedicated credential and receipt at both recipients are verified.
-Administrator MFA was verified separately; Access independent MFA is not activated.
+[PR #981](https://github.com/scpeterson/CemeteryMapping/pull/981) merged as
+**`306a7963b5c1145e921bd16794b8d36b92ad06ec`**. DEV, local TEST and hosted TEST
+run that same **0.4.0** release with migration **528**. No schema migration,
+Access-policy change or account-role change was needed.
+
+| Environment | Build time (UTC) | HTTP verification |
+| --- | --- | --- |
+| DEV | `2026-12-10T22:01:57.160Z` | Health ok; new framing/CSP/permissions headers; local HSTS omitted; anonymous identity 401 |
+| Local TEST | `2026-12-10T22:01:57.194Z` | Health ok; same staged headers; local HSTS omitted; anonymous identity 401 |
+| Hosted TEST | `2026-12-10T22:07:44Z` | Health ok; public HTTPS/header checks passed; HSTS max-age=300; anonymous identity 401 |
+
+### Header and deployment checks
+
+Same-origin framing/base-URL protections are enforced. Resource restrictions use
+**CSP report-only** while Auth0, Turnstile, map providers, blob previews and
+workers are reviewed. Camera and GPS remain available from self; unused
+microphone/payment/USB capabilities are disabled. Existing nosniff, referrer and
+hosted no-store controls remain. HSTS is **host only, five minutes**, without
+includeSubDomains or preload. Local HTTP does not send HSTS.
+
+The guarded hosted release backed up the database, application/settings and
+media under `/srv/nhcemeteries/backups/20261210T220744Z-306a7963b5c1-5c15ca53`.
+Candidate startup, nginx configuration, protected settings, all **230 runtime-file
+hashes**, account/media preservation and public health passed. There were no
+schema changes and the new API had **zero crash restarts**. Credentials and full
+hosted backups stayed on the host. Node 24.24.0, nginx 1.30.9, cloudflared
+2026.12.0 and kernel 6.8.0-155 were retained.
+
+### Application and data verification
+
+Signed-in DEV and local TEST each showed **784 results** at the deployed release.
+Local TEST's retained signed deed opened in the native PDF viewer as **one page**;
+the same-origin framing policy preserved that preview. Local TEST renewed its
+previously approved Auth0 application consent. After Chrome was restored, hosted
+TEST also showed the exact deployed SHA/build and **784 results** in the existing
+signed-in administrator session. G-1’s retained **Deed Signed_Irlbacher.pdf**
+rendered as **one page** at 67% zoom in the native PDF viewer. The public
+`/request-access` form rendered the real Turnstile widget with **Success!**
+without an agent click on the challenge. No access request was submitted, and
+no business or account edits were made. This verifies compatibility of the new
+headers with the existing signed-in session, PDF preview and widget rendering;
+it does not establish a fresh managed-group-only login or revocation check.
+
+Read-only comparison passed for application source/dependencies, schema,
+**83 business tables / 22,350 rows** and **815 media files / 7,667,135,832 bytes**
+in all three environments. DEV remains authoritative for business data; each
+environment retains its own users, credentials, access and operational history.
+The phone marker **TEST-PHONE-20261208**, initial inspection and existing deed
+media were retained. The physical-phone acceptance check remains deferred.
+Evidence is in ignored local `db/backups/20261210-browser-hardening` and
+`db/backups/20261210-browser-hardening-parity` directories.
+
+### MFA and alert activation boundaries
+
+Browser review verified enrolled administrator MFA in Cloudflare dashboard,
+GitHub, DigitalOcean and Auth0. The operator completed DigitalOcean authenticator
+enrollment directly and the enabled state was read back. No authentication,
+enrollment or recovery secrets were collected. **Cloudflare Access independent
+MFA is not activated**; its separate enrollment/recovery and override review must
+precede enforcement. Existing approved-user scope and recovery allowance remain.
+
+Operational alert code and secure SMTP setup instructions are prepared with
+**delivery disabled**. No provider, SMTP credential, monitor cron or inbox receipt
+is verified. No alert emails were sent. Read-only hosted probes before and after
+deployment reported **no conditions**; these are probe results, not delivered-alert
+or full recovery evidence. The installed backup schedule/retention workflow was
+not replaced. See [browser policy and MFA](browser-security.md),
+[email alert setup](operational-alerts.md), [ADR 0229](adr/0229-staged-browser-security-headers.md)
+and [ADR 0230](adr/0230-opt-in-operational-alerts.md).
+
+### Validation and CI
+
+Local checks passed **970 server/script tests**, **49 Python deployment tests
+(one existing skip)**, **5 Node deployment tests**, real pinned-nginx header
+checks on public/protected/error responses, **19 targeted Chromium regressions**,
+**6 new Safari/iPhone header tests**, built offline-shell reload, lint, TEST build,
+Jekyll build and rendered documentation checks. Browser tests prove cross-origin
+framing is rejected, same-origin previews work and an unlisted resource both
+loads and emits a report-only CSP violation.
+
+The [final PR-head CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48655005192)
+and [post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48657895310)
+passed **all 11 jobs**. Both Safari/iPhone jobs reported **55 passed without
+individual retries or flaky results**. The initial PR run exposed a Linux
+public-fixture permission issue in the new nginx test; commit `296cc0f` corrected
+it before the final PR-head and merged-commit checks passed. One final PR fixture
+shard spent extra time installing Chromium OS dependencies; required checks were
+not bypassed. Post-merge CI passed on attempt 1.
 
 ## December 10, 2026: PR #979 publication and final CI verified
 
