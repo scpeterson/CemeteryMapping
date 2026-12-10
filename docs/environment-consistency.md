@@ -10,9 +10,21 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
+## Current hosted-only release: December 10, 2026
+
+Hosted TEST now runs **0.4.0 / `baa797b`**, with migration **528** and Cloudflare
+Access synchronization enabled/synced. DEV and local TEST were not redeployed or
+resynchronized by that operation; the all-three runtime/schema parity below is
+historical. Existing hosted business/account/media rows were preserved during
+the migration/release. A new inactive synthetic synchronization user and its
+approved test request retain operational audit history; they are protected TEST
+access records, not business-data refresh inputs. The previously retained hosted
+physical-phone marker also remains in place. See the
+[deployment and verification record](hosted-test.md#december-10-2026-baa797b-deployment-and-cloudflare-access-activation).
+
 ## Latest verified refresh: December 7, 2026
 
-All three environments run **0.4.0 / `942655f`** and match exactly across
+At that verification, all three environments ran **0.4.0 / `942655f`** and matched exactly across
 **83 business tables / 22,348 rows** and **815 media files / 7,667,135,832 bytes**.
 The reviewed refresh preserved DEV and each TEST's protected users, access,
 settings and operational history. Signed-in checks confirmed matching records,

@@ -224,11 +224,20 @@ and restricted API role, and **six Chromium browser tests** (new status/retry
 checks plus existing profile/user-management regressions). Migration 528 rollback
 and reapply, lint, TEST build and the Jekyll documentation build also passed.
 
-**Live activation and fresh gateway sign-in verification remain pending.** No
-Cloudflare API token was available during implementation. Creating/attaching the
-group, installing the secret and deploying the application are still required;
-merging the code alone does not enable automation in hosted TEST. Existing DEV,
-local TEST and hosted TEST services/data are not changed by these isolated checks.
+**Hosted TEST was deployed and activated on December 10, 2026**, at
+0.4.0 / `baa797b9c72ee468cdeb45135562b436ebd8e1a3`, with migration 528.
+Live worker/API readback verified automatic group additions on approval,
+removal on deactivation and restoration on reactivation. The disposable account
+was left inactive. Final health was ok and the managed group matched all four
+active application accounts with synchronization enabled/synced.
+
+A fresh user-assisted Cloudflare/Auth0 login also passed, confirming the existing
+account's Power user / Trinity scope and record access. That account still has a
+manual gateway allowance, so group-only fresh admission/revocation was not
+independently tested. Synthetic authorization checks ran after the JWT-validation
+boundary, not through a real synthetic Auth0 login. The external county parcel
+layer warning remained after retry. See the [deployment evidence and limits](hosted-test.md#december-10-2026-baa797b-deployment-and-cloudflare-access-activation).
+DEV and local TEST were not deployed or resynchronized by this hosted rollout.
 
 For rollback, set `CLOUDFLARE_ACCESS_SYNC_ENABLED=false` in the protected runtime
 file and **recreate** the API container using the command in step 6; a plain

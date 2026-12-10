@@ -3,6 +3,40 @@
 
 # Release status and deployment checks
 
+## December 10, 2026: hosted TEST Cloudflare Access synchronization active
+
+**Hosted TEST runs 0.4.0 / `baa797b9c72ee468cdeb45135562b436ebd8e1a3`, built
+`2026-12-10T13:38:35Z`, with migration 528 and Cloudflare synchronization enabled
+and synced.** Exact-commit CI passed before the guarded deployment. A restored
+copy passed migration/rollback/reapply rehearsal; live comparison of 95 existing
+tables showed only migration metadata changed, with a new durable outbox row.
+Backups, candidate startup, 228 runtime-file hashes, protected settings,
+account/media preservation and API/public-page health passed.
+
+Live synthetic approval added the email automatically; deactivation removed it;
+reactivation restored it. Authorization checks after the JWT-validation boundary
+matched active/inactive state. The disposable account was left inactive, absent
+from the managed group, with audit history retained. The final group matched
+**all four active application accounts**, and periodic reconciliation succeeded
+with zero retry attempts. No real-user permissions or manual Cloudflare
+allowances were changed.
+
+Fresh user-assisted Cloudflare and Auth0 login passed in Chrome Incognito.
+Browser readback confirmed the supplied account's **Power user / Trinity** scope,
+**772 results**, G-1 details and primary-photo availability at the deployed
+revision. Because this account also has a manual Cloudflare allowance, the login
+does not prove group-only gateway admission/revocation. The synthetic trial did
+not create an Auth0 identity or exercise fresh gateway authentication. The
+**Allegheny County parcel-boundary warning persisted after retry**; records
+remained accessible. These limits and recovery evidence are in the
+[detailed hosted deployment record](hosted-test.md#december-10-2026-baa797b-deployment-and-cloudflare-access-activation).
+
+DEV/local TEST were not redeployed or resynchronized. The December 7 all-three
+parity record is historical; hosted TEST now has the new runtime/schema and
+retained inactive synchronization fixture. The existing hosted phone marker and
+pending physical-phone acceptance were unchanged.
+
+
 ## December 9, 2026: PR #973 Cloudflare setup instructions published and verified
 
 The Cloudflare Access setup documentation [PR #973](https://github.com/scpeterson/CemeteryMapping/pull/973)

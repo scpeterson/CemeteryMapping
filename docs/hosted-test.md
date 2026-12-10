@@ -9,14 +9,17 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-7-2026-all-three-environments-synchronized-at-942655f)
+[current release-status summary](release-status.md#december-10-2026-hosted-test-cloudflare-access-synchronization-active)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST runs version **0.4.0** at **`942655f`**, deployed December 7,
-2026, built **`2026-12-07T20:37:23Z`**. The subsequent DEV-authoritative refresh
-verified **83 business tables / 22,348 rows** and **815 media files** identical
-across DEV and both TEST environments, including the retained signed deed. See
-the [current deployment, sync and signed-in verification record](release-status.md#december-7-2026-all-three-environments-synchronized-at-942655f).
+Hosted TEST runs version **0.4.0** at
+**`baa797b9c72ee468cdeb45135562b436ebd8e1a3`**, deployed December 10, 2026,
+built **`2026-12-10T13:38:35Z`**, with migration **528** and **Cloudflare Access
+synchronization enabled and synced**. See the
+[current deployment, activation and signed-in verification record](#december-10-2026-baa797b-deployment-and-cloudflare-access-activation).
+The December 7 DEV-authoritative business/media refresh remains historical
+verification; this hosted-only release did not redeploy or resynchronize DEV or
+local TEST. See [environment consistency](environment-consistency.md).
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
 
@@ -105,6 +108,131 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 10, 2026: baa797b deployment and Cloudflare Access activation
+
+Hosted TEST was upgraded from `942655f77f649a343af4a5b7910bd11c66a952c5` to
+**0.4.0 / `baa797b9c72ee468cdeb45135562b436ebd8e1a3`**, built
+**`2026-12-10T13:38:35Z`**. The selected main revision's
+[final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48435443376)
+passed before deployment. This release includes the Cloudflare synchronization
+implementation from [PR #972](https://github.com/scpeterson/CemeteryMapping/pull/972)
+and the setup/verification documentation through PR #974.
+
+### Migration and guarded deployment
+
+The release preparation gate stopped at pending migration
+**528-cloudflare-access-sync**. A full database backup was restored into a separate
+rehearsal database on the host. Migration validation, update, rollback of 528 and
+reapply passed there before live application. Comparison of **95 pre-existing
+tables** on rehearsal and live application confirmed only `databasechangelog`
+changed; migration 528 added the one-row durable synchronization outbox. Existing
+business, account and media-link rows were preserved. Rehearsal resources were
+removed after verification; credential-bearing backups stayed on the host.
+
+The normal deployment then validated database, application/settings and media
+recovery backups, built the API image without cache, and passed candidate
+startup before API/web cutover. Release verification passed exact API health and
+build metadata, **228 runtime-file hashes**, protected settings, account/media
+preservation, origin anonymous API rejection and public HTTPS request-form
+health. It reported **zero API crash restarts**. The **815-file /
+7,667,135,832-byte** media inventory was preserved. Database and tunnel remained
+running during code cutover. The later activation used a separate planned API
+container recreation to load its environment change.
+
+### Cloudflare activation and live flow verification
+
+The protected runtime file was checked at mode **0600**, initially with sync
+**disabled**. The token could read the exact dedicated group
+`CemeteryMapping TEST approved users`. Read-only dashboard inspection confirmed
+that the TEST application's existing Allow policy already referenced that group
+alongside the existing manual email allowances. Policy rules, administrator
+allowances and public request-form exceptions were left unchanged. A protected
+before-state group snapshot was saved on the host.
+
+After code deployment, `CLOUDFLARE_ACCESS_SYNC_ENABLED=true` was set and the API
+container was recreated. Initial live synchronization succeeded at
+**`2026-12-10T13:47:28.399Z`**, matching **four active application accounts**.
+
+A clearly labeled synthetic access request/account exercised the deployed
+validation/repositories, live PostgreSQL transactions, running production worker
+and real Cloudflare API readback. No manual group edit or retry was needed for
+these account transitions:
+
+| Phase | Managed-group readback | Authorization check after JWT-validation boundary |
+| --- | --- | --- |
+| Pending request | Email absent; no application account yet | Denied |
+| Approved active user | Email added automatically; group count 5 | Allowed |
+| Deactivated | Email removed automatically; group count 4 | Denied |
+| Reactivated | Email restored automatically; group count 5 | Allowed |
+| Final fixture state | Inactive; email absent; group count 4 | Denied |
+
+The authorization checks invoked the deployed middleware with a synthetic
+subject **after** its JWT-validation boundary; they did not mint a real Auth0
+token or authenticate the synthetic identity through the gateway. Production JWT
+validation was not changed. No Auth0 identity, invitation or email provisioning
+was performed for the synthetic account. Four succeeded synchronization System
+events were recorded between **13:47:48Z and 13:48:02Z**. Pre-existing account
+fingerprints and final managed-group membership were preserved.
+
+The inactive disposable user **`0f02d7f2-67fb-4c26-ba17-f44a74e59b63`** and its
+approved synthetic request **`14d45331-cca0-4cd2-85b7-6d0ed6d0f16b`** retain their
+normal audit history. They are hosted TEST operational verification records,
+not real applicants. They introduce no active access; do not copy them into DEV
+as business data.
+
+### Fresh signed-in browser verification and limits
+
+In a clean Chrome Incognito session, an existing approved account completed a
+fresh Cloudflare one-time-code login. The user entered the existing Auth0
+password directly in the browser; the password, code, token and session
+credentials were not saved in the evidence. Subsequent browser readback verified:
+
+- The profile email matched the user-supplied account, with **Power user** access
+  to **Trinity Lutheran Church Cemetery**.
+- The header showed **TEST v0.4.0**, exact commit `baa797b` and the expected build.
+- **772 scoped results** loaded. G-1 / G-001 overview, burial/ownership details,
+  linked-marker photo availability and the primary-photo button loaded.
+- Profile and record inspection did not save any business or account edits.
+
+That account retains an independent manual Cloudflare allowance. Its fresh login
+therefore **does not independently prove managed-group-only gateway admission or
+revocation**. The synthetic trial separately proves live group add/remove/re-add
+and application authorization decisions. Existing Cloudflare sessions can also
+persist until refresh; immediate session revocation was not tested or claimed.
+A group-only fresh gateway admission/denial trial remains a separate acceptance
+check if required; no manual allowances were removed during this deployment.
+
+The external **Allegheny County parcel-boundary layer** warning remained after
+one browser retry. Cemetery search, records and photo availability remained
+accessible. This is an outstanding external-layer observation, not a successful
+parcel-layer check; no fix was included in this deployment.
+
+At the final **`2026-12-10T14:04:13Z`** health check, hosted TEST reported **ok** at
+the exact release. Synchronization was **enabled / synced**, with **0 retry
+attempts**, a latest successful periodic reconciliation at **14:03:03Z**, group
+membership matching all four active accounts, and the synthetic fixture inactive.
+The retained physical-phone marker and pending physical-phone acceptance were
+unchanged. DEV and local TEST were not deployed or resynchronized.
+
+### Recovery and private evidence
+
+- Release/database/settings/media recovery:
+  `/srv/nhcemeteries/backups/20261210T133835Z-baa797b9c72e-10207a05`.
+- Migration rehearsal/live snapshots, protected group/configuration before-state,
+  activation log and sanitized verification summary:
+  `/srv/nhcemeteries/backups/20261210-cloudflare-access-schema/summary.json`
+  and sibling files. Keep credential-bearing sibling files on the host.
+- Sanitized local summary:
+  `db/backups/20261210-cloudflare-access-sync/summary.json` (ignored/private;
+  not part of the published documentation).
+
+To disable synchronization, set the enabled flag to `false` in protected
+`runtime.env` and recreate the API container as described in the
+[setup and rollback runbook](cloudflare-access-sync.md). Restore the reviewed
+policy/group before-state only if needed; retain operator access. Keep migration
+528 while the new API is running. Application rollback alone does not require
+removing this additive migration or discarding the durable queue.
 
 ## December 7, 2026: 6c17e50 TEST deployment and signed-in verification
 
@@ -1023,9 +1151,10 @@ for the optional approved-user synchronization added in PR #972. It covers the
 exact dedicated group name, account-scoped token permissions, protected runtime
 file, initial disabled configuration, migration 528 and API recreation, followed
 by fresh sign-in and approval/deactivation/reactivation checks. Retain separate
-administrator access and review all active accounts before enabling. Live setup
-and gateway verification remain pending until that checklist is completed;
-merging documentation does not activate the integration.
+administrator access and review all active accounts before enabling. Hosted TEST
+was activated and verified on December 10; see the [deployment results](#december-10-2026-baa797b-deployment-and-cloudflare-access-activation).
+The checklist still applies to a new environment; merging documentation alone
+does not activate an integration.
 
 ### GeoNames location search
 
