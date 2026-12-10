@@ -22,9 +22,9 @@ through the managed group and separate administrator recovery access retained.
 Local synchronization remains disabled. Protected accounts, credentials and
 operational records remain environment-specific. See the
 [current deployment and verification record](hosted-test.md#december-10-2026-runtime-security-maintenance-and-access-cleanup).
-The December 7 refresh and earlier hosted-only activation below are historical.
+The December 7 refresh below is historical.
 
-## Latest verified refresh: December 7, 2026
+## Previous verified refresh: December 7, 2026
 
 At that verification, all three environments ran **0.4.0 / `942655f`** and matched exactly across
 **83 business tables / 22,348 rows** and **815 media files / 7,667,135,832 bytes**.
