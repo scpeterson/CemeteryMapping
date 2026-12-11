@@ -3,6 +3,19 @@
 
 # Release status and deployment checks
 
+## December 11, 2026: Cloudflare operational email alerts activated
+
+Hosted TEST operational monitoring now sends through Cloudflare Email Service
+HTTPS/443 to the system administrator and designated backup recipient only. The
+operator confirmed the labeled test arrived in both inboxes. Monitoring runs
+every five minutes; initial checks found no conditions. Private credentials,
+backup-outcome recording, log rotation and rollback are documented in the
+[activation record](hosted-test.md#cloudflare-operational-email-alerts).
+Application/runtime `306a796`, data, media and existing backup cadence are unchanged.
+The next normal daily backup's recorded outcome, independent host-down monitoring
+and replacement-host recovery remain distinct follow-ups. Physical-phone
+acceptance remains deferred.
+
 ## December 10, 2026: browser security headers deployed and alerting prepared
 
 DEV, local TEST and hosted TEST run **0.4.0 / `306a796`**, migration **528**.

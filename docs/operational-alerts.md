@@ -5,11 +5,12 @@ title: Operational email alerts
 
 # Operational email alerts
 
-Cloudflare Email Service over **HTTPS/443** is the selected provider for hosted
-TEST operational alerts. The new `alerts.nhcemeteries.org` sending subdomain is
-activated. Recipient verification, the dedicated token, end-to-end inbox receipt
-and scheduled activation must all be confirmed before declaring delivery live.
-See the [deployment record](hosted-test.md#cloudflare-operational-email-alerts).
+**Active on hosted TEST as of December 11, 2026, 14:53 UTC.** Cloudflare Email
+Service delivers over **HTTPS/443** from `test@alerts.nhcemeteries.org` to the
+privately configured system administrator and backup recipient. The operator
+confirmed the labeled delivery test arrived in **both inboxes**. Monitoring is
+scheduled every five minutes. See the
+[deployment record](hosted-test.md#cloudflare-operational-email-alerts).
 
 The **system administrator and designated backup recipient receive every
 operational condition, reminder and recovery notice**. Configure these two
@@ -69,6 +70,15 @@ external monitoring and replacement-host recovery remain separate readiness work
    Never put it in Git, chat, VITE variables, application runtime.env, command
    arguments or shell history. Token creation/credential entry is performed by
    the operator in the provider dashboard and secure server editor.
+
+   In the current token editor, use **Start from scratch → Account policy**,
+   select the specific account, search for **Email Sending**, then check **Edit**
+   under **Email & Messaging** (not Read and not a bulk permission selection).
+   Restrict use to hosted TEST's outbound IPv4 **67.205.168.195/32**. A 90-day
+   lifetime is the initial recommendation; record the actual expiry privately
+   and arrange rotation at least one week before it. The monitor does not warn
+   before token expiry, and an expired or IP-mismatched token prevents sending.
+   Repeat delivery verification after any rotation or server IP change.
 
 DigitalOcean blocks standard outbound SMTP ports, including Cloudflare SMTP's
 465. Use the HTTPS REST endpoint, not SMTP, on this Droplet. The monitor fixes the
@@ -149,7 +159,10 @@ Cloudflare SDK or extra Python dependency is required.
    retries, recovery, private-file checks and backup exit-code preservation.
 7. After acceptance, run `run` once and install the reviewed entry from
    `deploy/test/alerts.cron.example` to run every five minutes. Keep the log
-   root-owned mode 0600 and rotate it under normal operations. Exercise duplicate
+   root-owned mode 0600. Install `deploy/test/alerts.logrotate.example` as
+   `/etc/logrotate.d/nhcemeteries-alerts` (root-owned mode 0644) for seven daily
+   rotations; verify it with `logrotate --debug /etc/logrotate.d/nhcemeteries-alerts`.
+   Exercise duplicate
    suppression/recovery in an isolated fixture; do not induce a production outage.
    Verify the next real backup writes `backup-outcome.json` and the monitor remains
    scheduled. Record activation time, provider, secret location, receipt evidence,

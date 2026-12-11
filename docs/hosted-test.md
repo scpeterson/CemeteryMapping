@@ -117,11 +117,52 @@ hosted TEST operational alerts to the system administrator and backup recipient.
 reported sending enabled and DNS configured. The account remains on verified-
 destinations-only sending; no paid upgrade or Access-policy changes were made.
 
-Recipient verification, private credential installation, inbox delivery and
-scheduled activation are pending. The host configuration is disabled until those
-acceptance steps pass. See the [secure setup and recipient policy](operational-alerts.md).
+### Delivery verification and activation
+
+The operator verified both destination addresses and installed a separate sending
+token directly on hosted TEST. Configuration/token ownership is root with mode
+**0600**; the credential directory is **0700**. No token was printed or committed,
+and the existing Access synchronization token was unchanged.
+
+The installed monitor from PR #988's tested implementation `acd999b` sent
+**[CemeteryMapping TEST] Synthetic delivery test: delivery** from
+`test@alerts.nhcemeteries.org`. Cloudflare accepted **two recipients**, initially
+reporting **zero immediately delivered / two queued**. The operator subsequently
+confirmed the test arrived in **both recipient inboxes**. Queued acceptance alone
+was not used as receipt evidence.
+
+At **2026-12-11T14:53:33Z**, the first real monitor run returned
+`deliveryEnabled: true`, **zero active conditions**, and `messageSent: false`.
+A dedicated root cron entry runs every **five minutes**. The first automatic
+cron run at **14:55:02 UTC** also reported zero conditions and no email; the
+private log contained both the manual and scheduled successful run. The backup wrapper now
+records its original daily command outcome without changing the daily backup
+schedule, retention executable, credentials or policy. The private alert log has
+seven daily rotations, verified with logrotate's non-mutating debug check.
+An explicit `su root root` directive accommodates Ubuntu's log-directory group
+permissions. No real disk, backup or account failure was induced.
+
+The next normal daily backup's outcome-file update remains a scheduled follow-up;
+no extra backup/retention cycle was triggered for this activation. Independent
+host-down monitoring and replacement-host recovery remain separate readiness
+work. Token expiry has no advance warning in this monitor: record the actual
+expiry privately and rotate at least one week before it.
+
+Recovery material and sanitized evidence are retained on the host under
+`/srv/nhcemeteries/backups/20261211-cloudflare-alert-activation` (private).
+The installed monitor SHA-256 is
+`dcc4a41379488c36b76b07dcdfe3706204be4c6669e5f28943c105d5bc09eb01`.
+Rollback disables only alert delivery/cron, preserving normal backups and Access
+synchronization. See the [secure setup and recipient policy](operational-alerts.md).
 Application release `306a796`, business data and media are unchanged by this
-host-level monitor integration.
+host-level monitor integration; DEV/local TEST alert schedules were not enabled.
+
+Deployment validation passed **5 Node tests** and **55 Python tests (one existing
+restic-dependent skip)**, including **18 alert-monitor tests**. Coverage includes
+TLS, redirect refusal, secret validation, errors, bounded responses, partial
+acceptance, suppression, retry/deduplication/recovery, thresholds and preservation
+of the backup exit code. The initial PR-head CI passed all 11 jobs; final-head
+checks must pass again after this activation record is committed.
 
 ## December 10, 2026: browser security headers deployed and alerting prepared
 
