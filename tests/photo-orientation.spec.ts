@@ -18,6 +18,7 @@ async function expectContainedThumbnail(image: Locator, ratio: number) {
 
 for (const width of [1280, 390]) {
   test(`portrait and landscape marker photos remain uncropped in consistent gallery thumbnails at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
     await overviewFixture(page);
     const photos = Array.from({ length: 5 }, (_, i) => ({
       id: `orientation-${i}`, assetType: "photo", fileUrl: `/media/orientation-${i}.svg`,
@@ -33,16 +34,19 @@ for (const width of [1280, 390]) {
     } }));
     await page.goto("/");
     await select(page, "A-TEST");
-    await page.setViewportSize({ width, height: 900 });
     await page.getByRole("tab", { name: "Monuments" }).click();
-    await page.locator(".all-monument-photos > button").click();
-    const preview = page.locator(".media-gallery").first();
+    // Lazy inspection content can move the gallery button during WebKit's click.
+    // Wait for that section to finish rendering before its sibling is scrolled/clicked.
+    await expect(page.getByRole("button", { name: "New inspection", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Photo gallery (5)", exact: true }).click();
+    const expanded = page.getByRole("dialog", { name: "Marker photo gallery", exact: true });
+    await expect(expanded).toBeVisible();
+    const preview = expanded.locator(".media-gallery");
     await expect(preview.locator(".media-gallery-card")).toHaveCount(5);
     await preview.locator(".media-gallery-card").nth(0).scrollIntoViewIfNeeded();
     await expectContainedThumbnail(preview.getByRole("img", { name: "Portrait 0", exact: true }), 0.5);
     await preview.locator(".media-gallery-card").nth(1).scrollIntoViewIfNeeded();
     await expectContainedThumbnail(preview.getByRole("img", { name: "Landscape 1", exact: true }), 2);
-    const expanded = page.getByRole("dialog", { name: "Marker photo gallery", exact: true });
     await expect(expanded.locator(".media-gallery-card")).toHaveCount(5);
     await expanded.locator(".media-gallery-card").nth(0).scrollIntoViewIfNeeded();
     await expectContainedThumbnail(expanded.getByRole("img", { name: "Portrait 0", exact: true }), 0.5);
