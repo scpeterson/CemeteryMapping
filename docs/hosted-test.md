@@ -117,6 +117,33 @@ hosted TEST operational alerts to the system administrator and backup recipient.
 reported sending enabled and DNS configured. The account remains on verified-
 destinations-only sending; no paid upgrade or Access-policy changes were made.
 
+### PR #988 merge, publication and final CI verification
+
+[PR #988](https://github.com/scpeterson/CemeteryMapping/pull/988) merged on
+**December 11, 2026 at 15:01:33 UTC** as
+**`cc6d03bd7c3f44c7e2fd99cb2158693d8e524dd8`**, after all 11 final PR-head
+checks passed. This merged the operational monitor and documentation; it did not
+replace the application runtime release `306a796`.
+
+The [Pages publication run](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808797038)
+completed successfully for that exact merge commit. Public readback on
+December 11 returned **HTTP 200** and confirmed the updated content in the
+[deployment record](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#cloudflare-operational-email-alerts),
+[operational alert guide](https://scpeterson.github.io/CemeteryMapping/operational-alerts.html),
+[ADR 0230](https://scpeterson.github.io/CemeteryMapping/adr/0230-opt-in-operational-alerts.html)
+and [release status](https://scpeterson.github.io/CemeteryMapping/release-status.html).
+Readback included activation, both-inbox receipt, automatic scheduling and
+provider/credential setup guidance; a successful publication job alone was not
+used as accessibility evidence.
+
+The [final post-merge CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808798390)
+completed **successfully on attempt 1**, with **all 11 jobs passed** and no
+failed or pending checks. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808798390/job/150066411062)
+reported **55 passed (3.3 minutes)**, with **no individual test retries or flaky
+results**. No workflow rerun was needed. The later-finishing Chromium shards
+and aggregate gate also completed successfully.
+
 ### Delivery verification and activation
 
 The operator verified both destination addresses and installed a separate sending
@@ -161,8 +188,8 @@ Deployment validation passed **5 Node tests** and **55 Python tests (one existin
 restic-dependent skip)**, including **18 alert-monitor tests**. Coverage includes
 TLS, redirect refusal, secret validation, errors, bounded responses, partial
 acceptance, suppression, retry/deduplication/recovery, thresholds and preservation
-of the backup exit code. The initial PR-head CI passed all 11 jobs; final-head
-checks must pass again after this activation record is committed.
+of the backup exit code. Both the final PR-head and exact merged-commit CI
+passed all 11 jobs; final post-merge results are recorded above.
 
 ## December 10, 2026: browser security headers deployed and alerting prepared
 
