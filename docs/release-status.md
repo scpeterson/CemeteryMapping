@@ -3,6 +3,21 @@
 
 # Release status and deployment checks
 
+## December 11, 2026: dependency merges and final CI verified
+
+[PR #983](https://github.com/scpeterson/CemeteryMapping/pull/983) (Vite 8.4.2),
+[PR #984](https://github.com/scpeterson/CemeteryMapping/pull/984) (`globals` 17.15.0),
+[PR #986](https://github.com/scpeterson/CemeteryMapping/pull/986) (React Vite plugin 6.3.1)
+and [PR #987](https://github.com/scpeterson/CemeteryMapping/pull/987)
+(`typescript-eslint` 8.75.0) merged after current-main updates and passing required
+PR checks. Each exact merged-commit CI completed successfully on **attempt 1**:
+**10 successful jobs and one expected documentation-check skip** per run.
+All four Safari/iPhone jobs reported **55 passed without retries or flaky
+results**. No failed or pending checks remained. See the
+[merge commits, times and final CI/job evidence](hosted-test.md#december-11-2026-dependency-pr-merges-and-final-ci-verification).
+These are repository maintenance results; deployed application release `306a796`,
+active host alerts, business data and media remain as previously recorded.
+
 ## December 11, 2026: PR #989 merge, publication and final CI verified
 
 [PR #989](https://github.com/scpeterson/CemeteryMapping/pull/989) merged at
