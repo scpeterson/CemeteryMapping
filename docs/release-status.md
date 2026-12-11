@@ -3,6 +3,49 @@
 
 # Release status and deployment checks
 
+## December 11, 2026: PR #989 merge, publication and final CI verified
+
+[PR #989](https://github.com/scpeterson/CemeteryMapping/pull/989) merged at
+**15:12:20 UTC** as **`6db22e27bfcadc42c86e3a9e775b9036229f54c6`** after all
+applicable documentation PR checks passed. Its
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810856805)
+succeeded; public readback confirmed **HTTP 200** and the updated PR #988
+verification content in the deployment record and release status.
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810859160)
+passed **all 11 jobs on attempt 1**, including **55 Safari/iPhone tests without
+retries or flaky results**. No failed or pending checks remained; the longer
+Safari job duration reflected setup, not test retries. Application runtime,
+active alerts, business data and media were unchanged. See the
+[detailed evidence](hosted-test.md#pr-989-merge-publication-and-final-ci-verification).
+
+## December 11, 2026: PR #988 merge, publication and final CI verified
+
+[PR #988](https://github.com/scpeterson/CemeteryMapping/pull/988) merged at
+**15:01:33 UTC** as **`cc6d03bd7c3f44c7e2fd99cb2158693d8e524dd8`** after all
+11 final PR checks passed. Its
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808797038)
+succeeded; public readback verified **HTTP 200** and updated activation content
+in the deployment record, operational alert guide, ADR 0230 and release status.
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808798390)
+passed **all 11 jobs on attempt 1**, including **55 Safari/iPhone tests without
+retries or flaky results**. No failed or pending checks remained. Application
+runtime `306a796`, the active host alert schedule and existing follow-up scope
+are unchanged by this documentation verification. See the
+[detailed merge, publication and CI evidence](hosted-test.md#pr-988-merge-publication-and-final-ci-verification).
+
+## December 11, 2026: Cloudflare operational email alerts activated
+
+Hosted TEST operational monitoring now sends through Cloudflare Email Service
+HTTPS/443 to the system administrator and designated backup recipient only. The
+operator confirmed the labeled test arrived in both inboxes. Monitoring runs
+every five minutes; initial checks found no conditions. Private credentials,
+backup-outcome recording, log rotation and rollback are documented in the
+[activation record](hosted-test.md#cloudflare-operational-email-alerts).
+Application/runtime `306a796`, data, media and existing backup cadence are unchanged.
+The next normal daily backup's recorded outcome, independent host-down monitoring
+and replacement-host recovery remain distinct follow-ups. Physical-phone
+acceptance remains deferred.
+
 ## December 10, 2026: browser security headers deployed and alerting prepared
 
 DEV, local TEST and hosted TEST run **0.4.0 / `306a796`**, migration **528**.

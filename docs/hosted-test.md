@@ -109,6 +109,112 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## Cloudflare operational email alerts
+
+On December 11, the operator selected Cloudflare Email Service HTTPS delivery for
+hosted TEST operational alerts to the system administrator and backup recipient.
+`alerts.nhcemeteries.org` was activated with six scoped DNS records; Cloudflare
+reported sending enabled and DNS configured. The account remains on verified-
+destinations-only sending; no paid upgrade or Access-policy changes were made.
+
+### PR #989 merge, publication and final CI verification
+
+[PR #989](https://github.com/scpeterson/CemeteryMapping/pull/989) merged on
+**December 11, 2026 at 15:12:20 UTC** as
+**`6db22e27bfcadc42c86e3a9e775b9036229f54c6`**, after all applicable
+documentation PR checks passed. It recorded PR #988's completed verification.
+
+The [Pages publication run](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810856805)
+succeeded for that exact commit. Public readback returned **HTTP 200** for the
+[deployment record](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#pr-988-merge-publication-and-final-ci-verification)
+and [release status](https://scpeterson.github.io/CemeteryMapping/release-status.html),
+confirming PR #989's new PR #988 merge/publication/CI content and the deployment
+record's section anchor. Accessibility was checked independently of the
+publication job result.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810859160)
+passed **all 11 jobs on attempt 1**, with no failed or pending checks. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810859160/job/150073624122)
+reported **55 passed (2.6 minutes)**, with **no individual test retries or flaky
+results**. Its longer elapsed job time came from setup; WebKit tests started at
+**15:35:23 UTC** and the passing test summary was logged at **15:38:00 UTC**.
+No workflow rerun was needed. This documentation change did not alter application
+runtime `306a796`, operational alert delivery/scheduling, business data or media.
+
+### PR #988 merge, publication and final CI verification
+
+[PR #988](https://github.com/scpeterson/CemeteryMapping/pull/988) merged on
+**December 11, 2026 at 15:01:33 UTC** as
+**`cc6d03bd7c3f44c7e2fd99cb2158693d8e524dd8`**, after all 11 final PR-head
+checks passed. This merged the operational monitor and documentation; it did not
+replace the application runtime release `306a796`.
+
+The [Pages publication run](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808797038)
+completed successfully for that exact merge commit. Public readback on
+December 11 returned **HTTP 200** and confirmed the updated content in the
+[deployment record](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#cloudflare-operational-email-alerts),
+[operational alert guide](https://scpeterson.github.io/CemeteryMapping/operational-alerts.html),
+[ADR 0230](https://scpeterson.github.io/CemeteryMapping/adr/0230-opt-in-operational-alerts.html)
+and [release status](https://scpeterson.github.io/CemeteryMapping/release-status.html).
+Readback included activation, both-inbox receipt, automatic scheduling and
+provider/credential setup guidance; a successful publication job alone was not
+used as accessibility evidence.
+
+The [final post-merge CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808798390)
+completed **successfully on attempt 1**, with **all 11 jobs passed** and no
+failed or pending checks. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808798390/job/150066411062)
+reported **55 passed (3.3 minutes)**, with **no individual test retries or flaky
+results**. No workflow rerun was needed. The later-finishing Chromium shards
+and aggregate gate also completed successfully.
+
+### Delivery verification and activation
+
+The operator verified both destination addresses and installed a separate sending
+token directly on hosted TEST. Configuration/token ownership is root with mode
+**0600**; the credential directory is **0700**. No token was printed or committed,
+and the existing Access synchronization token was unchanged.
+
+The installed monitor from PR #988's tested implementation `acd999b` sent
+**[CemeteryMapping TEST] Synthetic delivery test: delivery** from
+`test@alerts.nhcemeteries.org`. Cloudflare accepted **two recipients**, initially
+reporting **zero immediately delivered / two queued**. The operator subsequently
+confirmed the test arrived in **both recipient inboxes**. Queued acceptance alone
+was not used as receipt evidence.
+
+At **2026-12-11T14:53:33Z**, the first real monitor run returned
+`deliveryEnabled: true`, **zero active conditions**, and `messageSent: false`.
+A dedicated root cron entry runs every **five minutes**. The first automatic
+cron run at **14:55:02 UTC** also reported zero conditions and no email; the
+private log contained both the manual and scheduled successful run. The backup wrapper now
+records its original daily command outcome without changing the daily backup
+schedule, retention executable, credentials or policy. The private alert log has
+seven daily rotations, verified with logrotate's non-mutating debug check.
+An explicit `su root root` directive accommodates Ubuntu's log-directory group
+permissions. No real disk, backup or account failure was induced.
+
+The next normal daily backup's outcome-file update remains a scheduled follow-up;
+no extra backup/retention cycle was triggered for this activation. Independent
+host-down monitoring and replacement-host recovery remain separate readiness
+work. Token expiry has no advance warning in this monitor: record the actual
+expiry privately and rotate at least one week before it.
+
+Recovery material and sanitized evidence are retained on the host under
+`/srv/nhcemeteries/backups/20261211-cloudflare-alert-activation` (private).
+The installed monitor SHA-256 is
+`dcc4a41379488c36b76b07dcdfe3706204be4c6669e5f28943c105d5bc09eb01`.
+Rollback disables only alert delivery/cron, preserving normal backups and Access
+synchronization. See the [secure setup and recipient policy](operational-alerts.md).
+Application release `306a796`, business data and media are unchanged by this
+host-level monitor integration; DEV/local TEST alert schedules were not enabled.
+
+Deployment validation passed **5 Node tests** and **55 Python tests (one existing
+restic-dependent skip)**, including **18 alert-monitor tests**. Coverage includes
+TLS, redirect refusal, secret validation, errors, bounded responses, partial
+acceptance, suppression, retry/deduplication/recovery, thresholds and preservation
+of the backup exit code. Both the final PR-head and exact merged-commit CI
+passed all 11 jobs; final post-merge results are recorded above.
+
 ## December 10, 2026: browser security headers deployed and alerting prepared
 
 [PR #981](https://github.com/scpeterson/CemeteryMapping/pull/981) merged as

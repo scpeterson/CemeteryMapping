@@ -5,15 +5,25 @@ title: Operational email alerts
 
 # Operational email alerts
 
-**Prepared, not activated.** No SMTP provider or credential is configured on
-hosted TEST, and no delivery/receipt has been verified. The operator supplied a
-primary and backup recipient privately. Install their addresses only in the
-protected server configuration; do not publish them or secrets in this guide.
+**Active on hosted TEST as of December 11, 2026, 14:53 UTC.** Cloudflare Email
+Service delivers over **HTTPS/443** from `test@alerts.nhcemeteries.org` to the
+privately configured system administrator and backup recipient. The operator
+confirmed the labeled delivery test arrived in **both inboxes**. Monitoring is
+scheduled every five minutes. See the
+[deployment record](hosted-test.md#cloudflare-operational-email-alerts).
 
-The monitor uses Python's standard library and verified SMTP TLS. It does not
-send mail through Auth0, change Access groups, create users, alter backup
-retention or transmit application records. Its fixed read-only database query
-checks sync health without reporting token values, identities or private logs.
+The **system administrator and designated backup recipient receive every
+operational condition, reminder and recovery notice**. Configure these two
+addresses privately; application readers, editors and cemetery administrators do
+not automatically receive host alerts. Access-group membership is not an email
+subscription or Email Service destination verification. Role-based cemetery/work
+notifications are a separate future feature.
+
+The monitor uses Python's standard library and verified HTTPS (or optional legacy
+SMTP TLS). It does not send mail through Auth0, change Access groups, create
+users, alter retention or transmit application records. Its fixed read-only
+query checks synchronization health without reporting token values, identities
+or private logs. No application UI notification preferences are added.
 
 ## Conditions and delivery behaviour
 
@@ -30,19 +40,54 @@ condition/severity change, recovery, or a daily reminder while an incident
 persists. State is atomically stored in mode-0600 files under
 `/var/lib/nhcemeteries-alerts`; a lock prevents overlapping scheduled dispatches.
 Failed or partially refused deliveries are not acknowledged and retry on the
-next run. This is at-least-once delivery: a lost SMTP acknowledgement or partial
-recipient acceptance can cause a duplicate. SMTP acceptance is not inbox receipt.
+next run. This is at-least-once delivery: a lost provider acknowledgement or partial
+recipient acceptance can cause a duplicate. API or SMTP acceptance is not inbox receipt. Queued Cloudflare recipients are
+accepted for later delivery; bounces, suppression, incomplete status, HTTP errors
+and invalid responses leave the incident unacknowledged for retry. Partial
+acceptance can resend to an already accepted recipient. Repeated configuration
+failures require operator intervention; private error contents are never logged.
 An on-host monitor cannot notify during complete host/provider failure; independent
 external monitoring and replacement-host recovery remain separate readiness work.
 
-## Secure setup after choosing a provider
+## Cloudflare setup
 
-1. Choose a provider supporting authenticated SMTP with verified STARTTLS or
-   implicit TLS. Establish a verified sender address and a dedicated, restricted
-   sending credential. Confirm provider/domain requirements and costs directly.
-   Do not reuse a personal mailbox password or put mail credentials in VITE,
-   Git, chat, shell history, application runtime.env or command arguments.
-2. On hosted TEST as root, preserve the installed backup wrapper in the private host
+1. In **Compute → Email Service → Email Sending**, onboard the sending subdomain
+   `alerts.nhcemeteries.org` under the existing domain. Review the DNS changes:
+   bounce-subdomain MX/SPF, DKIM and DMARC. Preserve existing website and root-domain
+   mail records. Confirm **Sending status: Enabled / DNS records: Configured**.
+   Use sender `test@alerts.nhcemeteries.org` for hosted TEST.
+2. In **Email Routing → Destination addresses**, add the primary and backup
+   addresses. Each owner opens Cloudflare's verification email and verifies the
+   address. This is separate from Cloudflare Access login approval. Verified
+   destinations currently qualify for free sending on Workers Free/Paid; no paid
+   upgrade is required for these recipients. Confirm current plan terms before
+   future expansion. Sending remains a beta service.
+3. Create a **separate** account-scoped API token with **Email Sending: Edit**
+   only. Keep Access synchronization credentials unchanged. Store the token
+   directly on the host in `/etc/nhcemeteries-alerts/cloudflare-api-token`, owned
+   by root with mode **0600**, inside a root-owned **0700** directory. Keep a
+   recoverable copy in the approved password vault/private credential inventory.
+   Never put it in Git, chat, VITE variables, application runtime.env, command
+   arguments or shell history. Token creation/credential entry is performed by
+   the operator in the provider dashboard and secure server editor.
+
+   In the current token editor, use **Start from scratch → Account policy**,
+   select the specific account, search for **Email Sending**, then check **Edit**
+   under **Email & Messaging** (not Read and not a bulk permission selection).
+   Restrict use to hosted TEST's outbound IPv4 **67.205.168.195/32**. A 90-day
+   lifetime is the initial recommendation; record the actual expiry privately
+   and arrange rotation at least one week before it. The monitor does not warn
+   before token expiry, and an expired or IP-mismatched token prevents sending.
+   Repeat delivery verification after any rotation or server IP change.
+
+DigitalOcean blocks standard outbound SMTP ports, including Cloudflare SMTP's
+465. Use the HTTPS REST endpoint, not SMTP, on this Droplet. The monitor fixes the
+API host/path, verifies TLS, refuses redirects and limits response size. No
+Cloudflare SDK or extra Python dependency is required.
+
+## Secure host installation and acceptance
+
+1. On hosted TEST as root, preserve the installed backup wrapper in the private host
    maintenance backup directory. Install the monitor first, then the wrapper:
 
    ```sh
@@ -54,7 +99,7 @@ external monitoring and replacement-host recovery remain separate readiness work
 
    Retain the existing backup-retention executable, credentials and daily backup
    schedule. Do not add a second daily backup or run retention/pruning as a test.
-3. If no configuration exists, install `deploy/test/alerts.env.example` as
+2. If no configuration exists, install `deploy/test/alerts.env.example` as
    root-owned mode **0600** `/etc/nhcemeteries-alerts.env`. Preserve existing entries
    when editing. Create it without overwriting an existing file:
 
@@ -69,41 +114,34 @@ external monitoring and replacement-host recovery remain separate readiness work
 
    ```text
    ALERTS_ENABLED=false
-   SMTP_HOST=<provider SMTP hostname>
-   SMTP_PORT=587
-   SMTP_TLS_MODE=starttls
-   SMTP_USERNAME=<dedicated sending username>
-   SMTP_PASSWORD_FILE=/etc/nhcemeteries-alerts/smtp-password
-   ALERT_FROM=<provider-verified sender address>
-   ALERT_TO=<primary email>,<backup email>
+   ALERT_PROVIDER=cloudflare
+   CLOUDFLARE_EMAIL_ACCOUNT_ID=<existing Cloudflare account ID>
+   CLOUDFLARE_EMAIL_TOKEN_FILE=/etc/nhcemeteries-alerts/cloudflare-api-token
+   ALERT_FROM=test@alerts.nhcemeteries.org
+   ALERT_TO=<system administrator email>,<backup email>
    ```
 
-   For implicit TLS use the provider's port (commonly 465) and `SMTP_TLS_MODE=ssl`.
-   Certificate verification cannot be disabled. The config/password must be
-   regular files owned by root with mode 0600 or stricter; symlinks are rejected.
-4. Use a secure server-side editor or secret manager to place the sending secret
-   in the password file. Keep an independently recoverable copy in the approved
-   password vault and update the private recovery inventory when it changes.
-   Do not echo it into a terminal command. Confirm ownership
-   and permissions using `stat`, without displaying file contents. Create a new
-   password file privately and edit it directly on the server:
+3. Create the private token file if absent, then enter the token with Nano:
 
    ```sh
-   test -e /etc/nhcemeteries-alerts/smtp-password || install -m 0600 /dev/null /etc/nhcemeteries-alerts/smtp-password
-   chown root:root /etc/nhcemeteries-alerts/smtp-password
-   chmod 0600 /etc/nhcemeteries-alerts/smtp-password
-   nano /etc/nhcemeteries-alerts/smtp-password
-   stat -c '%a %U %n' /etc/nhcemeteries-alerts.env /etc/nhcemeteries-alerts/smtp-password
+   test -e /etc/nhcemeteries-alerts/cloudflare-api-token || install -m 0600 /dev/null /etc/nhcemeteries-alerts/cloudflare-api-token
+   chown root:root /etc/nhcemeteries-alerts/cloudflare-api-token
+   chmod 0600 /etc/nhcemeteries-alerts/cloudflare-api-token
+   nano /etc/nhcemeteries-alerts/cloudflare-api-token
+   stat -c '%a %U %n' /etc/nhcemeteries-alerts.env /etc/nhcemeteries-alerts/cloudflare-api-token
    ```
-5. Run the read-only check before enabling delivery:
+
+   Config/secrets must be private regular files owned by root; symlinks are
+   rejected. Inspect permissions only, never print secret contents.
+4. Run the read-only check before enabling delivery:
 
    ```sh
    /usr/local/sbin/nhcemeteries-test-operational-alerts check
    ```
 
    Review each reported condition privately. A successful check does not prove
-   SMTP delivery, a full restore, or current recipient access.
-6. Set `ALERTS_ENABLED=true` using the secure editor, keeping the monitor cron
+   email delivery, a full restore, or current recipient access.
+5. Set `ALERTS_ENABLED=true` using the secure editor, keeping the monitor cron
    uninstalled/commented. Run a bounded delivery test:
 
    ```sh
@@ -111,17 +149,20 @@ external monitoring and replacement-host recovery remain separate readiness work
    ```
 
    Confirm receipt in **both** recipient inboxes, including spam filtering. The
-   command reports only relay acceptance. Do not declare activation successful
+   command reports provider acceptance and immediate/queued recipient counts. Do not declare activation successful
    without receipt evidence and a backup recipient who can act on alerts.
-7. Use `send-test --scenario backup-failed`, `backup-stale`, `disk`,
+6. Use `send-test --scenario backup-failed`, `backup-stale`, `disk`,
    `cloudflare-sync` and `recovery` one at a time for clearly labeled synthetic
    condition emails. Confirm both recipients receive the expected labels. These
    tests do not fill disks, break backups, change accounts or modify real monitor
    conditions. Unit tests cover probe thresholds, persistence, deduplication,
    retries, recovery, private-file checks and backup exit-code preservation.
-8. After acceptance, run `run` once and install the reviewed entry from
+7. After acceptance, run `run` once and install the reviewed entry from
    `deploy/test/alerts.cron.example` to run every five minutes. Keep the log
-   root-owned mode 0600 and rotate it under normal operations. Exercise duplicate
+   root-owned mode 0600. Install `deploy/test/alerts.logrotate.example` as
+   `/etc/logrotate.d/nhcemeteries-alerts` (root-owned mode 0644) for seven daily
+   rotations; verify it with `logrotate --debug /etc/logrotate.d/nhcemeteries-alerts`.
+   Exercise duplicate
    suppression/recovery in an isolated fixture; do not induce a production outage.
    Verify the next real backup writes `backup-outcome.json` and the monitor remains
    scheduled. Record activation time, provider, secret location, receipt evidence,
@@ -132,9 +173,21 @@ external monitoring and replacement-host recovery remain separate readiness work
 Set `ALERTS_ENABLED=false` to stop mail and comment/remove only the monitor cron
 entry. Keep normal backups, the backup-outcome recorder, retention and Access
 synchronization running. Preserve state/logs for investigation. Rotate the
-provider credential through the protected password file; repeat relay and inbox
+provider credential through the protected token file; repeat API and inbox
 verification before re-enabling. The application API does not need a restart.
 
 See [backup/recovery](backup-retention.md),
 [operational readiness Phase C](operational-readiness-plan.md#phase-c-recover-without-depending-on-one-person)
 and [ADR 0230](adr/0230-opt-in-operational-alerts.md).
+
+## Optional SMTP compatibility
+
+Existing installations without `ALERT_PROVIDER` retain SMTP behavior. To use it
+explicitly, set `ALERT_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_TLS_MODE=starttls|ssl`, `SMTP_USERNAME` and a private absolute
+`SMTP_PASSWORD_FILE`. The provider's TLS port must be reachable from the host.
+No insecure/plaintext mode is supported.
+
+References: [Cloudflare REST API](https://developers.cloudflare.com/email-service/api/send-emails/rest-api/),
+[verified destinations and pricing](https://developers.cloudflare.com/email-service/platform/pricing/),
+[DigitalOcean SMTP restrictions](https://docs.digitalocean.com/support/why-is-smtp-blocked/).

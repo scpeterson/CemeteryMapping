@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Read-only hosted TEST health checks and opt-in, TLS-verified SMTP alerts."""
+"""Read-only hosted TEST health checks and opt-in Cloudflare HTTPS or TLS-verified SMTP alerts."""
 import argparse
 from email.message import EmailMessage
 from email.headerregistry import Address
 import fcntl
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 
 ROOT = Path('/srv/nhcemeteries')
 STATE = Path('/var/lib/nhcemeteries-alerts')
@@ -54,6 +56,72 @@ def mailbox(value):
     return value
 
 
+def envelope(config):
+    sender = mailbox(config.get('ALERT_FROM', ''))
+    recipients = [mailbox(value.strip()) for value in config.get('ALERT_TO', '').split(',')]
+    if not 1 <= len(recipients) <= 5 or len(set(recipients)) != len(recipients):
+        raise ValueError('Configure one to five distinct alert recipients.')
+    return sender, recipients
+
+
+def cloudflare_settings(config):
+    account = config.get('CLOUDFLARE_EMAIL_ACCOUNT_ID', '')
+    if not re.fullmatch(r'[a-f0-9]{32}', account):
+        raise ValueError('A Cloudflare account ID is required.')
+    token_path = Path(config.get('CLOUDFLARE_EMAIL_TOKEN_FILE', ''))
+    if not token_path.is_absolute():
+        raise ValueError('An absolute Cloudflare token-file path is required.')
+    token = private_text(token_path).rstrip('\r\n')
+    if not re.fullmatch(r'[A-Za-z0-9_-]{20,256}', token):
+        raise ValueError('A valid dedicated Cloudflare sending token is required.')
+    sender, recipients = envelope(config)
+    return account, token, sender, recipients
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    # A redirect must never forward the authorization token to another endpoint.
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def deliver_cloudflare(config, subject, body):
+    account, token, sender, recipients = cloudflare_settings(config)
+    payload = {'from': sender, 'to': recipients,
+               'subject': '[CemeteryMapping TEST] ' + subject,
+               'text': body, 'html': '<pre>' + escape(body) + '</pre>'}
+    request = urllib.request.Request(
+        'https://api.cloudflare.com/client/v4/accounts/' + account + '/email/sending/send',
+        data=json.dumps(payload).encode('utf-8'), method='POST',
+        headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(),
+                                        urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    with opener.open(request, timeout=20) as response:
+        raw = response.read(65537)
+        if response.status != 200 or len(raw) > 65536:
+            raise RuntimeError('Cloudflare email response was not accepted.')
+    result = json.loads(raw)
+    if not isinstance(result, dict) or result.get('success') is not True or result.get('errors') != []:
+        raise RuntimeError('Cloudflare email request failed.')
+    outcome = result.get('result')
+    if not isinstance(outcome, dict):
+        raise RuntimeError('Cloudflare email delivery status is missing.')
+    accepted = []
+    for key in ('delivered', 'queued', 'permanent_bounces', 'suppressed_recipients'):
+        values = outcome.get(key, [])
+        if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
+            raise RuntimeError('Cloudflare email delivery status is invalid.')
+        if key in ('permanent_bounces', 'suppressed_recipients') and values:
+            raise RuntimeError('Cloudflare did not accept every configured recipient.')
+        if key in ('delivered', 'queued'):
+            accepted.extend(values)
+    if len(accepted) != len(recipients) or set(accepted) != set(recipients):
+        raise RuntimeError('Cloudflare did not accept every configured recipient.')
+    # Queued is provider acceptance, not proof of final delivery or inbox receipt.
+    return {'provider': 'cloudflare', 'acceptedRecipients': len(accepted),
+            'deliveredRecipients': len(outcome.get('delivered', [])),
+            'queuedRecipients': len(outcome.get('queued', []))}
+
+
 def smtp_settings(config):
     host = config.get('SMTP_HOST', '')
     if not re.fullmatch(r'[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+', host):
@@ -64,10 +132,7 @@ def smtp_settings(config):
     port = int(config.get('SMTP_PORT', '465' if mode == 'ssl' else '587'))
     if not 1 <= port <= 65535:
         raise ValueError('SMTP_PORT is invalid.')
-    sender = mailbox(config.get('ALERT_FROM', ''))
-    recipients = [mailbox(value.strip()) for value in config.get('ALERT_TO', '').split(',')]
-    if not 1 <= len(recipients) <= 5 or len(set(recipients)) != len(recipients):
-        raise ValueError('Configure one to five distinct alert recipients.')
+    sender, recipients = envelope(config)
     password_path = Path(config.get('SMTP_PASSWORD_FILE', ''))
     if not password_path.is_absolute() or not config.get('SMTP_USERNAME'):
         raise ValueError('SMTP authentication and an absolute password-file path are required.')
@@ -77,7 +142,7 @@ def smtp_settings(config):
     return host, port, mode, sender, recipients, password
 
 
-def deliver(config, subject, body):
+def deliver_smtp(config, subject, body):
     host, port, mode, sender, recipients, password = smtp_settings(config)
     message = EmailMessage()
     message['Subject'] = '[CemeteryMapping TEST] ' + subject
@@ -96,6 +161,17 @@ def deliver(config, subject, body):
         refused = client.send_message(message)
         if refused:
             raise RuntimeError('One or more configured recipients were refused.')
+
+    return {'provider': 'smtp', 'acceptedRecipients': len(recipients)}
+
+
+def deliver(config, subject, body):
+    provider = config.get('ALERT_PROVIDER', 'smtp')
+    if provider == 'cloudflare':
+        return deliver_cloudflare(config, subject, body)
+    if provider == 'smtp':
+        return deliver_smtp(config, subject, body)
+    raise ValueError('ALERT_PROVIDER must be cloudflare or smtp.')
 
 
 def read_json(path):
@@ -205,8 +281,8 @@ def main():
     if args.command == 'send-test':
         if config.get('ALERTS_ENABLED') != 'true':
             raise ValueError('Delivery must be explicitly enabled before sending a test.')
-        deliver(config, 'Synthetic delivery test: ' + args.scenario, 'This is the requested synthetic ' + args.scenario + ' alert test. No backup, account, service or data state was changed. No application records or credentials are included.')
-        print(json.dumps({'testMessageAcceptedByRelay': True}))
+        outcome = deliver(config, 'Synthetic delivery test: ' + args.scenario, 'This is the requested synthetic ' + args.scenario + ' alert test. No backup, account, service or data state was changed. No application records or credentials are included.')
+        print(json.dumps({'testMessageAcceptedByProvider': True, **outcome}))
         return
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (STATE / 'monitor.lock').open('a') as lock:
@@ -218,6 +294,6 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as error:
-        # SMTP replies can contain supplied data. Log only a bounded error class.
+        # Provider replies can contain supplied data. Log only a bounded error class.
         print(json.dumps({'operationalAlertError': type(error).__name__, 'deliveryAcknowledged': False}), file=sys.stderr)
         sys.exit(2)
