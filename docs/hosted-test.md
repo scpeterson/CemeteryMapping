@@ -109,6 +109,42 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 11, 2026: dependency PR merges and final CI verification
+
+The remaining dependency PRs merged sequentially after their branches were
+updated against current `main` and all required PR checks passed. Branch
+protection's up-to-date requirement remained enabled throughout.
+
+| PR | Dependency update | Merge time (UTC, December 11) | Merge commit |
+| --- | --- | --- | --- |
+| [#984](https://github.com/scpeterson/CemeteryMapping/pull/984) | `globals` 17.14.0 → 17.15.0 | 16:19:18 | [`e7a1b41`](https://github.com/scpeterson/CemeteryMapping/commit/e7a1b41961e2f748f4ef4966f0d74cdb7e0ab1e3) |
+| [#983](https://github.com/scpeterson/CemeteryMapping/pull/983) | Vite 8.3.8 → 8.4.2 | 16:24:41 | [`592595e`](https://github.com/scpeterson/CemeteryMapping/commit/592595e9966da6b87c2294ac327d2287d4b8ae6d) |
+| [#986](https://github.com/scpeterson/CemeteryMapping/pull/986) | `@vitejs/plugin-react` 6.3.0 → 6.3.1 | 16:31:08 | [`f73147a`](https://github.com/scpeterson/CemeteryMapping/commit/f73147a7b7d5dee92009853eb80e25922c30abd6) |
+| [#987](https://github.com/scpeterson/CemeteryMapping/pull/987) | `typescript-eslint` 8.74.0 → 8.75.0 | 16:37:50 | [`233fc59`](https://github.com/scpeterson/CemeteryMapping/commit/233fc5971186a1e045d539dcb389fd57ef105fa4) |
+
+### Final post-merge CI
+
+Each linked run targets its PR's exact merge commit and completed successfully
+on **attempt 1**. Each has **10 successful jobs** and one expected
+**Documentation build and validation** skip because the dependency-only changes
+did not modify documentation. No failed or pending checks remained.
+
+| PR | Final post-merge CI | Safari/iPhone job result |
+| --- | --- | --- |
+| #984 | [48823607808 — success](https://github.com/scpeterson/CemeteryMapping/actions/runs/48823607808) | [55 passed, 2.5 minutes](https://github.com/scpeterson/CemeteryMapping/actions/runs/48823607808/job/150118941413) |
+| #983 | [48824637197 — success](https://github.com/scpeterson/CemeteryMapping/actions/runs/48824637197) | [55 passed, 2.4 minutes](https://github.com/scpeterson/CemeteryMapping/actions/runs/48824637197/job/150122519385) |
+| #986 | [48825866039 — success](https://github.com/scpeterson/CemeteryMapping/actions/runs/48825866039) | [55 passed, 3.3 minutes](https://github.com/scpeterson/CemeteryMapping/actions/runs/48825866039/job/150126881848) |
+| #987 | [48827117123 — success](https://github.com/scpeterson/CemeteryMapping/actions/runs/48827117123) | [55 passed, 2.6 minutes](https://github.com/scpeterson/CemeteryMapping/actions/runs/48827117123/job/150131354923) |
+
+All four Safari/iPhone job logs confirmed **55 passed without individual test
+retries or flaky results**. No post-merge workflow rerun was needed.
+
+These merges update repository development/build dependencies. The deployed
+application release remains `306a796`; a runtime rollout is a separate action.
+Hosted operational alert delivery/scheduling, business data and media were
+unchanged. Existing recovery and physical-phone follow-up scope remains as
+previously documented.
+
 ## Cloudflare operational email alerts
 
 On December 11, the operator selected Cloudflare Email Service HTTPS delivery for
