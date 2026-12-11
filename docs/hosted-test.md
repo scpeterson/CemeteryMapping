@@ -117,6 +117,30 @@ hosted TEST operational alerts to the system administrator and backup recipient.
 reported sending enabled and DNS configured. The account remains on verified-
 destinations-only sending; no paid upgrade or Access-policy changes were made.
 
+### PR #989 merge, publication and final CI verification
+
+[PR #989](https://github.com/scpeterson/CemeteryMapping/pull/989) merged on
+**December 11, 2026 at 15:12:20 UTC** as
+**`6db22e27bfcadc42c86e3a9e775b9036229f54c6`**, after all applicable
+documentation PR checks passed. It recorded PR #988's completed verification.
+
+The [Pages publication run](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810856805)
+succeeded for that exact commit. Public readback returned **HTTP 200** for the
+[deployment record](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#pr-988-merge-publication-and-final-ci-verification)
+and [release status](https://scpeterson.github.io/CemeteryMapping/release-status.html),
+confirming PR #989's new PR #988 merge/publication/CI content and the deployment
+record's section anchor. Accessibility was checked independently of the
+publication job result.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810859160)
+passed **all 11 jobs on attempt 1**, with no failed or pending checks. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810859160/job/150073624122)
+reported **55 passed (2.6 minutes)**, with **no individual test retries or flaky
+results**. Its longer elapsed job time came from setup; WebKit tests started at
+**15:35:23 UTC** and the passing test summary was logged at **15:38:00 UTC**.
+No workflow rerun was needed. This documentation change did not alter application
+runtime `306a796`, operational alert delivery/scheduling, business data or media.
+
 ### PR #988 merge, publication and final CI verification
 
 [PR #988](https://github.com/scpeterson/CemeteryMapping/pull/988) merged on
