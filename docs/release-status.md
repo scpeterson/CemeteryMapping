@@ -3,6 +3,21 @@
 
 # Release status and deployment checks
 
+## December 11, 2026: PR #989 merge, publication and final CI verified
+
+[PR #989](https://github.com/scpeterson/CemeteryMapping/pull/989) merged at
+**15:12:20 UTC** as **`6db22e27bfcadc42c86e3a9e775b9036229f54c6`** after all
+applicable documentation PR checks passed. Its
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810856805)
+succeeded; public readback confirmed **HTTP 200** and the updated PR #988
+verification content in the deployment record and release status.
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48810859160)
+passed **all 11 jobs on attempt 1**, including **55 Safari/iPhone tests without
+retries or flaky results**. No failed or pending checks remained; the longer
+Safari job duration reflected setup, not test retries. Application runtime,
+active alerts, business data and media were unchanged. See the
+[detailed evidence](hosted-test.md#pr-989-merge-publication-and-final-ci-verification).
+
 ## December 11, 2026: PR #988 merge, publication and final CI verified
 
 [PR #988](https://github.com/scpeterson/CemeteryMapping/pull/988) merged at
