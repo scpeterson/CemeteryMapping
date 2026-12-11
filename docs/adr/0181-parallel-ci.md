@@ -29,8 +29,9 @@ jobs only when classification explicitly excludes them, and otherwise requires
 success from every applicable job, including the complete browser matrix.
 Superseded PR runs are canceled; main runs have unique concurrency groups.
 
-Cache Chromium binaries by runner OS/architecture and package-lock hash. Always
-install browser OS dependencies. Cache Docker BuildKit layers using dependency and
+Cache Chromium binaries by runner OS/architecture and package-lock hash. Those
+Chromium runner jobs continue installing browser OS dependencies. The separate
+Safari/iPhone job uses the pinned container described below. Cache Docker BuildKit layers using dependency and
 Dockerfile keys with revision-specific saves. The startup check uses `buildx --load`
 when `DOCKER_STARTUP_CACHE` is set; ordinary local execution still uses `docker build`.
 Replace the local layer cache after a successful build to avoid unbounded growth.
@@ -54,3 +55,36 @@ of GitHub expressions, caches, isolation and aggregate behavior.
 
 Revert the workflow, shared action, policy helpers and optional Docker cache path
 to restore serial CI. No database migration or application restart is needed.
+
+## Safari/iPhone container update — December 11, 2026
+
+Run only `browser_webkit` in the official Playwright **1.65.2 noble** image,
+pinned by immutable manifest digest
+`sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5`.
+The host runner is Ubuntu 24.04; `actions/setup-node` still selects Node 24 inside
+the container. Browsers and Linux libraries are baked into the image. Use
+`/ms-playwright`, disable browser downloads and remove this job's browser cache
+and `playwright install --with-deps webkit` step. `--init` handles child processes.
+
+Before tests, `scripts/check-playwright-container.mjs` compares the image's baked
+Playwright metadata with both installed and locked package versions, and checks
+Node 24. Version/image drift fails before tests rather than downloading different
+browsers. When upgrading Playwright, update the image tag and registry-verified
+digest alongside the package lock. Refresh a vendor-rebuilt digest through a
+reviewed PR and repeat CI even when the Playwright version is unchanged.
+
+Coverage remains the same **30 Safari + 25 iPhone tests**, two workers, existing
+fixture server, assertions, retry policy and failure traces/artifact retention.
+The complete pre/post test inventories match by project, file, line and title.
+The iPhone project is WebKit device emulation; physical-phone acceptance remains
+separate. Other jobs, change classification, full checks on main pushes and the
+required aggregate/deployment gate are unchanged.
+
+Measure the first real GitHub run, including container initialization/image pull,
+package installation, tests and whole-job time; image pulls still depend on the
+registry/network. See the [deployment timing evidence](../hosted-test.md#safariiphone-ci-container-and-timing-verification).
+To roll back, restore the previous WebKit runner/cache/install steps in the
+workflow and remove its container preflight. No application deployment is needed.
+
+References: [Playwright Docker image](https://playwright.dev/docs/docker),
+[Playwright CI guidance](https://playwright.dev/docs/ci).

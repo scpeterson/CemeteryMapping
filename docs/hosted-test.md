@@ -109,6 +109,36 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## Safari/iPhone CI container and timing verification
+
+The Safari/iPhone CI job now uses the official Playwright **1.65.2 noble** image,
+pinned by tag and immutable manifest digest, with Node 24 selected inside the
+container. Baked browsers and Linux libraries replace the per-run WebKit/APT
+installation. A version preflight rejects image/installed-package/lockfile drift.
+See [ADR 0181](adr/0181-parallel-ci.md#safariiphone-container-update--december-11-2026)
+for the exact digest, maintenance and rollback procedure.
+
+Local validation confirmed the exact same **55 tests (30 Safari, 25 iPhone)** by
+project, file, line and title. The WebKit config, two workers, assertions and retry
+policy are unchanged. Failure traces and seven-day artifact retention remain.
+Four focused tests passed for version mismatch rejection and the existing
+fail-closed CI gate; targeted lint and workflow syntax validation passed.
+
+The exact-parent baseline is
+[PR #992's Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48843182295/job/150188483314):
+**16m02s whole job**, including **13m32s** dependency installation and **2m19s**
+test command time. The earlier
+[PR #991 baseline](https://github.com/scpeterson/CemeteryMapping/actions/runs/48834539799/job/150157708525)
+took **15.2 minutes**, including **12.2 minutes** installation. Its browser cache
+hit, but Linux package downloads still fetched **176 MB in 11m41s**.
+
+Container CI timing and executed-test results are pending the draft PR's real
+GitHub run and will be recorded before merge. Measure container initialization,
+including image pull, as well as tests and whole-job time; a faster browser job
+does not guarantee the same reduction in total workflow time when another job
+finishes later. No application runtime, data or hosted alert configuration is
+changed by this CI-only migration.
+
 ## December 11, 2026: PR #991 merge, publication and final CI verified
 
 [PR #991](https://github.com/scpeterson/CemeteryMapping/pull/991) merged at
