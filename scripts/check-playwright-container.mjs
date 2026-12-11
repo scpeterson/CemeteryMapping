@@ -12,12 +12,18 @@ export function verifyPlaywrightContainer(metadata, lockedVersion, installedVers
   return image;
 }
 
+export function verifyNodeVersion(version) {
+  if (!/^24\.\d+\.\d+$/.test(version ?? '') || Number(version.split('.')[1]) < 24) {
+    throw new Error('The browser job requires Node >=24.24.0 <25.');
+  }
+}
+
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const require = createRequire(import.meta.url);
   const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
   const metadata = JSON.parse(readFileSync('/ms-playwright/.docker-info', 'utf8'));
   const installed = require('@playwright/test/package.json').version;
   const image = verifyPlaywrightContainer(metadata, lock.packages['node_modules/@playwright/test'].version, installed);
-  if (Number(process.versions.node.split('.')[0]) !== 24) throw new Error('The browser job requires Node 24.');
+  verifyNodeVersion(process.versions.node);
   console.log(`Verified ${image}; Node ${process.versions.node}; using baked browser dependencies.`);
 }

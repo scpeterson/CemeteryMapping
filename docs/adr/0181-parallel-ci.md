@@ -61,14 +61,14 @@ to restore serial CI. No database migration or application restart is needed.
 Run only `browser_webkit` in the official Playwright **1.65.2 noble** image,
 pinned by immutable manifest digest
 `sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5`.
-The host runner is Ubuntu 24.04; `actions/setup-node` still selects Node 24 inside
+The host runner is Ubuntu 24.04; `actions/setup-node` still selects Node 24.24.0 inside
 the container. Browsers and Linux libraries are baked into the image. Use
 `/ms-playwright`, disable browser downloads and remove this job's browser cache
 and `playwright install --with-deps webkit` step. `--init` handles child processes.
 
 Before tests, `scripts/check-playwright-container.mjs` compares the image's baked
 Playwright metadata with both installed and locked package versions, and checks
-Node 24. Version/image drift fails before tests rather than downloading different
+Node >=24.24.0 <25. Version/image drift fails before tests rather than downloading different
 browsers. When upgrading Playwright, update the image tag and registry-verified
 digest alongside the package lock. Refresh a vendor-rebuilt digest through a
 reviewed PR and repeat CI even when the Playwright version is unchanged.

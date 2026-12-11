@@ -112,7 +112,7 @@ for the public access-request API.
 ## Safari/iPhone CI container and timing verification
 
 The Safari/iPhone CI job now uses the official Playwright **1.65.2 noble** image,
-pinned by tag and immutable manifest digest, with Node 24 selected inside the
+pinned by tag and immutable manifest digest, with Node 24.24.0 selected inside the
 container. Baked browsers and Linux libraries replace the per-run WebKit/APT
 installation. A version preflight rejects image/installed-package/lockfile drift.
 See [ADR 0181](adr/0181-parallel-ci.md#safariiphone-container-update--december-11-2026)
@@ -121,7 +121,7 @@ for the exact digest, maintenance and rollback procedure.
 Local validation confirmed the exact same **55 tests (30 Safari, 25 iPhone)** by
 project, file, line and title. The WebKit config, two workers, assertions and retry
 policy are unchanged. Failure traces and seven-day artifact retention remain.
-Four focused tests passed for version mismatch rejection and the existing
+Five focused tests passed for version mismatch rejection and the existing
 fail-closed CI gate; targeted lint and workflow syntax validation passed.
 
 The exact-parent baseline is
