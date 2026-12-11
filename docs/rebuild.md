@@ -277,6 +277,13 @@ shards in parallel. Recognized documentation-only PRs build and validate the doc
 every main push still runs application validation. The required
 `Lint, build, and test` aggregate remains the hosted deployment gate. See
 [ADR 0181](adr/0181-parallel-ci.md) for classification, caches, isolation and recovery.
+Safari/iPhone runs in a version-and-digest-pinned Playwright container with Node
+24.24.0 and baked browser dependencies. Its preflight rejects package/image drift;
+update the image tag/digest together with the Playwright lockfile version.
+Chromium jobs retain their existing setup. See the
+[WebKit container decision](adr/0181-parallel-ci.md#safariiphone-container-update--december-11-2026)
+and [measured CI timings](hosted-test.md#safariiphone-ci-container-and-timing-verification).
+
 
 
 ## Current schema and workspace release

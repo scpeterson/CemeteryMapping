@@ -144,19 +144,23 @@ jobs:
     name: Safari and iPhone browser tests
     needs: changes
     if: needs.changes.outputs.application == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    container:
+      # Keep tag/digest aligned with package-lock.json; preflight rejects drift.
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --init
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 24.24.0
           cache: npm
       - run: npm ci
-      - uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-${{ runner.arch }}-webkit-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps webkit
+      - name: Verify pinned Playwright container
+        run: node scripts/check-playwright-container.mjs
       - run: npm run test:webkit
       - uses: actions/upload-artifact@v7
         if: failure()

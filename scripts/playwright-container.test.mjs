@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { verifyPlaywrightContainer, verifyNodeVersion } from './check-playwright-container.mjs';
+
+const version = '1.65.2';
+const metadata = { driverVersion: version, dockerImageName: `mcr.microsoft.com/playwright:v${version}-noble` };
+
+test('container preflight accepts the exact locked and installed Playwright version', () => {
+  assert.equal(verifyPlaywrightContainer(metadata, version, version), metadata.dockerImageName);
+});
+
+test('container preflight rejects missing metadata, package drift and a different image', () => {
+  for (const [info, locked, installed] of [
+    [undefined, version, version],
+    [metadata, '1.66.0', version],
+    [metadata, version, '1.66.0'],
+    [{ ...metadata, driverVersion: '1.66.0' }, version, version],
+    [{ ...metadata, dockerImageName: 'mcr.microsoft.com/playwright:latest' }, version, version],
+    [{}, undefined, undefined],
+  ]) assert.throws(() => verifyPlaywrightContainer(info, locked, installed), /container\/package mismatch/);
+});
+
+test('container preflight enforces the repository Node minimum and major', () => {
+  for (const version of ['24.24.0', '24.24.1', '24.25.0']) assert.doesNotThrow(() => verifyNodeVersion(version));
+  for (const version of ['24.22.3', '24.23.9', '25.0.0', '22.17.0', '', undefined]) {
+    assert.throws(() => verifyNodeVersion(version), /requires Node/);
+  }
+});

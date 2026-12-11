@@ -109,6 +109,65 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## Safari/iPhone CI container and timing verification
+
+The Safari/iPhone CI job now uses the official Playwright **1.65.2 noble** image,
+pinned by tag and immutable manifest digest, with Node 24.24.0 selected inside the
+container. Baked browsers and Linux libraries replace the per-run WebKit/APT
+installation. A version preflight rejects image/installed-package/lockfile drift.
+See [ADR 0181](adr/0181-parallel-ci.md#safariiphone-container-update--december-11-2026)
+for the exact digest, maintenance and rollback procedure.
+
+Local validation confirmed the exact same **55 tests (30 Safari, 25 iPhone)** by
+project, file, line and title. The WebKit config, two workers, assertions and retry
+policy are unchanged. Failure traces and seven-day artifact retention remain.
+Five focused tests passed for version mismatch rejection and the existing
+fail-closed CI gate; targeted lint and workflow syntax validation passed.
+
+The exact-parent baseline is
+[PR #992's Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48843182295/job/150188483314):
+**16m02s whole job**, including **13m32s** dependency installation and **2m19s**
+test command time. The earlier
+[PR #991 baseline](https://github.com/scpeterson/CemeteryMapping/actions/runs/48834539799/job/150157708525)
+took **15.2 minutes**, including **12.2 minutes** installation. Its browser cache
+hit, but Linux package downloads still fetched **176 MB in 11m41s**.
+
+### Measured GitHub verification
+
+[PR #993](https://github.com/scpeterson/CemeteryMapping/pull/993) exercised the
+real pinned image on GitHub. The two container job logs each confirmed the same
+**30 Safari + 25 iPhone tests passed without retries or flaky results**. The
+preflight confirmed the baked image/package version and selected Node runtime.
+
+| Measurement | Dependency setup / container initialization | Test command | Whole Safari/iPhone job |
+| --- | --- | --- | --- |
+| [Exact-parent baseline, PR #992](https://github.com/scpeterson/CemeteryMapping/actions/runs/48843182295/job/150188483314) | 13m32s WebKit/Linux dependency installation | 2m19s | 16m02s |
+| [First container run, `b2c6aff`](https://github.com/scpeterson/CemeteryMapping/actions/runs/48847423742/job/150203641287) | 27s container initialization, including image pull | 3m13s | 3m58s |
+| [Node-aligned container run, `27f842f`](https://github.com/scpeterson/CemeteryMapping/actions/runs/48848695391/job/150208178119) | 36s container initialization, including image pull | 2m38s | 3m34s |
+
+Whole-job measurements include checkout, Node/package setup, preflight, tests and
+cleanup. The Node-aligned job was **12m28s / approximately 78% shorter** than the
+16m02s baseline; the gain came from removing dependency installation, not from
+reducing coverage. Test execution still varied between runs.
+
+The first container measurement used the existing floating Node 24 selection,
+which resolved to **24.22.3**, also used by the baseline. That exposed a mismatch
+with the repository's **>=24.24.0 <25** engine requirement. The final workflow
+pins this job to **24.24.0**; the preflight and its negative tests now enforce the
+minimum and major. Other CI jobs retain their existing configuration.
+
+The [first complete container workflow](https://github.com/scpeterson/CemeteryMapping/actions/runs/48847423742)
+passed **all 11 jobs on attempt 1** in **5m06s**. These are observed samples:
+registry pulls, runner scheduling and other jobs (including unchanged Chromium
+OS-dependency installation) still influence end-to-end workflow time. The full
+required CI gate remains mandatory before merge; main pushes still run full
+application validation, including documentation-only merges.
+
+Local validation also passed targeted lint, checksum-verified actionlint,
+Jekyll and changed-documentation checks. Maintenance and rollback are documented
+in ADR 0181. Application runtime, data and hosted alert configuration are
+unchanged by this CI-only migration.
+
 ## December 11, 2026: PR #991 merge, publication and final CI verified
 
 [PR #991](https://github.com/scpeterson/CemeteryMapping/pull/991) merged at
