@@ -1,3 +1,3 @@
-# Install only after SMTP acceptance AND inbox receipt have been verified.
+# Install only after Provider acceptance AND inbox receipt have been verified.
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # */5 * * * * root /usr/local/sbin/nhcemeteries-test-operational-alerts run >> /var/log/nhcemeteries-operational-alerts.log 2>&1

@@ -115,6 +115,117 @@ class AlertTests(unittest.TestCase):
         with patch.object(alerts.smtplib, 'SMTP', return_value=client), self.assertRaises(RuntimeError):
             alerts.deliver(self.smtp_config(), 'Test', 'No records included.')
 
+    def cloudflare_config(self):
+        token = self.root / 'cloudflare-token'
+        token.write_text('fixture-only-token-never-real')
+        token.chmod(0o600)
+        return {'ALERT_PROVIDER': 'cloudflare', 'CLOUDFLARE_EMAIL_ACCOUNT_ID': 'a' * 32,
+                'CLOUDFLARE_EMAIL_TOKEN_FILE': str(token),
+                'ALERT_FROM': 'test@alerts.example.com',
+                'ALERT_TO': 'primary@example.com,backup@example.com'}
+
+    def cloudflare_response(self, **updates):
+        result = {'delivered': ['primary@example.com'], 'queued': ['backup@example.com'],
+                  'permanent_bounces': [], 'suppressed_recipients': []}
+        result.update(updates)
+        return {'success': True, 'errors': [], 'result': result}
+
+    def submit_cloudflare(self, payload, config=None, status=200):
+        response = Mock(status=status)
+        response.read.return_value = json.dumps(payload).encode()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        opener = Mock()
+        opener.open.return_value = response
+        with patch.object(alerts.urllib.request, 'build_opener', return_value=opener) as factory:
+            result = alerts.deliver(config or self.cloudflare_config(), 'Test', '<No private data>')
+        return result, opener, factory
+
+    def test_cloudflare_https_request_tls_and_recipient_acceptance(self):
+        result, opener, factory = self.submit_cloudflare(self.cloudflare_response())
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.full_url, 'https://api.cloudflare.com/client/v4/accounts/' + 'a' * 32 + '/email/sending/send')
+        self.assertEqual(request.get_method(), 'POST')
+        self.assertEqual(opener.open.call_args.kwargs['timeout'], 20)
+        payload = json.loads(request.data)
+        self.assertEqual(payload['to'], ['primary@example.com', 'backup@example.com'])
+        self.assertEqual(payload['html'], '<pre>&lt;No private data&gt;</pre>')
+        self.assertNotIn('token', request.full_url)
+        handlers = factory.call_args.args
+        self.assertTrue(any(isinstance(x, alerts.NoRedirect) for x in handlers))
+        tls = next(x for x in handlers if isinstance(x, alerts.urllib.request.HTTPSHandler))._context
+        self.assertTrue(tls.check_hostname)
+        self.assertEqual(tls.verify_mode, ssl.CERT_REQUIRED)
+        self.assertEqual(result, {'provider': 'cloudflare', 'acceptedRecipients': 2,
+                                  'deliveredRecipients': 1, 'queuedRecipients': 1})
+
+    def test_cloudflare_rejects_failed_partial_bounced_suppressed_and_malformed_results(self):
+        bad = [self.cloudflare_response(delivered=[], queued=[]),
+               self.cloudflare_response(permanent_bounces=['backup@example.com']),
+               self.cloudflare_response(suppressed_recipients=['backup@example.com']),
+               self.cloudflare_response(delivered=['stranger@example.com']),
+               self.cloudflare_response(queued='backup@example.com'),
+               {'success': False, 'errors': [], 'result': {}},
+               {'success': True, 'errors': [{'code': 123}], 'result': {}},
+               {'success': True, 'errors': [], 'result': None}, []]
+        for payload in bad:
+            with self.subTest(payload=payload), self.assertRaises(RuntimeError):
+                self.submit_cloudflare(payload)
+        with self.assertRaises(RuntimeError):
+            self.submit_cloudflare(self.cloudflare_response(), status=202)
+
+    def test_cloudflare_oversized_invalid_json_and_http_failure_do_not_pass(self):
+        for raw in (b'x' * 65537, b'not-json'):
+            response = Mock(status=200)
+            response.read.return_value = raw
+            response.__enter__ = Mock(return_value=response)
+            response.__exit__ = Mock(return_value=False)
+            opener = Mock()
+            opener.open.return_value = response
+            with patch.object(alerts.urllib.request, 'build_opener', return_value=opener):
+                with self.assertRaises((RuntimeError, ValueError)):
+                    alerts.deliver(self.cloudflare_config(), 'Test', 'Test')
+            response.read.assert_called_once_with(65537)
+        config = {**self.cloudflare_config(), 'ALERTS_ENABLED': 'true'}
+        failure = alerts.urllib.request.HTTPError('https://api.cloudflare.com', 429, 'private response', {}, None)
+        with patch.object(alerts.urllib.request.OpenerDirector, 'open', side_effect=failure):
+            with self.assertRaises(alerts.urllib.request.HTTPError):
+                alerts.run(config, self.state, 100, lambda: PROBLEM)
+        failure.close()
+        self.assertNotIn('delivered', json.loads(self.state.read_text()))
+
+    def test_cloudflare_secret_permissions_target_and_header_validation(self):
+        config = self.cloudflare_config()
+        for change in [{'CLOUDFLARE_EMAIL_ACCOUNT_ID': '../other'},
+                       {'CLOUDFLARE_EMAIL_TOKEN_FILE': 'relative'},
+                       {'ALERT_TO': 'a@example.com\nBcc: b@example.com'},
+                       {'ALERT_TO': 'same@example.com,same@example.com'}]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                alerts.cloudflare_settings({**config, **change})
+        path = Path(config['CLOUDFLARE_EMAIL_TOKEN_FILE'])
+        path.chmod(0o644)
+        with self.assertRaises(ValueError):
+            alerts.cloudflare_settings(config)
+        path.chmod(0o600)
+        path.write_text('token\r\ninjected-header')
+        with self.assertRaises(ValueError):
+            alerts.cloudflare_settings(config)
+
+    def test_cloudflare_transport_failure_is_not_acknowledged_and_retries(self):
+        config = {**self.cloudflare_config(), 'ALERTS_ENABLED': 'true'}
+        with patch.object(alerts.urllib.request.OpenerDirector, 'open', side_effect=TimeoutError('secret reply')):
+            with self.assertRaises(TimeoutError):
+                alerts.run(config, self.state, 100, lambda: PROBLEM)
+        self.assertNotIn('delivered', json.loads(self.state.read_text()))
+        with patch.object(alerts, 'deliver_cloudflare') as send:
+            self.assertTrue(alerts.run(config, self.state, 101, lambda: PROBLEM)['messageSent'])
+            send.assert_called_once()
+
+    def test_cloudflare_redirect_is_refused_and_unknown_provider_is_rejected(self):
+        self.assertIsNone(alerts.NoRedirect().redirect_request(None, None, 302, '', {}, 'https://other.example'))
+        with self.assertRaises(ValueError):
+            alerts.deliver({'ALERT_PROVIDER': 'unknown'}, 'test', 'test')
+
     def test_backup_disk_and_failed_command_conditions(self):
         (self.root / 'app/deploy/test').mkdir(parents=True)
         (self.root / 'app/deploy/test/runtime.env').write_text('CLOUDFLARE_ACCESS_SYNC_ENABLED=false\n')
