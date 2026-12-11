@@ -3,6 +3,22 @@
 
 # Release status and deployment checks
 
+## December 11, 2026: pinned Safari/iPhone CI container verified
+
+[PR #993](https://github.com/scpeterson/CemeteryMapping/pull/993) moves the
+Safari/iPhone job to the official Playwright 1.65.2 noble image pinned by version
+and immutable digest, using Node 24.24.0 and a package/image/runtime preflight.
+Coverage remains **55 tests (30 Safari / 25 iPhone)** with the same workers,
+assertions, retry policy and failure artifacts. Both measured container runs
+passed all 55 tests **without retries or flaky results**.
+
+The Node-aligned job took **3m34s**, including **36s** container initialization,
+compared with the exact-parent **16m02s** job and **13m32s** dependency installation:
+an observed reduction of approximately **78%**. The first full container workflow
+passed all 11 jobs in **5m06s**. See the
+[measurement links, version maintenance and timing limits](hosted-test.md#safariiphone-ci-container-and-timing-verification).
+Application deployments, data and active host alerts remain as previously recorded.
+
 ## December 11, 2026: PR #991 merge, publication and final CI verified
 
 [PR #991](https://github.com/scpeterson/CemeteryMapping/pull/991) merged at

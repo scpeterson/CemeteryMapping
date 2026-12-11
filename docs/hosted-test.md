@@ -132,12 +132,41 @@ test command time. The earlier
 took **15.2 minutes**, including **12.2 minutes** installation. Its browser cache
 hit, but Linux package downloads still fetched **176 MB in 11m41s**.
 
-Container CI timing and executed-test results are pending the draft PR's real
-GitHub run and will be recorded before merge. Measure container initialization,
-including image pull, as well as tests and whole-job time; a faster browser job
-does not guarantee the same reduction in total workflow time when another job
-finishes later. No application runtime, data or hosted alert configuration is
-changed by this CI-only migration.
+### Measured GitHub verification
+
+[PR #993](https://github.com/scpeterson/CemeteryMapping/pull/993) exercised the
+real pinned image on GitHub. The two container job logs each confirmed the same
+**30 Safari + 25 iPhone tests passed without retries or flaky results**. The
+preflight confirmed the baked image/package version and selected Node runtime.
+
+| Measurement | Dependency setup / container initialization | Test command | Whole Safari/iPhone job |
+| --- | --- | --- | --- |
+| [Exact-parent baseline, PR #992](https://github.com/scpeterson/CemeteryMapping/actions/runs/48843182295/job/150188483314) | 13m32s WebKit/Linux dependency installation | 2m19s | 16m02s |
+| [First container run, `b2c6aff`](https://github.com/scpeterson/CemeteryMapping/actions/runs/48847423742/job/150203641287) | 27s container initialization, including image pull | 3m13s | 3m58s |
+| [Node-aligned container run, `27f842f`](https://github.com/scpeterson/CemeteryMapping/actions/runs/48848695391/job/150208178119) | 36s container initialization, including image pull | 2m38s | 3m34s |
+
+Whole-job measurements include checkout, Node/package setup, preflight, tests and
+cleanup. The Node-aligned job was **12m28s / approximately 78% shorter** than the
+16m02s baseline; the gain came from removing dependency installation, not from
+reducing coverage. Test execution still varied between runs.
+
+The first container measurement used the existing floating Node 24 selection,
+which resolved to **24.22.3**, also used by the baseline. That exposed a mismatch
+with the repository's **>=24.24.0 <25** engine requirement. The final workflow
+pins this job to **24.24.0**; the preflight and its negative tests now enforce the
+minimum and major. Other CI jobs retain their existing configuration.
+
+The [first complete container workflow](https://github.com/scpeterson/CemeteryMapping/actions/runs/48847423742)
+passed **all 11 jobs on attempt 1** in **5m06s**. These are observed samples:
+registry pulls, runner scheduling and other jobs (including unchanged Chromium
+OS-dependency installation) still influence end-to-end workflow time. The full
+required CI gate remains mandatory before merge; main pushes still run full
+application validation, including documentation-only merges.
+
+Local validation also passed targeted lint, checksum-verified actionlint,
+Jekyll and changed-documentation checks. Maintenance and rollback are documented
+in ADR 0181. Application runtime, data and hosted alert configuration are
+unchanged by this CI-only migration.
 
 ## December 11, 2026: PR #991 merge, publication and final CI verified
 
