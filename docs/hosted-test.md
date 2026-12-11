@@ -109,6 +109,20 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## Cloudflare operational email alerts
+
+On December 11, the operator selected Cloudflare Email Service HTTPS delivery for
+hosted TEST operational alerts to the system administrator and backup recipient.
+`alerts.nhcemeteries.org` was activated with six scoped DNS records; Cloudflare
+reported sending enabled and DNS configured. The account remains on verified-
+destinations-only sending; no paid upgrade or Access-policy changes were made.
+
+Recipient verification, private credential installation, inbox delivery and
+scheduled activation are pending. The host configuration is disabled until those
+acceptance steps pass. See the [secure setup and recipient policy](operational-alerts.md).
+Application release `306a796`, business data and media are unchanged by this
+host-level monitor integration.
+
 ## December 10, 2026: browser security headers deployed and alerting prepared
 
 [PR #981](https://github.com/scpeterson/CemeteryMapping/pull/981) merged as
