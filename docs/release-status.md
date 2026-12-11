@@ -3,6 +3,21 @@
 
 # Release status and deployment checks
 
+## December 11, 2026: PR #988 merge, publication and final CI verified
+
+[PR #988](https://github.com/scpeterson/CemeteryMapping/pull/988) merged at
+**15:01:33 UTC** as **`cc6d03bd7c3f44c7e2fd99cb2158693d8e524dd8`** after all
+11 final PR checks passed. Its
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808797038)
+succeeded; public readback verified **HTTP 200** and updated activation content
+in the deployment record, operational alert guide, ADR 0230 and release status.
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48808798390)
+passed **all 11 jobs on attempt 1**, including **55 Safari/iPhone tests without
+retries or flaky results**. No failed or pending checks remained. Application
+runtime `306a796`, the active host alert schedule and existing follow-up scope
+are unchanged by this documentation verification. See the
+[detailed merge, publication and CI evidence](hosted-test.md#pr-988-merge-publication-and-final-ci-verification).
+
 ## December 11, 2026: Cloudflare operational email alerts activated
 
 Hosted TEST operational monitoring now sends through Cloudflare Email Service
