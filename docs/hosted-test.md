@@ -109,6 +109,29 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 11, 2026: PR #991 merge, publication and final CI verified
+
+[PR #991](https://github.com/scpeterson/CemeteryMapping/pull/991) merged at
+**17:17:13 UTC** as **`870cd1bfce13ba94420dabf13861d25dbc49f079`**, after all
+applicable documentation PR checks passed. It recorded the four dependency
+merges and their completed post-merge verification.
+
+The [Pages publication run](https://github.com/scpeterson/CemeteryMapping/actions/runs/48834536934)
+succeeded for that exact merge commit. Public readback confirmed **HTTP 200** and
+PR #991's updated dependency versions, merge/CI evidence and Safari/iPhone results
+in the [deployment record](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#december-11-2026-dependency-pr-merges-and-final-ci-verification)
+and [release status](https://scpeterson.github.io/CemeteryMapping/release-status.html).
+The deployment section anchor was also verified; publication success alone was
+not used as evidence of public accessibility.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48834539799)
+passed **all 11 jobs on attempt 1**, with no failed or pending checks. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48834539799/job/150157708525)
+reported **55 passed (2.7 minutes)**, with **no individual test retries or flaky
+results**. No workflow rerun was needed. These are documentation maintenance
+results; deployed application release `306a796`, active host alerts, business
+data, media and existing follow-up scope remain as previously recorded.
+
 ## December 11, 2026: dependency PR merges and final CI verification
 
 The remaining dependency PRs merged sequentially after their branches were
