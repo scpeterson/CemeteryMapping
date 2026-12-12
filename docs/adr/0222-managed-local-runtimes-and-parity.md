@@ -53,3 +53,18 @@ Hosted storage cleanup remains guarded by the existing encrypted retention
 policy. Separately reviewed old container images may be removed only after
 content-verified recovery archives, retaining current/four recent releases,
 manual rollback holds and all data volumes.
+
+## December 12, 2026: isolated DEV deployment checkout
+
+Deploy the package refresh in a dedicated DEV checkout with independent
+lockfile-installed dependencies, so local TEST can retain its captured source,
+frontend build and original dependency tree without a restart. DEV still uses
+working-tree/HMR source and the same managed runtime command and ports. Preserve
+the existing DEV database/authentication configuration and media location.
+Operate each LaunchAgent from its own checkout; retain an ignored pointer in the
+original checkout for discovery. Stop the active DEV agent before rollback to
+its retained original checkout. The stop-both dependency rule applies when the
+two services actually share a dependency tree. This deployment does not imply
+application revision parity or a fresh business-data audit. See the
+[operating procedure](../environment-consistency.md#isolated-dev-checkout-december-12-2026)
+and [verification evidence](../hosted-test.md#december-12-2026-dev-package-refresh-deployment).

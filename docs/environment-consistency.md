@@ -10,7 +10,16 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
-## Current verified release and parity: December 10, 2026
+## Current deployment scope: December 12, 2026
+
+DEV runs **0.4.0 / `ec6494c`** in an isolated checkout. Local TEST retains
+**`306a796`** with its original build time; hosted TEST was not redeployed and
+its last recorded release remains **`306a796`**. Application revisions therefore
+differ intentionally after the DEV-only rollout. No migration or data/media
+refresh ran, and no new complete parity audit is claimed. See the
+[DEV deployment evidence](hosted-test.md#december-12-2026-dev-package-refresh-deployment).
+
+## Historical verified release and parity: December 10, 2026
 
 All three environments run **0.4.0 / `306a796`**, migration **528**, with Node
 **24.24.0**. Application source/dependencies, schema, **83 business tables /
@@ -119,6 +128,37 @@ Local DEV and TEST currently share the local media directory. They have separate
 databases and users; a local TEST upload changes shared disk contents. Use a
 separate `MEDIA_UPLOAD_DIR` populated from a verified copy when testing media
 mutations, or test with a disposable database/media copy. Hosted media is separate.
+
+## Isolated DEV checkout: December 12, 2026
+
+The active DEV checkout is
+`$HOME/.codex/worktrees/deploy-dev-ec6494/CemeteryMapping`; local TEST remains in
+the original application checkout. Each now has an independent `node_modules`.
+The shared-dependency stop-both rule above applies only when runtimes still share
+that dependency tree. The media directory remains shared; database and identity
+settings remain environment-specific. Point the parity verifier's DEV `source`
+at the active DEV checkout before a future source comparison.
+
+Run DEV management commands from the active checkout:
+
+```bash
+cd "$HOME/.codex/worktrees/deploy-dev-ec6494/CemeteryMapping"
+npm run local:runtime -- status dev
+```
+
+For future DEV updates, stop its active agent before changing its source or
+installing dependencies, then prepare metadata and start it from the same
+checkout. Do not remove or relocate an active service checkout. The original
+checkout's ignored `.runtime/dev/active-deployment.json` records the location;
+private verification evidence is in the active checkout's
+`.runtime/dev/deployment-verification.json`.
+
+To roll back this deployment, stop DEV from the active checkout first, then
+start DEV from the retained original checkout and run `status dev` there.
+That checkout retains its previous source, dependencies and prepared release.
+Never start both DEV agents together; they use the same API/web ports. Local
+TEST needs no restart for this rollback. A rollback changes code only, without
+restoring databases or media.
 
 ## Read-only parity verification
 
