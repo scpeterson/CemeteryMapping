@@ -109,6 +109,34 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 12, 2026: compatible package refresh
+
+Update Lucide React **1.85.0 → 1.91.0**, exactly pinned MapLibre GL
+**6.21.0 → 6.22.0**, Playwright **1.65.2 → 1.66.0**, ESLint
+**10.16.0 → 10.17.0**, and Node 24 types **24.19.4 → 24.19.5**.
+The lockfile includes the corresponding ESLint scope/type dependency changes.
+Keep TypeScript **6.0.3**: typescript-eslint 8.75.0 requires TypeScript below
+6.1, so the TypeScript 7 upgrade remains deferred. Node types stay on major 24
+to match the supported runtime.
+
+The Safari/iPhone image moves together with Playwright to
+`mcr.microsoft.com/playwright:v1.66.0-noble`, pinned to the registry-verified
+manifest digest
+`sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe`.
+Keep the Node 24.24.0 preflight, two workers, existing assertions and zero retries.
+The test inventory remains **55 tests: 30 Safari and 25 iPhone**.
+
+MapLibre supplies upstream rendering and bounds fixes; optional new fog/terrain
+features are not enabled. Existing application workflows and both ExcelJS
+importers are retained. No new retry behavior is enabled from Playwright 1.66.
+The full npm audit on December 12 reports **zero vulnerabilities**.
+
+Local verification passes lint, server/script tests, the TEST build and the
+production bundle budget. CI and browser verification evidence is recorded in
+the associated pull request before merge. This source refresh does not deploy
+application runtimes or alter environment data. The physical-phone acceptance
+check remains deferred.
+
 ## Safari/iPhone CI container and timing verification
 
 The Safari/iPhone CI job now uses the official Playwright **1.65.2 noble** image,

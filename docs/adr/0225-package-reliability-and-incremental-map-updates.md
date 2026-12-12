@@ -26,6 +26,16 @@ chain. These are not six independent root causes. Do not force npm's suggested
 ExcelJS downgrade or replace old transitive majors without importer compatibility
 validation. Continue reevaluation under ADR 0210.
 
+## December 12 maintenance refresh
+
+The [compatible package refresh](../hosted-test.md#december-12-2026-compatible-package-refresh)
+supersedes the initial package versions above: MapLibre 6.22.0, Playwright 1.66.0,
+ESLint 10.17.0 and Node types 24.19.5, alongside Lucide React 1.91.0.
+TypeScript stays at 6.0.3 because the current typescript-eslint peer range excludes
+TypeScript 7. The ExcelJS overrides and importer behavior remain unchanged; the
+current full npm audit has zero vulnerabilities, superseding the initial audit
+findings above. Deployment is separate from this source maintenance.
+
 ## Connection and Safari behavior
 
 Use Auth0's stable `network_error` and `timeout` codes to present retry/connection

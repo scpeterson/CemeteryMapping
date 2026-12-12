@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { verifyPlaywrightContainer, verifyNodeVersion } from './check-playwright-container.mjs';
 
-const version = '1.65.2';
+const version = '1.66.0';
+const differentVersion = '0.0.0';
 const metadata = { driverVersion: version, dockerImageName: `mcr.microsoft.com/playwright:v${version}-noble` };
 
 test('container preflight accepts the exact locked and installed Playwright version', () => {
@@ -12,9 +13,9 @@ test('container preflight accepts the exact locked and installed Playwright vers
 test('container preflight rejects missing metadata, package drift and a different image', () => {
   for (const [info, locked, installed] of [
     [undefined, version, version],
-    [metadata, '1.66.0', version],
-    [metadata, version, '1.66.0'],
-    [{ ...metadata, driverVersion: '1.66.0' }, version, version],
+    [metadata, differentVersion, version],
+    [metadata, version, differentVersion],
+    [{ ...metadata, driverVersion: differentVersion }, version, version],
     [{ ...metadata, dockerImageName: 'mcr.microsoft.com/playwright:latest' }, version, version],
     [{}, undefined, undefined],
   ]) assert.throws(() => verifyPlaywrightContainer(info, locked, installed), /container\/package mismatch/);
