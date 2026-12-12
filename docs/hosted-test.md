@@ -12,7 +12,9 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared)
 distinguishes merged source, runtime revision and documentation publication.
 
-Hosted TEST, DEV and local TEST run **0.4.0 / `306a796`**, migration **528**,
+DEV now runs **0.4.0 / `ec6494c`**; see the
+[December 12 DEV deployment](#december-12-2026-dev-package-refresh-deployment).
+Hosted TEST and local TEST retain **0.4.0 / `306a796`**, migration **528**,
 with the staged [browser security headers](browser-security.md) deployed. Hosted
 HSTS starts at five minutes; local HTTP omits HSTS. Node **24.24.0**, hosted nginx
 **1.30.9**, cloudflared **2026.12.0** and kernel **6.8.0-155-generic** are retained.
@@ -108,6 +110,47 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 12, 2026: DEV package refresh deployment
+
+Deploy [PR #994](https://github.com/scpeterson/CemeteryMapping/pull/994) merge
+**`ec6494c07e482a7c1f6ef67802b0eae869258721`** to DEV only. Runtime version is
+**0.4.0**, built **2026-12-12T14:25:56.413Z (9:25:56 AM EST)** with Node 24.24.0.
+The DEV build and lockfile dependency installation passed. The API and frontend
+run under the managed LaunchAgent at their existing ports, **3001 / 5173**.
+
+Because the previous checkout shared dependencies with local TEST, DEV now uses
+its own checkout at `$HOME/.codex/worktrees/deploy-dev-ec6494/CemeteryMapping`.
+Preserve this directory while its LaunchAgent is installed. Run DEV
+`local:runtime` commands there; the old checkout's DEV agent is stopped.
+The original checkout's ignored `.runtime/dev/active-deployment.json` points to
+the active checkout and private verification report. Preserve DEV's original
+Auth0 profile, frontend configuration and database override; the existing media
+directory is linked rather than copied. See the
+[operating and rollback procedure](environment-consistency.md#isolated-dev-checkout-december-12-2026).
+
+Verification at **14:26:58 UTC (9:26:58 AM EST)** confirmed:
+
+- Health is **ok**, environment **DEV**, database **cemetery_mapping_dev**;
+  commit and build time match the prepared release. Anonymous `/api/me` returns **401**.
+- Signed-in Chrome displays the expected release, **3 cemeteries / 784 results**.
+  Selecting G-1 zooms the rendered map and loads record/ownership details.
+  Its primary photo opens successfully at original size and closes normally.
+- Local TEST health remains **ok** with its original commit and build time;
+  its processes were not restarted. Hosted TEST was not redeployed.
+- No schema migration, business-data synchronization or media replacement ran.
+  This is a DEV deployment verification, not a new three-environment parity audit.
+
+PR #994's [post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48984721920)
+passed **all 11 jobs on attempt 1**. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/48984721920/job/150665517217)
+verified Playwright **1.66.0 / Node 24.24.0**, then passed **55 tests (30 Safari /
+25 iPhone)** in **3.0 minutes**, without test retries, flaky results or job reruns.
+Its [Pages deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/48984720964)
+succeeded. Public readback returned **HTTP 200** and expected updated content for
+`hosted-test.html`, `release-status.html`, `adr/0181-parallel-ci.html` and
+`adr/0225-package-reliability-and-incremental-map-updates.html`.
+The deferred physical-phone acceptance check remains outstanding.
 
 ## December 12, 2026: compatible package refresh
 

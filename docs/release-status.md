@@ -3,6 +3,23 @@
 
 # Release status and deployment checks
 
+## December 12, 2026: package refresh deployed to DEV
+
+DEV now runs **0.4.0 / `ec6494c`** from [PR #994](https://github.com/scpeterson/CemeteryMapping/pull/994),
+built **14:25:56 UTC (9:25:56 AM EST)**. Health and release metadata match;
+anonymous identity requests return **401**. Signed-in Chrome verification passed:
+**3 cemeteries / 784 results**, map selection, G-1 details and its original photo.
+DEV uses an isolated checkout/dependency tree; local TEST was not restarted and
+retains **`306a796`**. Hosted TEST was not redeployed. No schema migration or
+business-data/media refresh was performed. See the
+[deployment evidence and operating location](hosted-test.md#december-12-2026-dev-package-refresh-deployment).
+
+PR #994's [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/48984721920)
+passed all **11 jobs on attempt 1**, including **55 Safari/iPhone tests without
+retries or flaky results**. Its [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/48984720964)
+succeeded; all four updated documentation pages returned HTTP 200 with expected
+content. This documentation update does not redeploy either TEST environment.
+
 ## December 12, 2026: compatible package refresh
 
 Refresh Lucide React to **1.91.0**, MapLibre GL to pinned **6.22.0**,
