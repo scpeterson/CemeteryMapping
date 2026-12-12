@@ -131,9 +131,14 @@ features are not enabled. Existing application workflows and both ExcelJS
 importers are retained. No new retry behavior is enabled from Playwright 1.66.
 The full npm audit on December 12 reports **zero vulnerabilities**.
 
-Local verification passes lint, server/script tests, the TEST build and the
-production bundle budget. CI and browser verification evidence is recorded in
-the associated pull request before merge. This source refresh does not deploy
+Local verification passes lint, server/script tests, deployment-tool tests
+(with the expected unavailable-restic skip), the TEST build, the production
+bundle budget, actionlint and documentation checks. A clean isolated WebKit run
+passes **55/55 tests without retries**; targeted Chromium map/header coverage
+passes **22/22**. An earlier overlapping local runner invocation disturbed trace
+artifacts; the clean runs use sequential fixture servers. Final CI evidence is
+recorded in [PR #994](https://github.com/scpeterson/CemeteryMapping/pull/994)
+before merge. This source refresh does not deploy
 application runtimes or alter environment data. The physical-phone acceptance
 check remains deferred.
 
