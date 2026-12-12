@@ -58,9 +58,9 @@ to restore serial CI. No database migration or application restart is needed.
 
 ## Safari/iPhone container update — December 11, 2026
 
-Run only `browser_webkit` in the official Playwright **1.65.2 noble** image,
+Run only `browser_webkit` in the official Playwright **1.66.0 noble** image,
 pinned by immutable manifest digest
-`sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5`.
+`sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe`.
 The host runner is Ubuntu 24.04; `actions/setup-node` still selects Node 24.24.0 inside
 the container. Browsers and Linux libraries are baked into the image. Use
 `/ms-playwright`, disable browser downloads and remove this job's browser cache

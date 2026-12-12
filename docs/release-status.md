@@ -3,6 +3,16 @@
 
 # Release status and deployment checks
 
+## December 12, 2026: compatible package refresh
+
+Refresh Lucide React to **1.91.0**, MapLibre GL to pinned **6.22.0**,
+Playwright and its pinned CI image to **1.66.0**, ESLint to **10.17.0** and
+Node 24 types to **24.19.5**. Keep TypeScript **6.0.3** for the current lint
+integration. The full npm audit reports zero vulnerabilities. Safari/iPhone
+coverage remains 55 tests with zero retries. See the
+[package decisions and verification scope](hosted-test.md#december-12-2026-compatible-package-refresh).
+Application deployments and data remain as previously recorded.
+
 ## December 11, 2026: pinned Safari/iPhone CI container verified
 
 [PR #993](https://github.com/scpeterson/CemeteryMapping/pull/993) moves the
