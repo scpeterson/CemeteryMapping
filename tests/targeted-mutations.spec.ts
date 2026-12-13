@@ -6,7 +6,10 @@ import { marker } from "./fixtures/overview";
 
 test("targeted marker, lot and evidence mutations update local records without map or detail refresh", async ({ page }) => {
   await fixture(page);
+  // Initial notice loading is independent of the five targeted mutations below.
+  const noticeLoaded = page.waitForResponse(response => new URL(response.url()).pathname === "/api/maintenance-notices" && response.ok());
   await page.goto("/");
+  await noticeLoaded;
   await expect(page.locator(".result-card")).toHaveCount(2);
   const requests: string[] = [];
   page.on("request", (request) => { if (new URL(request.url()).pathname.startsWith("/api/")) requests.push(`${request.method()} ${new URL(request.url()).pathname}`); });
