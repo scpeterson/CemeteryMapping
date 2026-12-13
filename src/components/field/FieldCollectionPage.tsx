@@ -1,3 +1,4 @@
+import {SystemMaintenanceNotices} from "../SystemMaintenanceNotices";
 import { fetchCurrentUser } from "../../api/cemeteryApi";
 import { useEffect, useRef, useState } from "react";
 import type { CurrentUser } from "../../types";
@@ -105,6 +106,7 @@ export function FieldCollectionPage(){
   const pending=(workspace?.operations.filter(unfinished).length??0)+(workspace?.photos.filter(unfinished).length??0);
   const choices=chosen&&!cemeteries.some(c=>c.id===chosen.id)?[chosen,...cemeteries]:cemeteries;
   return <main className="field-workspace">
+    {user&&online&&<SystemMaintenanceNotices/>}
     <header><h1>Field collection</h1><p>Download records before your visit, save work on this device, and synchronize when connected.</p><a href="/">Return to cemetery map</a></header>
     <Notice>{online?"Connection available":"Offline — use your downloaded records"}</Notice>
     {error&&<Notice tone="error">{error}</Notice>}{message&&<Notice tone="success">{message}</Notice>}

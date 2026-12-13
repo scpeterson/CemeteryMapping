@@ -73,7 +73,9 @@ browsers. When upgrading Playwright, update the image tag and registry-verified
 digest alongside the package lock. Refresh a vendor-rebuilt digest through a
 reviewed PR and repeat CI even when the Playwright version is unchanged.
 
-Coverage remains the same **30 Safari + 25 iPhone tests**, two workers, existing
+The container migration preserved **30 Safari + 25 iPhone tests**. ADR 0231 adds
+three maintenance-window regressions to each project, for **33 Safari + 28 iPhone
+tests (61 total)**. Retain two workers, existing
 fixture server, assertions, retry policy and failure traces/artifact retention.
 The complete pre/post test inventories match by project, file, line and title.
 The iPhone project is WebKit device emulation; physical-phone acceptance remains

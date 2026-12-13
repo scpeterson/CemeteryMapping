@@ -150,3 +150,5 @@
 .cemetery-rules-summary { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: var(--space-4); }
 .cemetery-rules-panel label { display: grid; gap: var(--space-2); margin-block: var(--space-3); }
 .cemetery-rules-panel input, .cemetery-rules-panel textarea, .cemetery-rules-panel select { width: 100%; min-width: 0; box-sizing: border-box; }
+
+.application-workspace:has(> .system-maintenance-notices) { grid-template-rows: auto auto minmax(0, 1fr); }

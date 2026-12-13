@@ -21,3 +21,11 @@
 .access-request-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .access-request-card { border-top: 1px solid var(--panel-border); padding: var(--space-4) 0; overflow-wrap: anywhere; }
 .access-request-reason { white-space: pre-wrap; }
+
+.system-maintenance-notices { background: #fff2cf; color: #392d09; border-bottom: 2px solid #9d7214; padding: .75rem 1rem; overflow-wrap: anywhere; }
+.system-maintenance-notices section + section { border-top: 1px solid #9d7214; margin-top: .5rem; padding-top: .5rem; }
+.system-maintenance-notices p { margin: .3rem 0; white-space: pre-wrap; }
+.maintenance-window-card { border-top: 1px solid var(--panel-border); padding: 1rem 0; overflow-wrap: anywhere; }
+.maintenance-window-purpose { white-space: pre-wrap; }
+
+.system-maintenance-notices { flex-shrink: 0; max-height: 30dvh; overflow-y: auto; }

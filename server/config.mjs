@@ -1,3 +1,4 @@
+import {loadMaintenanceEmailConfig} from './maintenanceEmail.mjs';
 import { loadCloudflareAccessConfig } from "./cloudflareAccess.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -86,6 +87,7 @@ export function loadApiConfig() {
       },
     },
     cloudflareAccess: loadCloudflareAccessConfig(process.env, appEnv),
+    maintenanceEmail: loadMaintenanceEmailConfig(process.env, appEnv),
     accessRequests: {
       // Hosted environments fail closed unless a real widget is configured.
       required: turnstileRequired,

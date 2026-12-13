@@ -25,6 +25,7 @@ import type {
   SaveHeadstoneCreateInput,
 } from "./types";
 
+const SystemMaintenanceNotices = lazy(() => import("./components/SystemMaintenanceNotices").then(module => ({default:module.SystemMaintenanceNotices})));
 const UserProfilePanel = lazy(() => import("./components/UserProfilePanel").then(module => ({ default: module.UserProfilePanel })));
 const AdminPanel = lazy(() => import("./components/AdminPanel").then((module) => ({ default: module.AdminPanel })));
 const ReportsPanel = lazy(() => import("./components/ReportsPanel").then((module) => ({ default: module.ReportsPanel })));
@@ -233,6 +234,7 @@ export default function App() {
   return (
     <ConfirmationProvider>
       <div className="application-workspace">
+        {currentUser ? <Suspense fallback={null}><SystemMaintenanceNotices/></Suspense> : null}
         <ApplicationHeader
           cemeteryScopeLabel={cemeteryScopeLabel}
           cemeteries={cemeteries}
