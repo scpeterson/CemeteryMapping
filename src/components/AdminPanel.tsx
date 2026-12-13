@@ -17,6 +17,7 @@ import { useSourcePeopleAdministration } from "./admin/useSourcePeopleAdministra
 // Keep the small record editors with the lazy admin shell for shared compression.
 import { RecordsAdminTab } from "./admin/RecordsAdminTab";
 import { LookupAdminTab } from "./admin/LookupAdminTab";
+const MaintenanceWindowsAdminTab = lazy(() => import("./admin/MaintenanceWindowsAdminTab").then(module => ({default:module.MaintenanceWindowsAdminTab})));
 const PoliciesAdminTab = lazy(() => import("./admin/PoliciesAdminTab").then(module => ({default:module.PoliciesAdminTab})));
 const AuditAdminTab = lazy(() => import("./admin/events/AuditAdminTab").then((module) => ({ default: module.AuditAdminTab })));
 const SystemEventsAdminTab = lazy(() => import("./admin/events/SystemEventsAdminTab").then((module) => ({ default: module.SystemEventsAdminTab })));
@@ -349,6 +350,7 @@ export function AdminPanel({ currentUser, onClose, onLookupsChanged }: AdminPane
             <BookOpenText size={16} aria-hidden="true" />
             <span>Source People</span>
           </button> : null}
+          {canUseSystemAdminTabs ? <button type="button" aria-current={activeTab === "maintenanceWindows" ? "page" : undefined} className={activeTab === "maintenanceWindows" ? "is-active" : undefined} onClick={() => setActiveTab("maintenanceWindows")}><Activity size={16} aria-hidden="true"/><span>Maintenance windows</span></button> : null}
           {canUseSystemAdminTabs ? <button
             type="button"
             aria-current={activeTab === "audit" ? "page" : undefined}
@@ -373,7 +375,7 @@ export function AdminPanel({ currentUser, onClose, onLookupsChanged }: AdminPane
 
         <div className="admin-content">
           <Suspense fallback={<p className="admin-message">Loading admin workflow…</p>}>
-            {activeTab === "users" && canManageUsers ? (
+            {activeTab === "maintenanceWindows" && canUseSystemAdminTabs ? (<MaintenanceWindowsAdminTab/>) : activeTab === "users" && canManageUsers ? (
               <UsersAdminTab cemeteryRecords={cemeteryRecords} />
             ) : activeTab === "policies" && canUseBulkTools ? (
               <PoliciesAdminTab systemAdmin={canUseSystemAdminTabs} hasAccount={Boolean(currentUser.id)}/>

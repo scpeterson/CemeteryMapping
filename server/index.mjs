@@ -1,3 +1,5 @@
+import {registerMaintenanceWindowRoutes} from './routes/maintenanceWindowRoutes.mjs';
+import {startMaintenanceNotificationWorker} from './maintenanceEmail.mjs';
 import { startCloudflareAccessSyncWorker } from "./cloudflareAccessSync.mjs";
 import { registerCemeteryRulesRoutes } from "./routes/cemeteryRulesRoutes.mjs";
 import { getHeadstoneOverview } from "./markerOverviewRepository.mjs";
@@ -125,6 +127,7 @@ export function createApp(config, pool) {
   registerFieldCollectionRoutes(app, { pool, requirePowerUser, express });
   app.use(express.json());
   registerMaintenanceTaskRoutes(app, { pool, requirePowerUser });
+  registerMaintenanceWindowRoutes(app, {pool,requireReader,requireAdmin,emailConfig:config.maintenanceEmail});
   registerRecordExportRoutes(app, { pool, requireReader });
   registerRecordRecoveryRoutes(app, { pool, requireCemeteryAdmin });
   registerCemeteryMembershipRoutes(app, { pool, requireCemeteryAdmin, auth0ManagementClient });
@@ -190,8 +193,9 @@ export async function startServer(config = loadApiConfig(), pool = new Pool(conf
   }
   console.log(`Cemetery API listening on http://127.0.0.1:${server.address().port} (${config.appEnv.toUpperCase()})`);
   const stopWorker = startCloudflareAccessSyncWorker(pool, config.cloudflareAccess);
+  const stopMaintenanceWorker = startMaintenanceNotificationWorker(pool, config.maintenanceEmail);
   const stop = createGracefulShutdown(server, pool);
-  const shutdown = () => stopWorker().then(stop).finally(() => {
+  const shutdown = () => Promise.all([stopWorker(), stopMaintenanceWorker()]).then(stop).finally(() => {
     process.off("SIGINT", onSignal);
     process.off("SIGTERM", onSignal);
   });

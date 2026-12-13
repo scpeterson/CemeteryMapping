@@ -1,3 +1,4 @@
+import {SystemMaintenanceNotices} from "./components/SystemMaintenanceNotices";
 import { lazy, Suspense } from "react";
 import { isAuth0Enabled } from "./config/environment";
 
@@ -16,7 +17,7 @@ export function ApplicationRoot() {
   if (path === "/request-access") {
     return <Suspense fallback={pending}><RequestAccessPage /></Suspense>;
   }
-  const application = <Suspense fallback={pending}>{path==="/exports"?<ExportRecordsPage/>:path==="/tasks"?<MaintenanceTasksPage/>:<App />}</Suspense>;
+  const application = <>{(path==="/exports"||path==="/tasks")&&<SystemMaintenanceNotices/>}<Suspense fallback={pending}>{path==="/exports"?<ExportRecordsPage/>:path==="/tasks"?<MaintenanceTasksPage/>:<App />}</Suspense></>;
   if (!isAuth0Enabled) return application;
   return <Suspense fallback={pending}><Auth0AppProvider>{application}</Auth0AppProvider></Suspense>;
 }

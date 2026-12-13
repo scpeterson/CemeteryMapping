@@ -1,4 +1,4 @@
-export const requiredSchemaChangeset = "528-cloudflare-access-sync";
+export const requiredSchemaChangeset = "529-system-maintenance-windows";
 
 export async function assertCurrentSchema(pool) {
   let result;

@@ -1,0 +1,11 @@
+import {validateUuid} from '../inputValidation.mjs';
+import {validateExpectedVersion} from '../recordVersions.mjs';
+import {listMaintenanceWindows,saveMaintenanceWindow,validateMaintenanceWindow,queueMaintenanceNotification,retryMaintenanceNotification} from '../maintenanceWindows.mjs';
+export function registerMaintenanceWindowRoutes(app,{pool,requireReader,requireAdmin,emailConfig}){
+ app.get('/api/maintenance-notices',requireReader,async(req,res,next)=>{res.set('Cache-Control','no-store');try{res.json(await listMaintenanceWindows(pool,{publicNotice:true}));}catch(e){next(e);}});
+ app.get('/api/admin/maintenance-windows',requireAdmin,async(req,res,next)=>{res.set('Cache-Control','no-store');try{res.json({windows:await listMaintenanceWindows(pool),emailEnabled:Boolean(emailConfig?.enabled)});}catch(e){next(e);}});
+ app.post('/api/admin/maintenance-windows',requireAdmin,async(req,res,next)=>{try{res.status(201).json(await saveMaintenanceWindow(pool,null,validateMaintenanceWindow(req.body),req.user));}catch(e){next(e);}});
+ app.put('/api/admin/maintenance-windows/:id',requireAdmin,async(req,res,next)=>{try{const result=await saveMaintenanceWindow(pool,validateUuid(req.params.id,'Window'),validateMaintenanceWindow(req.body,{editing:true}),req.user);if(!result)return res.status(404).json({error:'Maintenance window not found.'});res.json(result);}catch(e){next(e);}});
+ app.post('/api/admin/maintenance-windows/:id/notify',requireAdmin,async(req,res,next)=>{try{if(!emailConfig?.enabled)return res.status(503).json({error:'Maintenance email is not configured. The scheduled in-app notice remains available.'});const result=await queueMaintenanceNotification(pool,validateUuid(req.params.id,'Window'),validateExpectedVersion(req.body?.expectedVersion),req.user);if(!result)return res.status(404).json({error:'Maintenance window not found.'});res.status(202).json(result);}catch(e){next(e);}});
+ app.post('/api/admin/maintenance-notifications/:id/retry',requireAdmin,async(req,res,next)=>{try{if(!emailConfig?.enabled)return res.status(503).json({error:'Maintenance email is not configured.'});res.json(await retryMaintenanceNotification(pool,validateUuid(req.params.id,'Notification'),req.user));}catch(e){next(e);}});
+}

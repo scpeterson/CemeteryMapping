@@ -223,6 +223,11 @@ checks. Different build timestamps are expected; verify that revision IDs and
 release manifests describe the intended release. Quiesce writers for a decisive
 comparison; snapshots across three databases are not one global transaction.
 
+System maintenance schedules and notification receipts are environment-specific:
+exclude `system_maintenance_windows`, `maintenance_notification_batches` and
+`maintenance_notification_deliveries` from cemetery business-data synchronization.
+Never copy a TEST announcement or email receipt into another environment.
+
 ## Controlled DEV-to-TEST refresh
 
 1. Record exact application revisions, schema status, extension versions, media

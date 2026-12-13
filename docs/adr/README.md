@@ -415,3 +415,5 @@ For real cemetery data imports, see ADR 0007 and ADR 0008 before running import 
 - [ADR 0226: Fix ExcelJS archive dependencies while preserving XLSX importers](0226-exceljs-archive-dependency-fixes.md)
 
 - [ADR 0227 — Cloudflare Access synchronization](0227-cloudflare-access-synchronization.md)
+
+- [0231: System maintenance windows and user notifications](0231-system-maintenance-windows.md)
