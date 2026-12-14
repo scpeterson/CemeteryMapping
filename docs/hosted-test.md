@@ -186,7 +186,9 @@ synthetic condition (success above 0) fired while the site stayed up; the normal
 threshold and rule name were then restored. The saved email channel contains
 both verified operational recipients. The backup inbox receipt is confirmed;
 primary Gmail receipt remains pending investigation after the operator checked
-All Mail and Spam. A bounded primary-only synthetic retry is being evaluated. Check/alert configuration
+All Mail and Spam. A separate primary-only synthetic retry also fired, and its forced condition
+was stopped. Inbox receipt for that retry and removal of its temporary rule/
+channel remain pending operator confirmation. Check/alert configuration
 alone is not proof of delivery to both inboxes.
 
 The controlled ordinary user completed fresh gateway/application login before
