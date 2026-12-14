@@ -12,12 +12,14 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.4.0 / `e3be2c1`**, migration **529**,
+DEV, local TEST and hosted TEST now run **0.4.0 / `e57ae73`**, migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 14 deployment and security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
-for current parity, recovery, external monitoring and access-lifecycle results.
+[December 14 Overview deployment](#december-14-2026-recorded-person-status-in-overview-deployed)
+for current application verification, and the earlier
+[security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
+for parity, recovery, external monitoring and access-lifecycle results.
 
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
@@ -107,6 +109,54 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 14, 2026: recorded person status in Overview deployed
+
+[PR #1005](https://github.com/scpeterson/CemeteryMapping/pull/1005) merged at
+**3:14:25 p.m. Eastern (20:14:25 UTC)** as
+**`e57ae7304006d27e638b68dd2017a7b51b016a6b`**, version **0.4.0**.
+DEV and both TEST environments now run this revision. This supersedes the
+application revision in the earlier security deployment record; its security
+settings remain in effect.
+
+| Environment | Build time (UTC) | Verification |
+| --- | --- | --- |
+| DEV | `2026-12-14T20:14:38.973Z` | Managed runtime healthy; anonymous identity 401; signed-in G-15 Overview passed. |
+| Local TEST | `2026-12-14T20:19:50.403Z` | Managed runtime healthy; anonymous identity 401; signed-in G-15 Overview passed. |
+| Hosted TEST | `2026-12-14T20:19:59Z` | Guarded release health/Auth0 checks passed; signed-in G-15 Overview passed. |
+
+The Overview heading is now **People associated with this grave**. In each
+signed-in environment, G-15 (record G-015) displayed Lynnette as **Buried here**
+and Arshad as **Pre-need inscription**, retaining their recorded dates. Labels
+use the recorded burial/inscription classification, not the presence or absence
+of a death date. Memorial-only entries retain their classification label and
+missing classifications are explicitly unrecorded. The lightweight marker
+Overview response also carries classification; a read-only live DEV query
+verified the interred and pre-need values for TLC-HS-0578.
+
+Local validation passed lint, TEST build, four repository tests, ten Overview
+browser tests, a focused linked-marker classification check and the real
+PostgreSQL integration test using temporary tables and rollback. Coverage
+explicitly verifies that an interred entry without a death date and a pre-need
+entry with a death date retain their recorded classifications. The initial PR
+CI identified a missing classification column in the integration fixture; the
+fixture was corrected and all applicable final-head checks passed before merge.
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49382314159)
+passed on **attempt 1**: **10 applicable jobs succeeded**, with documentation
+validation correctly skipped for this application-only change. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49382314159/job/151984139962)
+reported **61 passed in 2.4 minutes without retries or flaky results**. Both TEST
+deployments waited for this final CI success; DEV was deployed after merge and
+passing PR checks.
+
+The hosted rollout verified **234 runtime files**, observed **zero API restarts**,
+and passed account/media preservation checks. Recovery material is retained at
+`/srv/nhcemeteries/backups/20261214T201959Z-e57ae7304006-9e9dd31a`.
+Environment-specific private settings and accounts were preserved. No schema
+migration, business-data synchronization or media replacement ran. The three
+environments share the application revision; this deployment verification does
+not claim a new full business-data/media parity audit.
 
 ## December 14, 2026: security follow-up deployment and isolated recovery
 
