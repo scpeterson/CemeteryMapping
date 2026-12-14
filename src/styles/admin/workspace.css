@@ -442,3 +442,57 @@
   align-items: center;
 }
 
+
+/* Keep the maintenance editor separate from its saved-window controls. */
+.maintenance-window-admin,
+.admin-form.maintenance-window-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.maintenance-window-form h3,
+.maintenance-window-schedule p,
+.maintenance-window-list-heading h3 {
+  margin: 0;
+}
+
+.maintenance-window-schedule {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #d9e0d5;
+  border-radius: var(--radius-sm);
+}
+
+.maintenance-window-schedule legend {
+  padding: 0 6px;
+  font-weight: 760;
+}
+
+.maintenance-window-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+
+.maintenance-window-form .admin-form-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.maintenance-window-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid #e0e7dc;
+}
+
+.maintenance-window-list-heading .admin-form-actions {
+  flex-wrap: wrap;
+}

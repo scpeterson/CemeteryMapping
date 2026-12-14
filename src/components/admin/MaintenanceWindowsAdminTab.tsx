@@ -15,7 +15,7 @@ export function MaintenanceWindowsAdminTab(){
  return <section className="maintenance-window-admin"><h2>System maintenance windows</h2><p>Schedule application downtime and explain its purpose. Drafts are private. Scheduled windows appear to signed-in users; email is sent only when you choose Send notification.</p>
  {error&&<Notice tone="error">{error}</Notice>}{message&&<Notice tone="success">{message}</Notice>}
  {!emailEnabled&&<Notice>Maintenance email is not configured. You can still schedule in-app notices.</Notice>}
- <form className="admin-form" onSubmit={e=>{e.preventDefault();void act(async()=>{
+ <form className="admin-form maintenance-window-form" onSubmit={e=>{e.preventDefault();void act(async()=>{
   const start=new Date(form.startsAt),end=new Date(form.endsAt);
   if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||localTime(start.toISOString())!==form.startsAt||localTime(end.toISOString())!==form.endsAt)throw new Error('Choose valid local times. A clock-change gap cannot be scheduled.');
   const input:MaintenanceWindowInput={...form,timeZone,startsAt:start.toISOString(),endsAt:end.toISOString(),expectedVersion:editing?.version};
@@ -24,13 +24,14 @@ export function MaintenanceWindowsAdminTab(){
  <h3>{editing?'Edit maintenance window':'New maintenance window'}</h3>
  <label>Title<input required maxLength={160} disabled={busy} value={form.title} onChange={e=>setForm(current=>({...current,title:e.target.value}))}/></label>
  <label>Purpose<textarea required maxLength={4000} disabled={busy} value={form.purpose} onChange={e=>setForm(current=>({...current,purpose:e.target.value}))}/></label>
- <p>Enter start and end in your time zone: <strong>{timeZone}</strong>. Notices and email display this zone explicitly.</p>
- <label>Start<input required type="datetime-local" disabled={busy} value={form.startsAt} onChange={e=>setForm(current=>({...current,startsAt:e.target.value}))}/></label>
- <label>End<input required type="datetime-local" disabled={busy} value={form.endsAt} onChange={e=>setForm(current=>({...current,endsAt:e.target.value}))}/></label>
+ <fieldset className="maintenance-window-schedule"><legend>Schedule</legend><p id="maintenance-window-time-zone">Enter start and end in your time zone: <strong>{timeZone}</strong>. Notices and email display this zone explicitly.</p><div className="maintenance-window-dates">
+ <label>Start<input required aria-describedby="maintenance-window-time-zone" type="datetime-local" disabled={busy} value={form.startsAt} onChange={e=>setForm(current=>({...current,startsAt:e.target.value}))}/></label>
+ <label>End<input required aria-describedby="maintenance-window-time-zone" type="datetime-local" disabled={busy} value={form.endsAt} onChange={e=>setForm(current=>({...current,endsAt:e.target.value}))}/></label>
+ </div></fieldset>
  <label>Status<select aria-label="Status" disabled={busy} value={form.status} onChange={e=>setForm(current=>({...current,status:e.target.value as MaintenanceWindow['status']}))}><option value="draft">Draft</option><option value="scheduled">Scheduled — publish in-app notice</option>{editing&&<option value="cancelled">Cancelled — remove in-app notice</option>}</select></label>
  <div className="admin-form-actions"><button disabled={busy} type="submit">Save window</button>{editing&&<button disabled={busy} type="button" onClick={()=>{setEditing(undefined);setForm(empty());}}>Cancel editing</button>}</div>
  </form>
- <div className="admin-form-actions"><button type="button" disabled={busy} onClick={()=>void act(reload)}>Refresh windows and email status</button></div>
+ <div className="maintenance-window-list-heading"><h3>Saved windows and notifications</h3><div className="admin-form-actions"><button className="secondary-button" type="button" disabled={busy} onClick={()=>void act(reload)}>Refresh windows and email status</button></div></div>
  {windows.length===0&&<p>No maintenance windows.</p>}
  {windows.map(w=>{const batch=w.notifications?.find(n=>n.revision===w.revision);return <article className="maintenance-window-card" key={w.id}><h3>{w.title}</h3><p>{w.status} · {maintenanceSchedule(w)}</p><p className="maintenance-window-purpose">{w.purpose}</p><div className="admin-form-actions"><button type="button" disabled={busy} onClick={()=>edit(w)}>Edit {w.title}</button>
  <button type="button" disabled={busy||!emailEnabled||w.status==='draft'||Boolean(batch)||w.status==='scheduled'&&new Date(w.endsAt).getTime()<=now} onClick={()=>{
