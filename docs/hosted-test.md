@@ -284,6 +284,29 @@ instance, confirm both inboxes, then verify both normal configuration and cleare
 incident state; do not treat a save or an empty early alert list as delivery or
 recovery evidence.
 
+### PR #1002 merge, publication and final CI
+
+[PR #1002](https://github.com/scpeterson/CemeteryMapping/pull/1002) merged on
+December 14, 2026 at **2:24:57 p.m. Eastern (19:24:57 UTC)** as
+**`ebc22359f238b86150c1a174c57fd163eb28028c`**. This documentation-only merge
+records the combined-alert investigation and acceptance procedure; it did not
+redeploy the application or change data or monitoring settings.
+
+The exact-merge [final CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/49372250296)
+completed successfully: **all 11 jobs passed on attempt 1**. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49372250296/job/151948071924)
+reported **61 passed in 2.3 minutes, without retries or flaky results**. Browser
+jobs were skipped as expected in the documentation-only PR checks and ran in the
+full post-merge CI suite; these results describe that final suite.
+
+The exact-merge [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/49372247975)
+also succeeded. Publication readback verified successful HTTP responses from
+both the [deployment investigation section](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#december-14-combined-digitalocean-alert-investigation)
+and the [operational acceptance procedure](https://scpeterson.github.io/CemeteryMapping/operational-alerts.html#independent-digitalocean-outage-alert-acceptance).
+The published content includes the same-event receipt confirmation for both
+inboxes, temporary-rule cleanup and normal-monitoring restoration. The target
+section anchor and guide cross-link were present and accessible.
+
 ## December 12, 2026: DEV package refresh deployment
 
 Deploy [PR #994](https://github.com/scpeterson/CemeteryMapping/pull/994) merge
