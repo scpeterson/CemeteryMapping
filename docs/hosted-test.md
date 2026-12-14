@@ -307,6 +307,30 @@ The published content includes the same-event receipt confirmation for both
 inboxes, temporary-rule cleanup and normal-monitoring restoration. The target
 section anchor and guide cross-link were present and accessible.
 
+### PR #1003 merge, publication and final CI
+
+[PR #1003](https://github.com/scpeterson/CemeteryMapping/pull/1003) merged on
+December 14, 2026 at **2:34:48 p.m. Eastern (19:34:48 UTC)** as
+**`f6f35fbb795182ea61df1aabd3800ac7f9481f67`**. This documentation-only merge
+records PR #1002's merge, publication verification and final CI results. It did
+not redeploy the application or change business data or monitoring settings.
+
+The exact-merge [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/49374261439)
+succeeded. Publication readback returned HTTP 200 for the
+[published deployment record](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#pr-1002-merge-publication-and-final-ci),
+verified its section anchor, merge commit and CI link, and confirmed the published
+Safari/iPhone result text. The documentation was accessible with the added content.
+
+The exact-merge [final post-merge CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/49374264373)
+passed **all 11 jobs on attempt 1**. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49374264373/job/151955297706)
+reported **61 passed in 2.3 minutes, without retries or flaky results**. The
+longer overall run came from slow Ubuntu package-mirror downloads while fixture
+shard 3 installed Chromium operating-system dependencies. Installation eventually
+completed, its tests and cleanup passed, and the aggregate check succeeded;
+no workflow rerun was needed. These are full post-merge CI results; browser and
+database jobs were skipped as expected in the documentation-only PR checks.
+
 ## December 12, 2026: DEV package refresh deployment
 
 Deploy [PR #994](https://github.com/scpeterson/CemeteryMapping/pull/994) merge
