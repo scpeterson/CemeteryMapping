@@ -225,3 +225,34 @@ configuration.
 The December 14 normal daily backup completed at 03:38 UTC with exit code zero
 and matching fresh offsite verification; the operational probe reported no
 conditions. This closes the previously pending scheduled outcome-file check.
+
+
+## Independent DigitalOcean outage-alert acceptance
+
+The external Uptime rule is separate from the on-host Cloudflare email monitor.
+Use the retained four-region check for `/request-access`; normal settings are
+`do.uptime.probe_success < 1` for five minutes with four-hour unresolved reminders.
+Keep the verified administrator and backup contacts attached to the email channel.
+
+For a bounded delivery test, record the saved rule ID, metric, resource, threshold,
+evaluation period and notification channel before changing anything. A successful
+save does not demonstrate a firing event. Wait through the entire evaluation
+period and inspect **Insights → Alerts → All Alerts** for the labeled firing
+instance and its observed metric value. Only then ask the operator to confirm
+that the same event reached both inboxes, including spam folders. Separate
+single-recipient tests do not establish shared-channel delivery. Do not attribute
+a missing message to filtering without provider-event or delivery evidence.
+
+Restore the normal name, metric, threshold, evaluation period and channel after
+the bounded test, read them back, and verify the synthetic condition is no longer
+active. Leave the application available throughout; do not create a real outage
+or broaden gateway access as part of email verification.
+
+
+December 14 acceptance passed: a fresh uniquely labeled DigitalOcean firing
+instance with value 1 / threshold `> 0` reached both recipients through the same
+shared channel, as confirmed by the operator. The temporary rule was disabled
+and deleted, normal settings were read back, and no active alerts remained.
+The [investigation record](hosted-test.md#december-14-combined-digitalocean-alert-investigation)
+distinguishes observed asynchronous rule/event behavior from the unproven exact
+cause of the earlier missing message.
