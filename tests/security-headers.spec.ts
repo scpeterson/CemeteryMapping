@@ -1,24 +1,25 @@
 import { expect, test } from "@playwright/test";
 import { fixture } from "./fixtures/cemetery";
 
-test("frontend sends enforced framing protection and a separate report-only policy", async ({ request }) => {
+test("frontend enforces resource and framing protections", async ({ request }) => {
   const response = await request.get("/");
   const headers = response.headers();
-  expect(headers["content-security-policy"]).toBe("frame-ancestors 'self'; base-uri 'self'");
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect(headers["content-security-policy-report-only"]).toBeUndefined();
   expect(headers["x-frame-options"]).toBe("SAMEORIGIN");
-  expect(headers["content-security-policy-report-only"]).toContain("worker-src 'self' blob:");
+  expect(headers["content-security-policy"]).toContain("worker-src 'self' blob:");
   expect(headers["permissions-policy"]).toContain("geolocation=(self)");
   expect(headers["strict-transport-security"]).toBeUndefined();
 });
 
-test("same-origin frames work and resource CSP remains observational", async ({ page }) => {
+test("same-origin frames work and resource CSP blocks unlisted scripts", async ({ page }) => {
   await fixture(page);
   await page.goto("/tests/auth.html");
   await expect(page.getByRole("banner")).toBeVisible();
   await page.route("https://csp-probe.example.test/probe.js", route => route.fulfill({ contentType: "application/javascript", body: "document.documentElement.dataset.cspProbe = 'loaded'" }));
   await page.evaluate(() => {
     document.addEventListener("securitypolicyviolation", event => {
-      if (event.disposition === "report" && event.blockedURI.startsWith("https://csp-probe.example.test")) document.documentElement.dataset.cspReport = "observed";
+      if (event.disposition === "enforce" && event.blockedURI.startsWith("https://csp-probe.example.test")) document.documentElement.dataset.cspReport = "observed";
     });
     const script = document.createElement("script");
     script.src = "https://csp-probe.example.test/probe.js";
@@ -28,7 +29,7 @@ test("same-origin frames work and resource CSP remains observational", async ({ 
     iframe.src = "/tests/auth.html";
     document.body.append(iframe);
   });
-  await expect(page.locator("html")).toHaveAttribute("data-csp-probe", "loaded");
+  await expect(page.locator("html")).not.toHaveAttribute("data-csp-probe", "loaded");
   await expect(page.locator("html")).toHaveAttribute("data-csp-report", "observed");
   await expect(page.frameLocator('iframe[title="Same-origin preview"]').getByRole("banner")).toBeVisible();
 });

@@ -5,7 +5,24 @@ title: Browser security headers and MFA verification
 
 # Browser security headers and MFA verification
 
-## Staged browser policy
+## Browser resource policy promotion
+
+The December 14 follow-up promotes the reviewed resource policy to enforcement
+and increases hosted-only HSTS to one day (`max-age=86400`), without
+`includeSubDomains` or preload. Local HTTP omits HSTS. The implementation blocks
+unlisted scripts while retaining Auth0, Turnstile, map imagery/parcels, PDF/photo
+previews and same-origin/blob workers. Development retains Vite refresh and
+WebSocket allowances. Inline styles remain necessary for React/MapLibre;
+production scripts permit neither unsafe-inline nor unsafe-eval.
+
+Promotion checks cover actual nginx public/protected/error responses, blocked
+unlisted scripts, same-origin previews and cross-origin framing rejection.
+Live rollout evidence is recorded separately; candidate tests alone are not
+a claim of completed deployment. Roll back to the previous checked-in policy
+through the guarded release workflow if a legitimate resource is blocked.
+Browsers can retain the new host-only HSTS policy for one day.
+
+## Initial staged policy (December 10)
 
 The header implementation is deployed to DEV, local TEST and hosted TEST at
 **0.4.0 / `306a796`**. Actual HTTP/release and exact source/schema/business/media
