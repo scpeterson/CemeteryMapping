@@ -12,14 +12,16 @@ for (const visible of [false, true]) {
         { marker_id: "m", uuid: "g1", cemetery_id: "a", gravesite_id: "1" },
         { marker_id: "m", uuid: "g2", cemetery_id: "b", gravesite_id: "2" },
       ] };
-      if (sql.includes("FROM burials")) return { rows: [{ id: "b1", gravesite_uuid: "g1", first_name: "Alice", birth_date_text: "1901" }] };
+      if (sql.includes("FROM burials")) return { rows: [{ id: "b1", gravesite_uuid: "g1", first_name: "Alice", birth_date_text: "1901", record_status_code: "pre_need_inscription", record_status_label: "Pre-need inscription" }] };
       assert.deepEqual(values, [["g1"]]);
       return { rows: [{ id: "o1", gravesite_uuid: "g1", display_name: "Owner", full_address: "Private address" }] };
     } };
     const result = await getHeadstoneOverview(pool, "m", { canViewOwnership: (id) => visible && id === "a" });
     assert.equal(calls.length, visible ? 3 : 2);
     assert.equal(result[0].burials[0].person.birthDate, "1901");
-    assert.deepEqual(Object.keys(result[0].burials[0]).sort(), ["id", "person"]);
+    assert.equal(result[0].burials[0].recordStatusCode, "pre_need_inscription");
+    assert.equal(result[0].burials[0].recordStatusLabel, "Pre-need inscription");
+    assert.deepEqual(Object.keys(result[0].burials[0]).sort(), ["id", "person", "recordStatusCode", "recordStatusLabel"]);
     assert.equal(result[0].owners.length, visible ? 1 : 0);
     assert.deepEqual(result[1].owners, []);
     assert.ok(!JSON.stringify(result).includes("Private address"));

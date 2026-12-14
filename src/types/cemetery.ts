@@ -150,7 +150,7 @@ export type CemeterySearchMatch = SearchMatch | LotSearchMatch | MonumentSearchM
 export type GraveOverviewSummary = {
   id: string;
   cemeteryId: string;
-  burials: Pick<Burial, "id" | "person">[];
+  burials: Pick<Burial, "id" | "person" | "recordStatusCode" | "recordStatusLabel">[];
   owners: Pick<Owner, "id" | "displayName" | "firstName" | "lastName">[];
   currentOwnerIds: string[];
 };

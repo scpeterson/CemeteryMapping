@@ -16,7 +16,8 @@ test("marker overview respects active links, direct and inherited rights, and ce
       CREATE TEMP TABLE gravesites(id uuid, gravesite_id text, cemetery_id uuid, lot_uuid uuid, deleted_at timestamptz) ON COMMIT DROP;
       CREATE TEMP TABLE headstones(id uuid, gravesite_uuid uuid, deleted_at timestamptz) ON COMMIT DROP;
       CREATE TEMP TABLE headstone_gravesites(headstone_uuid uuid, gravesite_uuid uuid, deleted_at timestamptz) ON COMMIT DROP;
-      CREATE TEMP TABLE burials(id uuid, gravesite_uuid uuid, first_name text, last_name text, maiden_name text,
+      CREATE TEMP TABLE burial_record_status_types(id uuid, code text, label text) ON COMMIT DROP;
+      CREATE TEMP TABLE burials(id uuid, burial_record_status_type_id uuid, gravesite_uuid uuid, first_name text, last_name text, maiden_name text,
         name_prefix text, name_suffix text, given_name_status text, display_name text, full_name text,
         birth_date date, birth_date_text text, death_date date, death_date_text text, burial_date date, deleted_at timestamptz) ON COMMIT DROP;
       CREATE TEMP TABLE owners(id uuid, gravesite_uuid uuid, owner text, co_owner text, sale_date date, created_at timestamptz, deleted_at timestamptz) ON COMMIT DROP;
@@ -32,7 +33,9 @@ test("marker overview respects active links, direct and inherited rights, and ce
     await client.query("INSERT INTO headstones(id,gravesite_uuid) VALUES($1,$2)", [marker, g1]);
     for (const id of [g1, g2, g3]) await client.query("INSERT INTO headstone_gravesites VALUES($1,$2,NULL)", [marker, id]);
     await client.query("INSERT INTO headstone_gravesites VALUES($1,$2,now())", [marker, deleted]);
-    await client.query("INSERT INTO burials(id,gravesite_uuid,first_name,birth_date_text) VALUES($1,$2,'Alice','1901')", [randomUUID(), g1]);
+    const preNeed = randomUUID();
+    await client.query("INSERT INTO burial_record_status_types VALUES($1,'pre_need_inscription','Pre-need inscription')", [preNeed]);
+    await client.query("INSERT INTO burials(id,gravesite_uuid,first_name,birth_date_text,burial_record_status_type_id) VALUES($1,$2,'Alice','1901',$3)", [randomUUID(), g1, preNeed]);
     await client.query("INSERT INTO burials(id,gravesite_uuid,first_name,deleted_at) VALUES($1,$2,'Deleted',now())", [randomUUID(), g1]);
     await client.query("INSERT INTO owners(id,gravesite_uuid,owner) VALUES($1,$2,'Legacy owner')", [randomUUID(), g1]);
     await client.query("INSERT INTO current_ownership_right_owners(target_type,lot_uuid,ownership_party_uuid,display_name) VALUES('lot',$1,$2,'Inherited owner')", [lot, randomUUID()]);
@@ -42,6 +45,8 @@ test("marker overview respects active links, direct and inherited rights, and ce
     assert.equal(result.length, 3);
     const first = result.find((grave) => grave.id === "1");
     assert.equal(first.burials.length, 1); assert.equal(first.burials[0].person.birthDate, "1901");
+    assert.equal(first.burials[0].recordStatusCode, "pre_need_inscription");
+    assert.equal(first.burials[0].recordStatusLabel, "Pre-need inscription");
     assert.deepEqual(first.owners.map((owner) => owner.displayName).sort(), ["Direct owner", "Legacy owner"]);
     assert.deepEqual(result.find((grave) => grave.id === "2").owners.map((owner) => owner.displayName), ["Inherited owner"]);
     assert.deepEqual(result.find((grave) => grave.id === "3").owners, []);
