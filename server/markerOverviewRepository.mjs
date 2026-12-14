@@ -22,11 +22,13 @@ export async function getHeadstoneOverview(pool, id, { canViewOwnership = () => 
   const ownerGraveUuids = graves.filter((grave) => canViewOwnership(grave.cemetery_id)).map((grave) => grave.uuid);
   const [burials, owners] = await runBoundedQueries([
     async () => (await pool.query(`
-      SELECT id::text, gravesite_uuid::text, first_name, last_name, maiden_name, name_prefix, name_suffix,
-        given_name_status, display_name, full_name, birth_date, birth_date_text, death_date, death_date_text
-      FROM burials
-      WHERE gravesite_uuid = ANY($1::uuid[]) AND deleted_at IS NULL
-      ORDER BY burial_date DESC NULLS LAST, death_date DESC NULLS LAST, last_name, first_name, id
+      SELECT b.id::text, gravesite_uuid::text, first_name, last_name, maiden_name, name_prefix, name_suffix,
+        given_name_status, display_name, full_name, birth_date, birth_date_text, death_date, death_date_text,
+        status.code AS record_status_code, status.label AS record_status_label
+      FROM burials b
+      LEFT JOIN burial_record_status_types status ON status.id = b.burial_record_status_type_id
+      WHERE gravesite_uuid = ANY($1::uuid[]) AND b.deleted_at IS NULL
+      ORDER BY burial_date DESC NULLS LAST, death_date DESC NULLS LAST, last_name, first_name, b.id
     `, [graveUuids])).rows,
     async () => ownerGraveUuids.length ? (await pool.query(`
       WITH selected_graves AS MATERIALIZED (
@@ -55,7 +57,8 @@ export async function getHeadstoneOverview(pool, id, { canViewOwnership = () => 
   const burialsByGrave = new Map(), ownersByGrave = new Map();
   for (const row of burials) {
     const group = burialsByGrave.get(row.gravesite_uuid) ?? [];
-    group.push({ id: row.id, person: toBurial(row).person });
+    const { id, person, recordStatusCode, recordStatusLabel } = toBurial(row);
+    group.push({ id, person, recordStatusCode, recordStatusLabel });
     burialsByGrave.set(row.gravesite_uuid, group);
   }
   for (const row of owners) {

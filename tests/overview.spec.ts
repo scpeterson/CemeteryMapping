@@ -83,7 +83,7 @@ test("missing photos and people have explicit empty states on phones", async ({ 
   await page.getByRole("navigation", { name: "Workspace views" }).getByRole("button", { name: "Search", exact: true }).click();
   await select(page, "A-TEST");
   await expect(overview(page)).toContainText("No photo available.");
-  await expect(overview(page)).toContainText("No burial recorded.");
+  await expect(overview(page)).toContainText("No associated person recorded.");
   await expect(overview(page)).toContainText("No current ownership is recorded.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
@@ -101,7 +101,7 @@ test("failed linked records can retry without showing stale people after selecti
   await expect(overview(page)).toContainText("Bob Example");
   await page.route(gravePath("B-TEST"), (route) => route.fulfill({ json: detail("B-TEST") }));
   await select(page, "B-TEST");
-  await expect(overview(page)).toContainText("No burial recorded.");
+  await expect(overview(page)).toContainText("No associated person recorded.");
   await expect(overview(page)).not.toContainText("Alice Example");
 });
 
@@ -238,3 +238,32 @@ for (const canManageExceptions of [false, true]) {
     await expect(viewDeed).toBeFocused();
   });
 }
+
+
+test("Overview distinguishes recorded interments, pre-need and memorial entries without inferring status from dates", async ({ page }) => {
+  await overviewFixture(page);
+  const grave = overviewGrave("A-TEST");
+  const base = grave.burials[0];
+  grave.burials = [
+    { ...base, recordStatusCode: "interred", person: { ...base.person, deathDate: undefined } },
+    { ...base, id: "pre-need", recordStatusCode: "pre_need_inscription", person: { ...base.person, firstName: "Future" } },
+    { ...base, id: "memorial", recordStatusCode: "memorial", recordStatusLabel: "Memorial only", person: { ...base.person, firstName: "Remembered" } },
+    { ...base, id: "unknown", person: { ...base.person, firstName: "Unclassified" } },
+  ];
+  await page.route(gravePath("A-TEST"), route => route.fulfill({ json: grave }));
+  await page.goto("/");
+  await select(page, "A-TEST");
+  const people = overview(page).getByRole("region", { name: "People associated with this grave", exact: true });
+  await expect(people.getByRole("listitem").filter({ hasText: "Alice Example" })).toContainText("Buried here");
+  await expect(people.getByRole("listitem").filter({ hasText: "Future Example" })).toContainText("Pre-need inscription");
+  await expect(people.getByRole("listitem").filter({ hasText: "Remembered Example" })).toContainText("Memorial only");
+  await expect(people.getByRole("listitem").filter({ hasText: "Unclassified Example" })).toContainText("Status not recorded");
+  await page.route("**/api/headstones/marker-1", route => route.fulfill({ json: { ...marker, burialIds: grave.burials.map(burial => burial.id) } }));
+  await page.route("**/api/headstones/marker-1/overview", route => route.fulfill({ json: [{
+    id: "A-TEST", cemeteryId, burials: grave.burials, owners: [], currentOwnerIds: [],
+  }] }));
+  await overview(page).getByRole("button", { name: /HS-OVERVIEW/ }).click();
+  const linkedPeople = overview(page).getByRole("region", { name: "Associated people", exact: true });
+  await expect(linkedPeople.getByRole("listitem").filter({ hasText: "Future Example" })).toContainText("Pre-need inscription");
+  await expect(linkedPeople.getByRole("listitem").filter({ hasText: "Remembered Example" })).toContainText("Memorial only");
+});

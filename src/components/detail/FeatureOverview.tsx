@@ -4,10 +4,20 @@ import { StatusBadge } from "../ui/Feedback";
 import { OverviewPhoto } from "./OverviewPhoto";
 import { graveOverviewImages } from "./overviewImages";
 
-export function OverviewPeople({ burials, emptyMessage }: { burials: Pick<Burial, "id" | "person">[]; emptyMessage: string }) {
+function overviewPersonStatus(burial: Pick<Burial, "recordStatusCode" | "recordStatusLabel">) {
+  switch (burial.recordStatusCode) {
+    case "interred": return "Buried here";
+    case "pre_need_inscription": return burial.recordStatusLabel || "Pre-need inscription";
+    case "memorial": return burial.recordStatusLabel || "Memorial only";
+    default: return burial.recordStatusLabel || "Status not recorded";
+  }
+}
+
+export function OverviewPeople({ burials, emptyMessage }: { burials: Pick<Burial, "id" | "person" | "recordStatusCode" | "recordStatusLabel">[]; emptyMessage: string }) {
   return burials.length ? <ul className="overview-list">
     {burials.map((burial) => <li key={burial.id}>
       <strong>{fullName(burial.person) || "Name not recorded"}</strong>
+      <span>{overviewPersonStatus(burial)}</span>
       {burial.person.birthDate || burial.person.deathDate ? <span>
         {burial.person.birthDate ? `Born ${formatDate(burial.person.birthDate)}` : "Birth date not recorded"}
         {burial.person.deathDate ? ` · Died ${formatDate(burial.person.deathDate)}` : ""}
@@ -38,9 +48,9 @@ export function GraveOverview({ grave, headstones, owners, canViewOwnership, mar
       <p>Section {grave.section || "not recorded"}{grave.lot ? ` · Lot ${grave.lot}` : ""}</p>
     </div>
     <OverviewPhoto images={graveOverviewImages(grave, headstones)} />
-    <section aria-label="People buried here">
-      <h3>People buried here</h3>
-      <OverviewPeople burials={grave.burials} emptyMessage="No burial recorded." />
+    <section aria-label="People associated with this grave">
+      <h3>People associated with this grave</h3>
+      <OverviewPeople burials={grave.burials} emptyMessage="No associated person recorded." />
       {grave.burials.length ? <button type="button" className="overview-link" onClick={onShowPeople}>View burial records</button> : null}
     </section>
     {canViewOwnership ? <section aria-label="Current owners">
