@@ -350,7 +350,7 @@ export function AdminPanel({ currentUser, onClose, onLookupsChanged }: AdminPane
             <BookOpenText size={16} aria-hidden="true" />
             <span>Source People</span>
           </button> : null}
-          {canUseSystemAdminTabs ? <button type="button" aria-current={activeTab === "maintenanceWindows" ? "page" : undefined} className={activeTab === "maintenanceWindows" ? "is-active" : undefined} onClick={() => setActiveTab("maintenanceWindows")}><Activity size={16} aria-hidden="true"/><span>Maintenance windows</span></button> : null}
+          {canUseSystemAdminTabs ? <button type="button" aria-label="Maintenance windows" aria-current={activeTab === "maintenanceWindows" ? "page" : undefined} className={activeTab === "maintenanceWindows" ? "is-active" : undefined} onClick={() => setActiveTab("maintenanceWindows")}><Activity size={16} aria-hidden="true"/><span>Mainte&shy;nance windows</span></button> : null}
           {canUseSystemAdminTabs ? <button
             type="button"
             aria-current={activeTab === "audit" ? "page" : undefined}
