@@ -12,15 +12,12 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV now runs **0.4.0 / `ec6494c`**; see the
-[December 12 DEV deployment](#december-12-2026-dev-package-refresh-deployment).
-Hosted TEST and local TEST retain **0.4.0 / `306a796`**, migration **528**,
-with the staged [browser security headers](browser-security.md) deployed. Hosted
-HSTS starts at five minutes; local HTTP omits HSTS. Node **24.24.0**, hosted nginx
-**1.30.9**, cloudflared **2026.12.0** and kernel **6.8.0-155-generic** are retained.
-Hosted Access synchronization remains enabled/synced. Email alerting is prepared
-but disabled pending provider and receipt verification. See the
-[current deployment and verification record](#december-10-2026-browser-security-headers-deployed-and-alerting-prepared).
+DEV, local TEST and hosted TEST now run **0.4.0 / `e3be2c1`**, migration **529**,
+with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
+HSTS. Access synchronization and verified operational email alerting remain
+active on hosted TEST. See the
+[December 14 deployment and security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
+for current parity, recovery, external monitoring and access-lifecycle results.
 
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
@@ -170,10 +167,44 @@ SHA-256 matched the restored file. Email and Access synchronization were disable
 in the recovery stack. Temporary containers/network were removed; private
 recovered files and reports remain in the operator's protected evidence directory.
 
-This establishes isolated application/database/settings/media recovery. It does
-not establish provider Droplet-image restoration, replacement-host public tunnel
-cutover, independent password-vault retrieval or successor access. Those limits
-must remain explicit in a disaster-recovery decision.
+This establishes isolated application/database/settings/media recovery. The
+additional private Linux host rehearsal below also verifies replacement-host
+boot and service recovery. Neither rehearsal establishes provider Droplet-image
+restoration, public tunnel/DNS cutover, independent password-vault retrieval or
+successor access. Those limits must remain explicit in a disaster-recovery decision.
+
+### Actual disposable replacement-host rehearsal
+
+The operator approved one temporary DigitalOcean NYC1 Ubuntu 24.04 host with
+2 vCPUs, 4 GB RAM and 80 GB disk, capped at $1 total. SSH was restricted to the
+operator Mac and controlled source host. Application, API and database listeners
+were loopback-only. No Cloudflare API/tunnel credentials, live tunnel, outbound
+mail/sync workers or paid backup add-ons were installed. Fresh database credentials
+and a separate least-privilege API role were used.
+
+The host restored the selected snapshot's application version `8a55916`, database
+and media. All 83 business-table fingerprints / 22,353 rows and all 815 media
+SHA-256 values / 7,667,135,832 bytes matched before and after reboot. The recovered
+runtime used Node 24.24.0 as UID 1000 and loaded 784 graves and 569 markers; a
+restored photo was readable by that same runtime user.
+
+The rehearsal identified two permission-normalization requirements when moving
+private Mac artifacts to Linux: public frontend directories/files need 0755/0644
+for nginx, and the restored media mount must map to API UID/GID 1000 with
+0750 directories / 0640 files. Apply these only to the public artifact and media
+mount, never blanket-chmod private settings or backups. Configuration files
+remained 0600 and the enclosing private recovery directory 0700.
+
+A real reboot changed the host boot ID and all three services recovered
+automatically in about 25 seconds using `unless-stopped`. Frontend and health
+returned 200; anonymous identity and cemetery-map access returned 401. The firewall
+remained active, application ports remained loopback-only and no systemd units
+were failed. No live service, Access/MFA policy, business row or original backup
+was changed. Private evidence and the recovered Mac copy were retained; the
+source-host staging copy and task-scoped transfer key were removed. The temporary
+Droplet was destroyed on December 14; DigitalOcean inventory confirmed its absence
+and retained the original live TEST host. Estimated usage was about $0.13, below
+the approved $1 cap; this is an estimate, not a verified invoice amount.
 
 ### External monitoring, access lifecycle and credential maintenance
 
@@ -184,12 +215,15 @@ contacts, leaving billing unchanged. The operational rule uses probe success
 below 1 for five minutes, with four-hour unresolved reminders. A labelled
 synthetic condition (success above 0) fired while the site stayed up; the normal
 threshold and rule name were then restored. The saved email channel contains
-both verified operational recipients. The backup inbox receipt is confirmed;
-primary Gmail receipt remains pending investigation after the operator checked
-All Mail and Spam. A separate primary-only synthetic retry also fired, and its forced condition
-was stopped. Inbox receipt for that retry and removal of its temporary rule/
-channel remain pending operator confirmation. Check/alert configuration
-alone is not proof of delivery to both inboxes.
+both verified operational recipients. Delivery to the backup address was confirmed for the first synthetic event.
+The primary-only retry also fired, and the operator confirmed Gmail receipt.
+Its forced condition was stopped and its temporary rule and channel were deleted
+with explicit approval, preserving normal monitoring. These confirmations cover
+both destinations across the bounded tests; they do not assert that the original
+single combined event reached both inboxes. Check/alert configuration
+alone is not proof of delivery to both inboxes. A final joint test used the retained
+two-recipient channel; its same-event inbox receipt remains unconfirmed. After
+restoring the normal rule, DigitalOcean showed no active alerts.
 
 The controlled ordinary user completed fresh gateway/application login before
 deactivation. Saving inactive removed the email from the managed group; the

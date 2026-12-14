@@ -325,5 +325,7 @@ file. A full offsite database/settings/media rehearsal verified all 83 business
 table fingerprints, 22,353 rows and 815 media hashes. The recovered API passed
 protected-access and isolated data/photo checks. See the
 [full December 14 method and limits](hosted-test.md#december-14-2026-security-follow-up-deployment-and-isolated-recovery).
-This did not cut over a replacement public host or repeat provider-image/vault
-recovery.
+An actual disposable private Linux host also passed full data/media comparison,
+API runtime checks and automatic reboot recovery. Normalize public artifact and
+API media permissions as described in the deployment record. No public tunnel
+cutover or provider-image/vault recovery was performed.
