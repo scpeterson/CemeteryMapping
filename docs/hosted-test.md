@@ -200,7 +200,10 @@ caught up. Fresh post-reactivation gateway and application login passed at the e
 release, showing the expected 772 cemetery-scoped records. Map imagery and the
 retained one-page deed PDF rendered. The real public Turnstile widget loaded and
 reported Success without an agent challenge click or access-request submission.
-No other account, role or Access/MFA policy changed.
+No other account, role or Access/MFA policy changed. Group removal is not a
+claim of revoking an already-issued Access cookie: immediate record protection
+was verified at application authorization, and fresh gateway admission was
+verified separately.
 
 Both API tokens were verified active. Access synchronization expires March 10,
 2027 at 11:59 p.m. Eastern; Email Sending expires March 11 at 11:59 p.m. Eastern.
