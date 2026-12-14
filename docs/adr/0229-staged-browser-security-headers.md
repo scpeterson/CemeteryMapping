@@ -5,7 +5,9 @@ title: ADR 0229 — Staged browser security headers
 
 # ADR 0229 — Staged browser security headers
 
-Status: Accepted; deployed to all three active environments December 10, 2026.
+Status: Accepted; initial staged deployment December 10, 2026; reviewed resource
+CSP promoted to enforcement and hosted-only HSTS increased to one day in all
+three active environments December 14, 2026 (PR #1000).
 HTTP/release/parity and hosted signed-in/PDF/widget browser verification passed.
 
 ## Decision
@@ -35,3 +37,6 @@ PR #981 deployed as **306a796**. Final-head and post-merge CI passed all 11 jobs
 including 55 Safari/iPhone checks without individual retries. The initial Linux
 nginx test-fixture permission issue was fixed before merge. See the
 [deployment results and limits](../hosted-test.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared).
+
+
+The [December 14 deployment and verification record](../hosted-test.md#december-14-2026-security-follow-up-deployment-and-isolated-recovery) supersedes the initial report-only resource policy and five-minute HSTS settings. MFA remains deferred.

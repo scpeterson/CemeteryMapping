@@ -17,8 +17,10 @@ production scripts permit neither unsafe-inline nor unsafe-eval.
 
 Promotion checks cover actual nginx public/protected/error responses, blocked
 unlisted scripts, same-origin previews and cross-origin framing rejection.
-Live rollout evidence is recorded separately; candidate tests alone are not
-a claim of completed deployment. Roll back to the previous checked-in policy
+PR #1000 is deployed to DEV, local TEST and hosted TEST at `e3be2c1`. Actual
+HTTP header checks, exact-merge CI and all-three code/schema/data/media parity
+passed. See the [December 14 verification record](hosted-test.md#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
+for recovery, access and outstanding acceptance limits. Roll back to the previous checked-in policy
 through the guarded release workflow if a legitimate resource is blocked.
 Browsers can retain the new host-only HSTS policy for one day.
 

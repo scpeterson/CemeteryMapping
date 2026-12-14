@@ -316,3 +316,16 @@ Container-image cleanup is separate from this tool: review all container image
 references, retain current/four recent rollback releases and manual holds, archive
 and content-verify exact selected images off-host, then recheck references before
 removing only those images. Never include data volumes in image cleanup.
+
+
+## December 14, 2026: scheduled outcome and isolated recovery verified
+
+The normal daily backup completed successfully and wrote the monitored outcome
+file. A full offsite database/settings/media rehearsal verified all 83 business
+table fingerprints, 22,353 rows and 815 media hashes. The recovered API passed
+protected-access and isolated data/photo checks. See the
+[full December 14 method and limits](hosted-test.md#december-14-2026-security-follow-up-deployment-and-isolated-recovery).
+An actual disposable private Linux host also passed full data/media comparison,
+API runtime checks and automatic reboot recovery. Normalize public artifact and
+API media permissions as described in the deployment record. No public tunnel
+cutover or provider-image/vault recovery was performed.

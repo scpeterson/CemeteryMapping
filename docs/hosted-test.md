@@ -12,15 +12,12 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV now runs **0.4.0 / `ec6494c`**; see the
-[December 12 DEV deployment](#december-12-2026-dev-package-refresh-deployment).
-Hosted TEST and local TEST retain **0.4.0 / `306a796`**, migration **528**,
-with the staged [browser security headers](browser-security.md) deployed. Hosted
-HSTS starts at five minutes; local HTTP omits HSTS. Node **24.24.0**, hosted nginx
-**1.30.9**, cloudflared **2026.12.0** and kernel **6.8.0-155-generic** are retained.
-Hosted Access synchronization remains enabled/synced. Email alerting is prepared
-but disabled pending provider and receipt verification. See the
-[current deployment and verification record](#december-10-2026-browser-security-headers-deployed-and-alerting-prepared).
+DEV, local TEST and hosted TEST now run **0.4.0 / `e3be2c1`**, migration **529**,
+with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
+HSTS. Access synchronization and verified operational email alerting remain
+active on hosted TEST. See the
+[December 14 deployment and security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
+for current parity, recovery, external monitoring and access-lifecycle results.
 
 The earlier [runtime and capacity verification](#november-24-2026-runtime-consistency-and-hosted-capacity)
 records database alignment, managed local runtimes and storage recovery.
@@ -110,6 +107,149 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 14, 2026: security follow-up deployment and isolated recovery
+
+[PR #1000](https://github.com/scpeterson/CemeteryMapping/pull/1000) merged as
+**`e3be2c130242bfad7c4ca45ebffa05ad5f2a9fb7`**. DEV, local TEST and hosted TEST
+run this release with migration 529. Resource CSP is now enforced; hosted HSTS
+is host-only `max-age=86400`, without includeSubDomains/preload. Local HTTP omits
+HSTS. Actual public HTTP checks returned 200 with enforced resource CSP and no
+report-only header. Auth0, Turnstile, map providers, same-origin/blob previews
+and workers retain explicit allowances; production scripts have no unsafe-inline
+or unsafe-eval permission. MFA configuration is unchanged and remains deferred.
+
+| Environment | Build time (UTC) |
+| --- | --- |
+| DEV | `2026-12-14T14:55:00.729Z` |
+| Local TEST | `2026-12-14T14:54:19.764Z` |
+| Hosted TEST | `2026-12-14T15:00:26Z` |
+
+The guarded hosted rollout verified all 234 runtime files, preserved accounts,
+configuration and media, made no schema changes and observed zero API restarts.
+Recovery material is retained under
+`/srv/nhcemeteries/backups/20261214T150026Z-e3be2c130242-e08e7c01`.
+Final parity passed for source/dependencies, schema, 83 business tables /
+22,353 rows and 815 media files / 7,667,135,832 bytes. DEV remains authoritative;
+accounts, credentials and operational history remain environment-specific.
+
+All 11 PR checks and all 11
+[post-merge CI jobs](https://github.com/scpeterson/CemeteryMapping/actions/runs/49314560519)
+passed on attempt 1. Safari/iPhone reported **61 passed without retries**.
+Actual nginx public/protected/error checks, blocked-script enforcement,
+same-origin preview/framing checks, and the built offline-shell check passed.
+The [Pages deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/49314558276)
+succeeded; security and alert guide readbacks returned HTTP 200 and included
+PR #1000's content.
+
+### Backup and isolated replacement-stack rehearsal
+
+The normal December 14 daily backup completed at 03:38 UTC with exit code zero
+and matching offsite verification. The on-host monitor reported no conditions.
+This closes the pending normal-schedule outcome-file verification.
+
+The latest encrypted daily snapshot was selected explicitly (03:30 UTC,
+December 14). Its application/settings, database dump and roles were recovered
+privately with the operator's explicit approval. Repository credentials stayed
+on the server. All 83 restored business-table fingerprints and 22,353 rows matched
+hosted TEST. A separate server-side `restic restore --verify` recovered the
+complete media tree; all 815 recovered SHA-256/size entries matched existing
+local media. Private APFS copies reconstructed the Mac rehearsal media and were
+rehashed in full against the recovered inventory. A redundant partial direct
+media stream was stopped after this verification; it was not counted as a
+completed download.
+
+A fresh compatible database and API image built from recovered source ran on an
+internal-only Docker network with no published ports or live tunnel. The Auth0
+phase returned health 200 and anonymous identity/map 401. A separate disposable
+internal-only smoke phase served map/search data and a recovered photo whose
+SHA-256 matched the restored file. Email and Access synchronization were disabled
+in the recovery stack. Temporary containers/network were removed; private
+recovered files and reports remain in the operator's protected evidence directory.
+
+This establishes isolated application/database/settings/media recovery. The
+additional private Linux host rehearsal below also verifies replacement-host
+boot and service recovery. Neither rehearsal establishes provider Droplet-image
+restoration, public tunnel/DNS cutover, independent password-vault retrieval or
+successor access. Those limits must remain explicit in a disaster-recovery decision.
+
+### Actual disposable replacement-host rehearsal
+
+The operator approved one temporary DigitalOcean NYC1 Ubuntu 24.04 host with
+2 vCPUs, 4 GB RAM and 80 GB disk, capped at $1 total. SSH was restricted to the
+operator Mac and controlled source host. Application, API and database listeners
+were loopback-only. No Cloudflare API/tunnel credentials, live tunnel, outbound
+mail/sync workers or paid backup add-ons were installed. Fresh database credentials
+and a separate least-privilege API role were used.
+
+The host restored the selected snapshot's application version `8a55916`, database
+and media. All 83 business-table fingerprints / 22,353 rows and all 815 media
+SHA-256 values / 7,667,135,832 bytes matched before and after reboot. The recovered
+runtime used Node 24.24.0 as UID 1000 and loaded 784 graves and 569 markers; a
+restored photo was readable by that same runtime user.
+
+The rehearsal identified two permission-normalization requirements when moving
+private Mac artifacts to Linux: public frontend directories/files need 0755/0644
+for nginx, and the restored media mount must map to API UID/GID 1000 with
+0750 directories / 0640 files. Apply these only to the public artifact and media
+mount, never blanket-chmod private settings or backups. Configuration files
+remained 0600 and the enclosing private recovery directory 0700.
+
+A real reboot changed the host boot ID and all three services recovered
+automatically in about 25 seconds using `unless-stopped`. Frontend and health
+returned 200; anonymous identity and cemetery-map access returned 401. The firewall
+remained active, application ports remained loopback-only and no systemd units
+were failed. No live service, Access/MFA policy, business row or original backup
+was changed. Private evidence and the recovered Mac copy were retained; the
+source-host staging copy and task-scoped transfer key were removed. The temporary
+Droplet was destroyed on December 14; DigitalOcean inventory confirmed its absence
+and retained the original live TEST host. Estimated usage was about $0.13, below
+the approved $1 cap; this is an estimate, not a verified invoice amount.
+
+### External monitoring, access lifecycle and credential maintenance
+
+One included DigitalOcean HTTPS Uptime check monitors the existing public
+`/request-access` page every 60 seconds from four regions; all four were up.
+The operator verified the administrator, backup and retained owner security
+contacts, leaving billing unchanged. The operational rule uses probe success
+below 1 for five minutes, with four-hour unresolved reminders. A labelled
+synthetic condition (success above 0) fired while the site stayed up; the normal
+threshold and rule name were then restored. The saved email channel contains
+both verified operational recipients. Delivery to the backup address was confirmed for the first synthetic event.
+The primary-only retry also fired, and the operator confirmed Gmail receipt.
+Its forced condition was stopped and its temporary rule and channel were deleted
+with explicit approval, preserving normal monitoring. These confirmations cover
+both destinations across the bounded tests; they do not assert that the original
+single combined event reached both inboxes. Check/alert configuration
+alone is not proof of delivery to both inboxes. A final joint test used the retained
+two-recipient channel; the operator reported that neither inbox received that
+final event or recovery message. Readback confirmed both addresses remain in the
+saved channel, but same-event delivery to both recipients is not verified and
+remains a follow-up. After restoring the normal rule, DigitalOcean showed no
+active alerts.
+
+The controlled ordinary user completed fresh gateway/application login before
+deactivation. Saving inactive removed the email from the managed group; the
+application denied identity and cemetery data, and Cloudflare's policy tester
+explicitly marked the identity blocked. A fresh OTP attempt produced no email,
+as the operator confirmed. Cloudflare intentionally shows the generic sent-code
+message for blocked users; it is not evidence that a code was issued. Reactivation
+restored the original role, identity and cemetery membership and synchronization
+caught up. Fresh post-reactivation gateway and application login passed at the enforced
+release, showing the expected 772 cemetery-scoped records. Map imagery and the
+retained one-page deed PDF rendered. The real public Turnstile widget loaded and
+reported Success without an agent challenge click or access-request submission.
+No other account, role or Access/MFA policy changed. Group removal is not a
+claim of revoking an already-issued Access cookie: immediate record protection
+was verified at application authorization, and fresh gateway admission was
+verified separately.
+
+Both API tokens were verified active. Access synchronization expires March 10,
+2027 at 11:59 p.m. Eastern; Email Sending expires March 11 at 11:59 p.m. Eastern.
+A device-local Codex reminder is active for March 3 at 9 a.m. Eastern. Preserve
+least-privilege permissions and approved IP restrictions, update all protected
+consumers and the approved vault, then verify sync and both email workflows
+before revoking the prior token. No immediate token rotation was needed.
 
 ## December 12, 2026: DEV package refresh deployment
 
