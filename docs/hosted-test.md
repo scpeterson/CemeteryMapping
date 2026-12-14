@@ -225,7 +225,7 @@ alone is not proof of delivery to both inboxes. A final joint test used the reta
 two-recipient channel; the operator reported that neither inbox received that
 final event or recovery message. Readback confirmed both addresses remain in the
 saved channel, but same-event delivery to both recipients is not verified and
-remains a follow-up. After restoring the normal rule, DigitalOcean showed no
+was still a follow-up at that point. The [subsequent combined-alert investigation](#december-14-combined-digitalocean-alert-investigation) below closes both-inbox acceptance with a fresh firing event. After restoring the normal rule, DigitalOcean showed no
 active alerts.
 
 The controlled ordinary user completed fresh gateway/application login before
@@ -250,6 +250,39 @@ A device-local Codex reminder is active for March 3 at 9 a.m. Eastern. Preserve
 least-privilege permissions and approved IP restrictions, update all protected
 consumers and the approved vault, then verify sync and both email workflows
 before revoking the prior token. No immediate token rotation was needed.
+
+### December 14 combined DigitalOcean alert investigation
+
+The earlier final combined test had no confirmed firing instance or inbox receipt.
+Investigation confirmed the saved rule was enabled, targeted the correct Uptime
+check and shared channel, and the actual probe-success series remained at 1.
+A repeat synthetic `probe_success > 0` test initially showed no active instance;
+a delayed instance then appeared under the subsequently restored rule name and
+`< 1` threshold, still carrying the earlier trigger value 1. Rule edits and their
+successful readback therefore did not establish that alert evaluation or incident
+recovery had completed. The available UI evidence cannot conclusively reconstruct
+the provider's internal evaluation/notification history for the original missing
+message; it does not establish a Gmail or Comcast filtering problem.
+
+The corrective verification used a fresh uniquely labeled rule,
+`TEST ONLY - fresh combined delivery 20261214`
+(`767a685a-a660-4a13-8315-b1cf7b6d4e3b`), for the same Uptime check,
+`do.uptime.probe_success > 0` over one minute, and the unchanged shared
+administrator-and-backup channel. DigitalOcean showed its own active instance
+with trigger value 1 and threshold `> 0`. The operator explicitly confirmed the
+**same labeled alert arrived in both inboxes**. No contact, credential or mail
+filter change was required. This closes shared-channel delivery acceptance;
+the original message's exact internal non-delivery cause remains unproven.
+
+The temporary rule was disabled, then permanently deleted with explicit operator
+approval. Provider readback confirmed only the normal retained rule remained:
+`CemeteryMapping TEST unavailable for 5 minutes`, probe success `< 1` over five
+minutes, four-hour unresolved reminders, the original check and shared channel.
+Final **All Alerts → Active** readback showed **No active alerts**. The site stayed
+available throughout. Use a unique bounded test, wait for its actual firing
+instance, confirm both inboxes, then verify both normal configuration and cleared
+incident state; do not treat a save or an empty early alert list as delivery or
+recovery evidence.
 
 ## December 12, 2026: DEV package refresh deployment
 
