@@ -222,8 +222,11 @@ with explicit approval, preserving normal monitoring. These confirmations cover
 both destinations across the bounded tests; they do not assert that the original
 single combined event reached both inboxes. Check/alert configuration
 alone is not proof of delivery to both inboxes. A final joint test used the retained
-two-recipient channel; its same-event inbox receipt remains unconfirmed. After
-restoring the normal rule, DigitalOcean showed no active alerts.
+two-recipient channel; the operator reported that neither inbox received that
+final event or recovery message. Readback confirmed both addresses remain in the
+saved channel, but same-event delivery to both recipients is not verified and
+remains a follow-up. After restoring the normal rule, DigitalOcean showed no
+active alerts.
 
 The controlled ordinary user completed fresh gateway/application login before
 deactivation. Saving inactive removed the email from the managed group; the
