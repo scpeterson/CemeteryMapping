@@ -1,4 +1,4 @@
-// A staged policy: enforce framing/base protections, observe resource restrictions.
+// Enforce reviewed resource restrictions, with Vite refresh allowances in development.
 export function browserSecurityHeaders({ auth0Domain = "", development = false, httpsOnly = false } = {}) {
   if (auth0Domain && !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/iu.test(auth0Domain)) {
     throw new Error("Browser security headers require a bare Auth0 hostname.");
@@ -6,7 +6,7 @@ export function browserSecurityHeaders({ auth0Domain = "", development = false, 
   const identity = auth0Domain ? [`https://${auth0Domain}`] : [];
   const maps = ["https://imagery.pasda.psu.edu", "https://gisdata.alleghenycounty.us"];
   const challenge = "https://challenges.cloudflare.com";
-  const report = [
+  const policy = [
     "default-src 'self'",
     `script-src 'self' ${challenge} https://static.cloudflareinsights.com${development ? " 'unsafe-inline'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
@@ -24,9 +24,8 @@ export function browserSecurityHeaders({ auth0Domain = "", development = false, 
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "SAMEORIGIN",
-    "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'",
-    "Content-Security-Policy-Report-Only": report,
+    "Content-Security-Policy": policy,
     "Permissions-Policy": "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()",
-    ...(httpsOnly ? { "Strict-Transport-Security": "max-age=300" } : {}),
+    ...(httpsOnly ? { "Strict-Transport-Security": "max-age=86400" } : {}),
   };
 }

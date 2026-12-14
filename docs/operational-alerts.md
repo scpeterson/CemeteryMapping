@@ -191,3 +191,37 @@ No insecure/plaintext mode is supported.
 References: [Cloudflare REST API](https://developers.cloudflare.com/email-service/api/send-emails/rest-api/),
 [verified destinations and pricing](https://developers.cloudflare.com/email-service/platform/pricing/),
 [DigitalOcean SMTP restrictions](https://docs.digitalocean.com/support/why-is-smtp-blocked/).
+
+
+## December 14 follow-up: external monitoring and credential deadlines
+
+An external DigitalOcean HTTPS Uptime check targets the already-public
+`https://test.nhcemeteries.org/request-access` page from four regions. It is
+independent of the Droplet's on-host monitor and exercises public DNS, TLS,
+Cloudflare Tunnel and frontend availability. It does not prove database health,
+protected API availability or successful login; the on-host checks cover those
+separate layers. No protected path is made public for monitoring. The first
+Uptime check uses the account's included check; additional checks require a
+separate cost review.
+
+The administrator and backup must be verified DigitalOcean team contacts before
+they can be selected as Uptime email notification recipients. Preserve the owner
+contact and billing settings. Check creation is separate from enabling an alert
+rule and verifying email delivery. Use probe success below 1 for five minutes,
+with recovery notifications and four-hour unresolved reminders. Record actual
+activation and test results before calling alert delivery complete.
+
+Both installed Cloudflare API tokens were verified active on December 14.
+Access synchronization expires March 10, 2027 at 11:59 p.m. Eastern;
+Email Sending expires March 11, 2027 at 11:59 p.m. Eastern. A device-local Codex
+reminder is scheduled for March 3 at 9 a.m. Eastern. This is an operator reminder,
+not an unattended server-side rotation or guarantee while the Mac is offline.
+Rotate through the provider dashboard, preserve the existing narrowly scoped
+permissions and approved outbound IPs, update all protected consumers and the
+approved vault, then verify synchronization and inbox receipt before revoking
+the previous token. Do not copy secrets into source, public docs or frontend
+configuration.
+
+The December 14 normal daily backup completed at 03:38 UTC with exit code zero
+and matching fresh offsite verification; the operational probe reported no
+conditions. This closes the previously pending scheduled outcome-file check.
