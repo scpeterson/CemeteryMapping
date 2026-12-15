@@ -7,7 +7,19 @@ permalink: /search.json
   {% assign matched_pages = site.pages | where: "url", item.url %}
   {% assign indexed_page = matched_pages.first %}
   {% if indexed_page %}
+  {% assign audience_ids = '' | split: ',' %}
+  {% for guide in site.data.guides %}
+    {% assign guide_match = guide.items | where: 'url', item.url %}
+    {% if guide_match.size > 0 or guide.url == item.url %}
+      {% assign guide_id = guide.id | split: ',' %}
+      {% assign audience_ids = audience_ids | concat: guide_id %}
+    {% endif %}
+  {% endfor %}
+  {% if audience_ids.size == 0 %}
+    {% assign audience_ids = 'technical' | split: ',' %}
+  {% endif %}
   {
+    "guides": {{ audience_ids | jsonify }},
     "title": {{ item.title | jsonify }},
     "url": {{ item.url | relative_url | jsonify }},
     "content": {{ indexed_page.content | markdownify | strip_html | normalize_whitespace | jsonify }}

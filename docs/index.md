@@ -3,6 +3,26 @@
 
 # Cemetery Mapping Documentation
 
+Find help for your role. Start with the User Guide for everyday cemetery work;
+installation and development instructions are kept in the Technical Guide.
+
+## Choose your guide
+
+| Guide                                             | What you can do                                                                                                                      |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **[User Guide](user-guide.md)**                   | Sign in, find graves and people, understand records, add photos and inspections, manage ownership where permitted, and work offline. |
+| **[Administrator Guide](administrator-guide.md)** | Approve access, manage members, review records and imports, recover deleted records, and schedule maintenance notifications.         |
+| **[Technical Guide](technical-guide.md)**         | Develop, deploy, secure, back up and maintain the application; consult architecture decisions and release records.                   |
+
+**New to the application?** [Start with the User Guide](user-guide.md).
+Your permissions determine which actions are available in the application.
+
+Search starts within the guide you are reading. Choose **All guides** to search
+the complete documentation. Existing articles and links remain available.
+
+<details markdown="1">
+<summary>Complete documentation directory and existing rebuild notes</summary>
+
 This site explains how to use, maintain, rebuild, and extend the Cemetery Mapping application.
 
 **New to using the app? Start with [Start Here: Power Users](power-user-start-here.md)** for account setup, a first tour, everyday tasks, and guidance on when to ask an administrator for help.
@@ -76,3 +96,5 @@ The [Data Source Register](data-sources.md) tracks known source paths, source ow
 - [Location policies, rule inventory and operational rollout](location-policies.md)
 
 - [System maintenance windows and user notifications](system-maintenance.md)
+
+</details>
