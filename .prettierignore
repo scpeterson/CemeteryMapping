@@ -1,0 +1,23 @@
+# Generated output, dependencies and private operator files
+node_modules/
+dist/
+coverage/
+.runtime/
+db/backups/
+uploads/
+playwright-report/
+test-results/
+tmp/
+.env*
+**/*.local.env
+# Keep immutable migrations, lockfiles, data and evidence byte-for-byte
+package-lock.json
+db/
+src/data/
+**/*.geojson
+docs/_site/
+docs/adr/supporting/
+# Jekyll/Liquid templates are not plain JSON or HTML
+docs/search.json
+docs/_layouts/
+docs/_includes/

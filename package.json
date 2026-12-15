@@ -78,7 +78,9 @@
     "local:runtime": "node scripts/local-runtime.mjs",
     "verify:environments": "python3 scripts/verify-environments.py",
     "test:webkit": "playwright test --config playwright.webkit.config.ts",
-    "benchmark:map": "playwright test --config playwright.map-benchmark.config.ts"
+    "benchmark:map": "playwright test --config playwright.map-benchmark.config.ts",
+    "format": "node scripts/format-changed.mjs --write",
+    "format:check": "node scripts/format-changed.mjs --check"
   },
   "dependencies": {
     "@auth0/auth0-react": "^2.31.0",
@@ -106,6 +108,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "exceljs": "^4.4.0",
     "globals": "^17.15.0",
+    "prettier": "3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2"
