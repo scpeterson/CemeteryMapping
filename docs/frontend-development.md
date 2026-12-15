@@ -24,8 +24,10 @@ records the decisions and adoption limits. See the
 `ApplicationHeader` provides Help to every signed-in application role, including
 read-only users. It is a native link to the published
 [User Guide](https://scpeterson.github.io/CemeteryMapping/user-guide.html), with
-`target="_blank"` and `rel="noopener noreferrer"`. It shares desktop action styling
-and the responsive Menu. Keep it independent of selection, mutation and draft
+`target="_blank"` and `rel="noopener noreferrer"`. Above 760px it is a compact **? Help** link beside Sign out, outside the main
+action navigation. At 760px and below it appears in the responsive Menu instead.
+The two responsive placements share one link definition; only one is visible and
+keyboard-accessible at a time. Keep it independent of selection, mutation and draft
 reset callbacks so opening documentation leaves the application tab intact.
 Header regressions check keyboard activation, isolated opener, retained draft and
 selection, no save request, read-only visibility and mobile layout. See

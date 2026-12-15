@@ -102,7 +102,38 @@ for (const width of [320, 390, 760, 768, 1280, 1920]) {
       await expect(header.getByRole("navigation", { name: "Application actions" })).toBeHidden();
     } else await expect(menu).toBeHidden();
     await showApplicationActions(page);
-    const actions = header.locator("button:visible");
+    const help = header.getByRole("link", { name: "Help: open the User Guide in a new tab" });
+    await expect(help).toBeVisible();
+    await expect(help).toHaveCount(1);
+    await expect(help).toHaveText("? Help");
+    const accountHelp = header
+      .getByRole("group", { name: "Account and help" })
+      .getByRole("link", { name: /^Help:/ });
+    const menuHelp = header
+      .getByRole("navigation", { name: "Application actions" })
+      .getByRole("link", { name: /^Help:/ });
+    if (width <= 760) {
+      await expect(menuHelp).toBeVisible();
+      await expect(header.locator(".help-link-account")).toBeHidden();
+    } else {
+      await expect(accountHelp).toBeVisible();
+      await expect(header.locator(".help-link-menu")).toBeHidden();
+      const helpBox = (await help.boundingBox())!;
+      const signOutBox = (await header
+        .getByRole("button", { name: "Sign out", exact: true })
+        .boundingBox())!;
+      expect(helpBox.x + helpBox.width).toBeLessThanOrEqual(signOutBox.x);
+      expect(
+        Math.abs(helpBox.y + helpBox.height / 2 - signOutBox.y - signOutBox.height / 2),
+      ).toBeLessThan(2);
+      if (width >= 1920) {
+        const rows = await header
+          .locator("#application-actions > :visible")
+          .evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect().top));
+        expect(Math.max(...rows) - Math.min(...rows)).toBeLessThan(2);
+      }
+    }
+    const actions = header.locator("button:visible, a:visible");
     await expect(header.getByRole("button", { name: /^Open reports:/ })).toBeVisible();
     const boxes = await actions.evaluateAll((elements) =>
       elements.map((el) => {
@@ -265,7 +296,7 @@ for (const width of [390, 1280]) {
     page.on("request", (request) => {
       if (request.url().includes("/api/burials/") && request.method() !== "GET") writes++;
     });
-    await page.goto("/");
+    await page.goto("/tests/auth.html");
     await select(page, "A-TEST");
     await page.getByRole("tab", { name: "People and ownership" }).click();
     await page.getByRole("button", { name: "Edit burial Alice Example" }).click();
@@ -312,7 +343,7 @@ for (const width of [390, 1280]) {
         },
       }),
     );
-    await page.goto("/");
+    await page.goto("/tests/auth.html");
     await showApplicationActions(page);
     await expect(
       page.getByRole("link", { name: "Help: open the User Guide in a new tab" }),

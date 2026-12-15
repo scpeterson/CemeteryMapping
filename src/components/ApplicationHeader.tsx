@@ -1,18 +1,22 @@
 import { TaskReminderLink } from "./TaskReminderLink";
 import { roleForCemetery } from "../lib/selectionPermissions";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import {
-  Download,
-  BarChart3,
-  MapPinned,
-  Menu,
-  ShieldCheck,
-  UserRound,
-  BookOpen,
-} from "lucide-react";
+import { Download, BarChart3, MapPinned, Menu, ShieldCheck, UserRound } from "lucide-react";
 import { useAccountSession } from "../auth/sessionContext";
 import type { CurrentUser } from "../types";
 import { apiBaseUrl, appEnvironment, appVersionMetadata } from "../config/environment";
+
+const helpLink = (
+  <a
+    href="https://scpeterson.github.io/CemeteryMapping/user-guide.html"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Help: open the User Guide in a new tab"
+    title="User Guide (new tab)"
+  >
+    ? Help
+  </a>
+);
 
 const CemeteryRules = lazy(() => import("./CemeteryRules"));
 
@@ -187,16 +191,7 @@ export function ApplicationHeader({
                 Field
               </a>
             ) : null}
-            <a
-              href="https://scpeterson.github.io/CemeteryMapping/user-guide.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Help: open the User Guide in a new tab"
-              title="Open the User Guide in a new tab. Your current work stays open."
-            >
-              <BookOpen size={16} aria-hidden="true" />
-              Help
-            </a>
+            <span className="help-link-menu">{helpLink}</span>
             {currentUser.permissions.canOpenAdminPanel ? (
               <>
                 <button
@@ -212,12 +207,15 @@ export function ApplicationHeader({
           </nav>
         </>
       ) : null}
-      {session ? (
-        <div className="auth-session" role="group" aria-label="Signed in user">
-          <span title={session.identity}>{session.identity}</span>
-          <button type="button" onClick={session.signOut}>
-            Sign out
-          </button>
+      {session || currentUser ? (
+        <div className="auth-session" role="group" aria-label="Account and help">
+          {session ? <span title={session.identity}>{session.identity}</span> : null}
+          {currentUser ? <span className="help-link-account">{helpLink}</span> : null}
+          {session ? (
+            <button type="button" onClick={session.signOut}>
+              Sign out
+            </button>
+          ) : null}
         </div>
       ) : null}
     </header>

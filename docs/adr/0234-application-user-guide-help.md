@@ -41,3 +41,19 @@ Documentation requires connectivity and is not added to the offline application
 cache. Opening Help is not a save or synchronization operation. If the published
 guide address changes, update the header link, browser expectations and this
 record together. See the [completed deployment and verification record](../hosted-test.md#december-15-2026-help-deployed-to-dev-and-both-test-environments) for build identities and final CI results.
+
+## Compact placement update — December 15, 2026
+
+The initial Help action crowded the main action row and could push Admin onto
+another line. Move it beside Sign out as a compact **? Help** link above 760px;
+keep it inside Menu at 760px and below. Share the same native-link definition and
+hide the alternate placement with CSS so there is only one visible/focusable Help
+link. Reserve room for account actions at intermediate desktop widths and keep
+long identities truncated. Authentication-disabled development still exposes Help
+without inventing account controls.
+
+Preserve the destination, new-tab label, opener isolation and draft behavior.
+Verify placement, non-overlap, the wide action row, narrow menus and new-tab draft
+preservation in the header browser suite. This placement update requires a later
+application deployment; the earlier deployment record above describes the initial
+Help implementation.

@@ -7,11 +7,14 @@
   min-height: 720px;
 }
 
-.application-workspace > .app-shell { min-width: 0; min-height: 0; }
+.application-workspace > .app-shell {
+  min-width: 0;
+  min-height: 0;
+}
 
 .application-header {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr) minmax(180px, 1fr);
   align-items: center;
   gap: var(--space-4);
   padding: 10px 24px;
@@ -20,11 +23,28 @@
   color: var(--color-text);
 }
 
-.application-brand { min-width: 0; }
-.application-title { display: flex; align-items: center; gap: 8px; }
-.application-title h1 { flex: 0 0 auto; white-space: nowrap; }
-.application-brand h1 { margin: 0; font-size: 1.25rem; line-height: 1.3; }
-.application-brand p { margin: 2px 0 0; color: var(--text-muted); font-size: var(--font-size-small); }
+.application-brand {
+  min-width: 0;
+}
+.application-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.application-title h1 {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.application-brand h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.application-brand p {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+}
 
 .environment-badge {
   display: inline-flex;
@@ -43,9 +63,18 @@
   white-space: nowrap;
 }
 
-.environment-prod { border-color: rgba(199, 82, 79, 0.45); color: #8c302d; }
-.environment-stage { border-color: rgba(217, 164, 65, 0.5); color: #795316; }
-.environment-badge:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.environment-prod {
+  border-color: rgba(199, 82, 79, 0.45);
+  color: #8c302d;
+}
+.environment-stage {
+  border-color: rgba(217, 164, 65, 0.5);
+  color: #795316;
+}
+.environment-badge:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 
 .whats-new-panel,
 .cemetery-rules-panel {
@@ -62,13 +91,32 @@
   max-height: calc(100dvh - 32px);
   overflow: auto;
 }
-.cemetery-rules-panel > button { float: right; min-height: 44px; margin-left: var(--space-3); }
-.cemetery-rules-panel li + li { margin-top: var(--space-2); }
-.whats-new-panel h2 { margin: 0; font-size: 1.125rem; }
-.whats-new-panel > button { float: right; min-height: 44px; margin-left: var(--space-3); }
-.whats-new-panel > p { color: var(--text-muted); }
-.whats-new-panel ul { padding-left: var(--space-6); }
-.whats-new-panel li + li { margin-top: var(--space-3); }
+.cemetery-rules-panel > button {
+  float: right;
+  min-height: 44px;
+  margin-left: var(--space-3);
+}
+.cemetery-rules-panel li + li {
+  margin-top: var(--space-2);
+}
+.whats-new-panel h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.whats-new-panel > button {
+  float: right;
+  min-height: 44px;
+  margin-left: var(--space-3);
+}
+.whats-new-panel > p {
+  color: var(--text-muted);
+}
+.whats-new-panel ul {
+  padding-left: var(--space-6);
+}
+.whats-new-panel li + li {
+  margin-top: var(--space-3);
+}
 
 .application-actions {
   grid-column: 2;
@@ -97,8 +145,12 @@
 
 .application-actions a:hover,
 .application-actions button:hover,
-.application-menu-toggle:hover { background: var(--color-page); }
-.application-menu-toggle { display: none; }
+.application-menu-toggle:hover {
+  background: var(--color-page);
+}
+.application-menu-toggle {
+  display: none;
+}
 
 .auth-session {
   grid-column: 3;
@@ -111,44 +163,151 @@
   font-weight: 680;
 }
 
-.auth-session span {
+.auth-session > span[title] {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.auth-session button { flex: 0 0 auto; min-height: 40px; }
+.auth-session button {
+  flex: 0 0 auto;
+  min-height: 40px;
+}
+
+.application-actions .help-link-menu {
+  display: none;
+}
+.auth-session .help-link-account {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 4px;
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.auth-session .help-link-account a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:is(.help-link-menu, .help-link-account) a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 
 @media (min-width: 761px) and (max-width: 800px) {
-  .application-actions button:first-child { display: none; }
+  .application-actions button:first-child {
+    display: none;
+  }
 }
 
 @media (max-width: 760px) {
-  .application-workspace { height: 100dvh; min-height: 0; }
-  .application-header { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); padding: 8px; }
-  .application-brand h1 { font-size: 1.125rem; }
-  .environment-badge { display: grid; gap: 0; font-size: 0.7rem; }
-  .environment-badge-separator { display: none; }
-  .application-menu-toggle { display: inline-flex; grid-column: 2; grid-row: 1; }
-  .auth-session { grid-column: 1 / -1; grid-row: 2; }
-  .application-actions { display: none; grid-column: 1 / -1; grid-row: 3; }
-  .application-actions[data-open="true"] { display: flex; }
-  .application-actions button, .application-actions a { flex: 1 1 auto; }
+  .application-workspace {
+    height: 100dvh;
+    min-height: 0;
+  }
+  .application-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    padding: 8px;
+  }
+  .application-brand h1 {
+    font-size: 1.125rem;
+  }
+  .environment-badge {
+    display: grid;
+    gap: 0;
+    font-size: 0.7rem;
+  }
+  .environment-badge-separator {
+    display: none;
+  }
+  .application-menu-toggle {
+    display: inline-flex;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .auth-session {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .auth-session .help-link-account,
+  .auth-session:has(> .help-link-account:only-child) {
+    display: none;
+  }
+  .application-actions .help-link-menu {
+    display: inline-flex;
+  }
+  .application-actions {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .application-actions[data-open="true"] {
+    display: flex;
+  }
+  .application-actions button,
+  .application-actions a {
+    flex: 1 1 auto;
+  }
   .application-actions a,
-  .application-actions button, .application-menu-toggle, .auth-session button { min-height: 44px; }
+  .application-actions button,
+  .application-menu-toggle,
+  .auth-session button {
+    min-height: 44px;
+  }
 }
 
-.cemetery-scope { display: block; margin-top: 6px; }
-.cemetery-scope select { width: 100%; max-width: 300px; min-height: var(--control-height-compact); padding: 6px; border: 1px solid var(--panel-border); border-radius: var(--radius-md); background: white; color: inherit; }
+.cemetery-scope {
+  display: block;
+  margin-top: 6px;
+}
+.cemetery-scope select {
+  width: 100%;
+  max-width: 300px;
+  min-height: var(--control-height-compact);
+  padding: 6px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  background: white;
+  color: inherit;
+}
 @media (max-width: 760px) {
-  .cemetery-scope select { min-height: 44px; }
+  .cemetery-scope select {
+    min-height: 44px;
+  }
 }
 
-.application-actions a { text-decoration: none; }
+.application-actions a {
+  text-decoration: none;
+}
 
-.cemetery-rules-summary { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: var(--space-4); }
-.cemetery-rules-panel label { display: grid; gap: var(--space-2); margin-block: var(--space-3); }
-.cemetery-rules-panel input, .cemetery-rules-panel textarea, .cemetery-rules-panel select { width: 100%; min-width: 0; box-sizing: border-box; }
+.cemetery-rules-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: var(--space-4);
+}
+.cemetery-rules-panel label {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.cemetery-rules-panel input,
+.cemetery-rules-panel textarea,
+.cemetery-rules-panel select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
 
-.application-workspace:has(> .system-maintenance-notices) { grid-template-rows: auto auto minmax(0, 1fr); }
+.application-workspace:has(> .system-maintenance-notices) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.auth-session .help-link-account a {
+  color: inherit;
+  text-decoration: none;
+}
