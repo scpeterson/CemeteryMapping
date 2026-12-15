@@ -2,7 +2,12 @@
   color: #1f2a24;
   background: #eef2ea;
   font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
     sans-serif;
   --panel: #fbfcf7;
   --border: #d6ded1;
@@ -79,7 +84,8 @@ a:hover {
   text-transform: uppercase;
 }
 
-.site-search input {
+.site-search input,
+.site-search select {
   width: 100%;
   min-height: 40px;
   padding: 9px 11px;
@@ -90,7 +96,8 @@ a:hover {
   font: inherit;
 }
 
-.site-search input:focus {
+.site-search input:focus,
+.site-search select:focus {
   border-color: rgba(47, 93, 80, 0.72);
   outline: 3px solid rgba(47, 93, 80, 0.14);
 }
@@ -379,4 +386,20 @@ a:hover {
   .page-sequence-placeholder {
     display: none;
   }
+}
+
+/* Keep role selection separate from the selected guide's topics. */
+.guide-switcher {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.guide-switcher a[aria-current="location"] {
+  background: var(--accent-soft);
+  font-weight: 760;
+}
+.content details > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 700;
 }

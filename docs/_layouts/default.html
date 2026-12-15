@@ -7,8 +7,34 @@
     {% seo %}
   </head>
   <body>
-    {% assign ordered_pages = site.data.navigation %}
     {% assign current_url = page.url %}
+    {% assign current_url_prefix = current_url | slice: 0, 5 %}
+    {% assign active_guide = nil %}
+    {% for guide in site.data.guides %}
+      {% if page.guide == guide.id or current_url == guide.url %}
+        {% assign active_guide = guide %}
+      {% endif %}
+    {% endfor %}
+    {% unless active_guide %}
+      {% for guide in site.data.guides %}
+        {% for item in guide.items %}
+          {% if item.url == current_url and active_guide == nil %}
+            {% assign active_guide = guide %}
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    {% endunless %}
+    {% unless active_guide %}
+      {% if current_url == '/' or current_url == '/index.html' %}
+        {% assign active_guide = site.data.guides.first %}
+      {% else %}
+        {% assign active_guide = site.data.guides.last %}
+      {% endif %}
+    {% endunless %}
+    {% assign ordered_pages = active_guide.items %}
+    {% if current_url_prefix == '/adr/' %}
+      {% assign ordered_pages = site.data.navigation | where_exp: "item", "item.url contains '/adr/'" %}
+    {% endif %}
     {% assign previous_page = nil %}
     {% assign next_page = nil %}
     {% assign last_page = nil %}
@@ -46,19 +72,25 @@
             placeholder="Search docs"
             aria-controls="docs-search-results"
             aria-describedby="docs-search-status">
+          <label for="docs-search-scope">Search in</label>
+          <select id="docs-search-scope">
+            {% for guide in site.data.guides %}
+              <option value="{{ guide.id }}" {% if guide.id == active_guide.id %}selected{% endif %}>{{ guide.title }}</option>
+            {% endfor %}
+            <option value="all">All guides</option>
+          </select>
           <p id="docs-search-status" class="site-search-status" aria-live="polite"></p>
           <div id="docs-search-results" class="site-search-results" hidden></div>
         </search>
 
-        <nav class="site-nav">
-          {% assign current_url_prefix = current_url | slice: 0, 5 %}
-          {% for item in ordered_pages %}
-            {% assign item_url_prefix = item.url | slice: 0, 5 %}
-            {% if item_url_prefix != '/adr/' or item.url == '/adr/' %}
-              <a href="{{ item.url | relative_url }}" {% if item.url == current_url %}aria-current="page"{% elsif item.url == '/adr/' and current_url_prefix == '/adr/' %}aria-current="location"{% endif %}>
-                {{ item.title }}
-              </a>
-            {% endif %}
+        <nav class="site-nav guide-switcher" aria-label="Guides">
+          {% for guide in site.data.guides %}
+            <a href="{{ guide.url | relative_url }}" {% if guide.id == active_guide.id %}{% if current_url == guide.url %}aria-current="page"{% else %}aria-current="location"{% endif %}{% endif %}>{{ guide.title }}</a>
+          {% endfor %}
+        </nav>
+        <nav class="site-nav guide-pages" aria-label="{{ active_guide.title }} topics">
+          {% for item in active_guide.items %}
+            <a href="{{ item.url | relative_url }}" {% if item.url == current_url %}aria-current="page"{% elsif item.url == '/adr/' and current_url_prefix == '/adr/' %}aria-current="location"{% endif %}>{{ item.title }}</a>
           {% endfor %}
         </nav>
       </aside>
@@ -121,6 +153,7 @@
       }
 
       const searchInput = document.getElementById("docs-search-input");
+      const searchScope = document.getElementById("docs-search-scope");
       const searchResults = document.getElementById("docs-search-results");
       const searchStatus = document.getElementById("docs-search-status");
       let searchIndex = [];
@@ -166,6 +199,7 @@
         }
 
         const matches = searchIndex
+          .filter((page) => searchScope.value === "all" || page.guides.includes(searchScope.value))
           .map((page) => ({ page, score: scoreResult(page, terms) }))
           .filter((match) => match.score > 0)
           .sort((left, right) => right.score - left.score || left.page.title.localeCompare(right.page.title))
@@ -191,11 +225,13 @@
           .then((response) => response.json())
           .then((pages) => {
             searchIndex = pages;
+            renderSearchResults();
           })
           .catch(() => {
             searchStatus.textContent = "Search index unavailable.";
           });
 
+        searchScope.addEventListener("change", renderSearchResults);
         searchInput.addEventListener("input", renderSearchResults);
         searchInput.addEventListener("keydown", (event) => {
           if (event.key === "Escape") {
