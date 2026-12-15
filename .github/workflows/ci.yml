@@ -36,6 +36,24 @@ jobs:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
         run: node scripts/ci-changes.mjs
 
+  formatting:
+    name: Formatting (changed files)
+    needs: changes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Check changed maintained files
+        env:
+          FORMAT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
+        run: npm run format:check -- --base "$FORMAT_BASE_SHA"
+
   quick:
     name: Lint, unit tests, and builds
     needs: changes
@@ -62,8 +80,8 @@ jobs:
       # deploy-hosted-test builds separately with the real release metadata.
       - name: Check production bundle with reproducible build metadata
         env:
-          GIT_SHA: '0123456789ab'
-          BUILD_TIME: '2026-01-01T00:00:00.000Z'
+          GIT_SHA: "0123456789ab"
+          BUILD_TIME: "2026-01-01T00:00:00.000Z"
         run: npm run build:prod
 
   database:
@@ -80,7 +98,7 @@ jobs:
       - run: npm ci
       - uses: ./.github/actions/test-database
         with:
-          validate: 'true'
+          validate: "true"
       - run: npm run db:status
       - uses: docker/setup-buildx-action@v4
       - uses: actions/cache@v6
@@ -111,7 +129,7 @@ jobs:
     env:
       BROWSER_SUITE: fixture
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -131,7 +149,7 @@ jobs:
       - name: Verify built field shell offline
         if: matrix.shard == 1
         env:
-          FIELD_BUILD: '1'
+          FIELD_BUILD: "1"
           VITE_PROXY_API_TARGET: http://127.0.0.1:9
         run: npx playwright test --config playwright.field-offline.config.ts
       - uses: actions/upload-artifact@v7
@@ -152,7 +170,7 @@ jobs:
       options: --init
     env:
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -226,8 +244,8 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           # New runner images provide only the latest patch in each Ruby series.
-          ruby-version: '3.4'
-          bundler: '2.6.2'
+          ruby-version: "3.4"
+          bundler: "2.6.2"
           bundler-cache: true
           working-directory: docs
       - name: Build documentation
@@ -241,7 +259,17 @@ jobs:
 
   test:
     name: Lint, build, and test
-    needs: [changes, quick, database, browser, browser_webkit, browser_database, documentation]
+    needs:
+      [
+        changes,
+        formatting,
+        quick,
+        database,
+        browser,
+        browser_webkit,
+        browser_database,
+        documentation,
+      ]
     if: always()
     runs-on: ubuntu-latest
     steps:
