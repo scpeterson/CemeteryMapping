@@ -12,12 +12,13 @@ does not mean copying entire databases over another environment.
 
 ## Current deployment scope: December 15, 2026
 
-All three environments run **0.4.0 / `fdd066ab`** from PR #1016. Managed local
-health/authentication checks, hosted release safeguards and signed-in Help/
-unsaved-draft verification passed. The local private settings and hosted account/
-media preservation checks passed. No migrations or business-data/media refresh
-ran, and this rollout does not establish a new complete parity audit. See the
-[deployment and verification record](hosted-test.md#december-15-2026-help-deployed-to-dev-and-both-test-environments)
+All three environments run **0.4.0 / `1e0b753e`** from PR #1020. Managed local
+health/authentication checks, hosted release safeguards and signed-in compact
+Help layout/new-tab/unsaved-draft checks passed. Desktop Help sits beside Sign
+out; narrow layouts retain it inside Menu. Hosted account/media preservation
+checks passed. No migrations or business-data/media refresh ran, and this rollout
+does not establish a new complete parity audit. See the
+[deployment and verification record](hosted-test.md#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments)
 for exact build times, final CI and recovery material.
 
 ## Historical DEV-only deployment: December 12, 2026

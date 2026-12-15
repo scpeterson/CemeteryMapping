@@ -3,9 +3,27 @@
 
 # Release status and deployment checks
 
+## December 15, 2026: compact Help deployed to DEV and both TEST environments
+
+DEV, local TEST and hosted TEST now run **0.4.0 / `1e0b753e`** from
+[PR #1020](https://github.com/scpeterson/CemeteryMapping/pull/1020).
+Signed-in Chrome checks passed everywhere: compact **? Help** beside Sign out on
+desktop, Help inside Menu in the narrow layout, and the User Guide opening in a
+separate tab while retaining G-015 and an unsaved burial Notes draft. Temporary
+drafts were discarded without saving, and browser zoom was restored.
+
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49598406176)
+passed **all 12 checks on attempt 1**; Safari/iPhone passed **73 tests in 3.9
+minutes without retries or flaky results**. Hosted deployment waited for this
+result. Local health/authentication and hosted release-integrity/account/media
+preservation checks passed, including 237 runtime files and zero API restarts.
+No migration or business-data/media refresh ran; no new full data-parity audit is
+claimed. The physical-phone offline/photo/reconnect check remains deferred. See
+[build times, signed-in verification and recovery evidence](hosted-test.md#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments).
+
 ## December 15, 2026: Help deployed to DEV and both TEST environments
 
-DEV, local TEST and hosted TEST now run **0.4.0 / `fdd066ab`** from
+At the initial Help deployment, DEV, local TEST and hosted TEST ran **0.4.0 / `fdd066ab`** from
 [PR #1016](https://github.com/scpeterson/CemeteryMapping/pull/1016).
 Signed-in Chrome verification passed in each environment: Help opened the User
 Guide in a separate tab, and returning preserved the selected G-015 record and
@@ -28,7 +46,7 @@ verified accessible. The exact-merge
 passed **all 12 jobs on attempt 1**, including **73 Safari/iPhone tests in
 2.8 minutes without retries or flaky results**. The fix waits for lazy inspection
 layout before opening the gallery and adds delayed-loading coverage. This is a
-test/documentation change; all three running applications remain on `fdd066ab`.
+test/documentation change; at that review all three running applications remained on `fdd066ab`.
 See the [merge, publication and verification evidence](hosted-test.md#pr-1018-merge-publication-and-final-ci).
 
 ## December 12, 2026: package refresh deployed to DEV

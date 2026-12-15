@@ -54,6 +54,10 @@ without inventing account controls.
 
 Preserve the destination, new-tab label, opener isolation and draft behavior.
 Verify placement, non-overlap, the wide action row, narrow menus and new-tab draft
-preservation in the header browser suite. This placement update requires a later
-application deployment; the earlier deployment record above describes the initial
-Help implementation.
+preservation in the header browser suite. PR #1020 deployed this placement update to DEV, local TEST and hosted TEST on
+December 15. Signed-in desktop and narrow Menu checks passed, including separate
+guide tabs and retained unsaved drafts. All 12 exact-merge CI checks passed on
+attempt 1; Safari/iPhone passed 73 tests without retries. See the
+[compact Help deployment record](../hosted-test.md#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments)
+for build identities, verification scope and recovery evidence. The earlier
+record above describes the initial Help implementation.
