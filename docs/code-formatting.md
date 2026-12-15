@@ -39,7 +39,7 @@ the project's installed Prettier and shared configuration.
 
 ## Scope and exclusions
 
-The selector considers maintained source, tests, scripts, public assets,
+The selector considers maintained source, tests, benchmarks, scripts, public assets,
 documentation, GitHub configuration and recognized root configuration files.
 Only supported file types are formatted. Deleted files and symbolic links are
 skipped. New personal files outside those maintained paths are not selected.

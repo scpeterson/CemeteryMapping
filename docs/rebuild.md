@@ -39,10 +39,10 @@ npm ci
 
 `db:up` creates or starts the Docker PostGIS container for the selected environment. It does not apply the database schema by itself. Run `db:migrate` after the container is healthy to create or update the schema from the Liquibase changelog.
 
-| Environment | Start command | Docker container | Database | Host port |
-| --- | --- | --- | --- | --- |
-| DEV | `npm run db:up` | `cemetery-mapping-db-dev` | `cemetery_mapping_dev` | `5432` by default; local overrides may use another port |
-| TEST | `npm run db:up:test` or `APP_ENV=test npm run db:up` | `cemetery-mapping-db-test` | `cemetery_mapping_test` | `5433` |
+| Environment | Start command                                        | Docker container           | Database                | Host port                                               |
+| ----------- | ---------------------------------------------------- | -------------------------- | ----------------------- | ------------------------------------------------------- |
+| DEV         | `npm run db:up`                                      | `cemetery-mapping-db-dev`  | `cemetery_mapping_dev`  | `5432` by default; local overrides may use another port |
+| TEST        | `npm run db:up:test` or `APP_ENV=test npm run db:up` | `cemetery-mapping-db-test` | `cemetery_mapping_test` | `5433`                                                  |
 
 DEV is the default environment:
 
@@ -238,7 +238,6 @@ Every PR that changes architecture, schema, import behavior, validation policy, 
 
 If a decision is replaced, do not rewrite history. Add a new ADR and mark the old one `Superseded`.
 
-
 ## Map and passageway schema through migration 504
 
 The passageway release originally required `502-passageway-area-type`. The current
@@ -272,6 +271,15 @@ compare protected records and audit counts before release. See
 
 ## CI validation paths
 
+Run `npm run format` before committing and `npm run format:check` before submitting.
+The [changed-file formatter](code-formatting.md) covers maintained code, benchmarks,
+configuration and documentation without reformatting untouched legacy files.
+Formatting runs for documentation-only PRs too, and the required aggregate enforces
+its result. The quick application job also runs `npm run typecheck:contracts` for
+the shared runtime parsers; see [API response contracts](api-response-contracts.md).
+Use the [shared database fixtures](database-test-fixtures.md) for current-schema
+tests, retaining dedicated infrastructure for historical migrations and concurrency.
+
 CI runs quick checks, serial database integration tests and four isolated browser
 shards in parallel. Recognized documentation-only PRs build and validate the docs;
 every main push still runs application validation. The required
@@ -279,8 +287,10 @@ every main push still runs application validation. The required
 [ADR 0181](adr/0181-parallel-ci.md) for classification, caches, isolation and recovery.
 Fixture Chromium shards and Safari/iPhone run in the same version-and-digest-pinned
 Playwright Noble container with Node 24.24.0 and baked browser dependencies.
-Preflight rejects package/image drift; update all three image references together
-with the Playwright lockfile version. No browser job installs operating-system
+Preflight rejects package/image drift. Keep the three image references in
+`.github/workflows/ci.yml` and the fourth in
+`.github/workflows/runtime-benchmarks.yml` aligned with the Playwright lockfile
+version, updating both tag and digest. No browser job installs operating-system
 packages or downloads browsers at runtime.
 
 The database-browser job retains Compose, migrations, demo seeding and restricted
@@ -303,7 +313,13 @@ fixed total duration. See the
 [WebKit container decision](adr/0181-parallel-ci.md#safariiphone-container-update--december-11-2026)
 and [measured CI timings](hosted-test.md#safariiphone-ci-container-and-timing-verification).
 
-
+The separate [Runtime benchmarks workflow](runtime-performance.md) runs for changes
+to benchmark tooling or by manual dispatch. It publishes JSON samples and traces,
+checks request budgets and correctness, and has no elapsed-time pass/fail thresholds.
+It is separate from the required application aggregate. `npm run benchmark:runtime`
+uses synthetic browser fixtures; `npm run db:benchmark -- --env dev --runs 9` measures
+read-only local repository calls and stores private plans under `db/backups`.
+Keep these results separate from production/hosted latency and Core Web Vitals.
 
 ## Current schema and workspace release
 
@@ -314,19 +330,19 @@ before starting that API. A version label alone does not distinguish the immutab
 tag from later v0.3.0-based main builds; check the exact revision and the
 [deployment record](release-status.md). The schema additions include:
 
-| Migration | Purpose |
-|---|---|
-| 513 | Transactional field-operation receipts for safe synchronization retries |
-| 514 | Immutable staged import source, review and approval history |
-| 515 | Person-merge evidence and guards against new references to archived people |
-| 516 | Maintenance assignments, calendar dates, reminder reset and work-queue indexes |
-| 517 | Reviewed Köenig gravesite split with preserved marker/burial associations |
-| 518 | C-0384 assignment to C-88, preserving geometry and marker |
-| 519 | Explicit stacked graves and cemetery authorization cutoff |
-| 520 | Automatic marker IDs and single flat Primary/Spans marker per Section G plot |
-| 521 | Identity-scoped location-policy inheritance and adoption of existing restrictions |
-| 522 | Guarded policy administration, previews and attributed history |
-| 523 | Exclude pre-need and memorial records from Section G burial capacity counts |
+| Migration | Purpose                                                                           |
+| --------- | --------------------------------------------------------------------------------- |
+| 513       | Transactional field-operation receipts for safe synchronization retries           |
+| 514       | Immutable staged import source, review and approval history                       |
+| 515       | Person-merge evidence and guards against new references to archived people        |
+| 516       | Maintenance assignments, calendar dates, reminder reset and work-queue indexes    |
+| 517       | Reviewed Köenig gravesite split with preserved marker/burial associations         |
+| 518       | C-0384 assignment to C-88, preserving geometry and marker                         |
+| 519       | Explicit stacked graves and cemetery authorization cutoff                         |
+| 520       | Automatic marker IDs and single flat Primary/Spans marker per Section G plot      |
+| 521       | Identity-scoped location-policy inheritance and adoption of existing restrictions |
+| 522       | Guarded policy administration, previews and attributed history                    |
+| 523       | Exclude pre-need and memorial records from Section G burial capacity counts       |
 
 After backing up a persistent target and rehearsing its pending migrations on an
 isolated copy, apply migrations and refresh the restricted runtime grants before
