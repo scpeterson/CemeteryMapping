@@ -10,6 +10,13 @@ Use Cemetery Mapping to find and maintain cemetery records. You do not need to
 install software or understand the database. Available actions depend on your
 role and cemetery membership; ask your administrator if a control is missing.
 
+## Open help from the application
+
+Choose **Help** in the application header, or open **Menu → Help** on a narrow
+screen. The User Guide opens in a new tab. Return to the Cemetery Map tab to
+continue with your selected record and unsaved edits. Opening Help does not save
+your work; use the record's Save action when you are ready.
+
 ## Start here
 
 1. [Get access and take a first tour](power-user-start-here.md).

@@ -258,3 +258,6 @@
   url: /ui-consistency-review.html
 - title: "ADR 0233: Documentation guides by audience"
   url: /adr/0233-documentation-audience-guides.html
+
+- title: "ADR 0234: Application Help opens the User Guide"
+  url: /adr/0234-application-user-guide-help.html

@@ -19,6 +19,18 @@ measurements. [ADR 0232](adr/0232-maintainability-and-performance-validation.md)
 records the decisions and adoption limits. See the
 [rebuild guide](rebuild.md#ci-validation-paths) for required CI checks.
 
+## Application Help
+
+`ApplicationHeader` provides Help to every signed-in application role, including
+read-only users. It is a native link to the published
+[User Guide](https://scpeterson.github.io/CemeteryMapping/user-guide.html), with
+`target="_blank"` and `rel="noopener noreferrer"`. It shares desktop action styling
+and the responsive Menu. Keep it independent of selection, mutation and draft
+reset callbacks so opening documentation leaves the application tab intact.
+Header regressions check keyboard activation, isolated opener, retained draft and
+selection, no save request, read-only visibility and mobile layout. See
+[ADR 0234](adr/0234-application-user-guide-help.md).
+
 ## Environment and version identity
 
 The header badge to the right of **Cemetery Map** displays the environment and

@@ -29,6 +29,8 @@ Use [the current map guide](../map-layout-and-passageways.md) for later accepted
 
 ## Index
 
+- [ADR 0234: Application Help opens the User Guide](0234-application-user-guide-help.md)
+
 - [ADR 0233: Documentation guides by audience](0233-documentation-audience-guides.md)
 
 - [ADR 0232: Maintainability and performance validation](0232-maintainability-and-performance-validation.md)
