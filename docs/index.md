@@ -21,6 +21,11 @@ The site is configured for GitHub Pages using Jekyll, a custom documentation lay
 - [Application and Third-Party Services](service-architecture.md) — hosting, sign-in, external data and backup/recovery diagrams
 - [Encrypted backups and retention](backup-retention.md) — Spaces/restic protection, schedules and restore procedure
 - [Frontend Development](frontend-development.md)
+- [Automatic formatting](code-formatting.md)
+- [Admin panel development](admin-panel-development.md)
+- [API response contracts](api-response-contracts.md)
+- [Database test fixtures](database-test-fixtures.md)
+- [Runtime performance measurement](runtime-performance.md)
 - [Architecture Decision Records](adr/)
 - [Data Source Register](data-sources.md)
 - [Data Model](data-model.md)

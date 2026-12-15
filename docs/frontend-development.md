@@ -5,6 +5,20 @@
 
 [Documentation Home](index.md) | [Frontend ADR](adr/0001-vite-react-typescript-frontend.md)
 
+## Maintenance and validation guides
+
+- [Automatic formatting](code-formatting.md)
+- [Admin panel development](admin-panel-development.md)
+- [API response contracts](api-response-contracts.md)
+- [Database test fixtures](database-test-fixtures.md)
+- [Runtime performance measurement](runtime-performance.md)
+
+These guides describe the changed-file formatting gate, Admin workflow boundaries,
+validated response contracts, isolated database fixtures and repeatable performance
+measurements. [ADR 0232](adr/0232-maintainability-and-performance-validation.md)
+records the decisions and adoption limits. See the
+[rebuild guide](rebuild.md#ci-validation-paths) for required CI checks.
+
 ## Environment and version identity
 
 The header badge to the right of **Cemetery Map** displays the environment and
@@ -61,15 +75,15 @@ Marker summaries fetch associated gravesite details through the existing authori
 
 Use `src/components/ui/` for common behavior:
 
-| Component | Contract |
-| --- | --- |
-| `Button` | Primary, secondary, or danger styling; defaults to `type="button"`. Set `type="submit"` for form submission. `busy` disables the control and exposes `aria-busy`. |
-| `TextField` | Associates its label with the input, assigns an ID when needed, and connects hint/error text through `aria-describedby` and `aria-invalid`. |
-| `Notice` | Uses a status announcement for informational/success feedback and an alert for errors. |
-| `EmptyState` | Explains an empty view and can provide a useful next step. |
-| `StatusBadge` | Combines a text label with a neutral, success, or warning appearance. For cemetery statuses, pass `color` from `statusColors` to preserve the six domain colors with a dot and tinted background. Do not collapse grave statuses into generic tones or communicate status through color alone. |
-| `Modal` | Uses native `showModal()`, makes background content inert, wraps Tab/Shift+Tab, handles Escape, and restores focus. It does not dismiss on backdrop clicks. |
-| `ConfirmationProvider` / `useConfirmation` | Provides an asynchronous confirmation dialog; Cancel receives initial focus. Await the returned boolean before performing the action. |
+| Component                                  | Contract                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                                   | Primary, secondary, or danger styling; defaults to `type="button"`. Set `type="submit"` for form submission. `busy` disables the control and exposes `aria-busy`.                                                                                                                              |
+| `TextField`                                | Associates its label with the input, assigns an ID when needed, and connects hint/error text through `aria-describedby` and `aria-invalid`.                                                                                                                                                    |
+| `Notice`                                   | Uses a status announcement for informational/success feedback and an alert for errors.                                                                                                                                                                                                         |
+| `EmptyState`                               | Explains an empty view and can provide a useful next step.                                                                                                                                                                                                                                     |
+| `StatusBadge`                              | Combines a text label with a neutral, success, or warning appearance. For cemetery statuses, pass `color` from `statusColors` to preserve the six domain colors with a dot and tinted background. Do not collapse grave statuses into generic tones or communicate status through color alone. |
+| `Modal`                                    | Uses native `showModal()`, makes background content inert, wraps Tab/Shift+Tab, handles Escape, and restores focus. It does not dismiss on backdrop clicks.                                                                                                                                    |
+| `ConfirmationProvider` / `useConfirmation` | Provides an asynchronous confirmation dialog; Cancel receives initial focus. Await the returned boolean before performing the action.                                                                                                                                                          |
 
 Use `protectDrafts` on editable panels that must check drafts before Escape closes them. Photo viewers and nested action confirmations do not discard editor drafts just by closing. The navigation-discard warning currently uses the browser's synchronous confirmation, independently of `useConfirmation`.
 
@@ -274,7 +288,6 @@ Inspection step badges derive directly from missingVisitFields, missingFaces and
 
 Step shortcuts use navigateToStep, separate from ordinary Next/Back/Return navigation. Reuse the required arrays to select exact visit fields or stable face IDs. A focus-request counter retriggers post-commit focus even when the clicked step is already active. Review-origin shortcuts retain correction/summary return behavior. See ADR 0125.
 
-
 ## Inspection Correction Navigation And Display Preferences
 
 Derive required visit fields and face labels from the same validation used by Review & save and step status. Keep stable issue keys for current correction identity and live Previous/Next ordering. Explicit selection focuses its field after commit; returning from a required correction focuses the required-information summary. Preserve draft readings, file objects and photo associations throughout navigation. See ADR 0122–0141.
@@ -293,7 +306,6 @@ Reset restores remaining items shown, both keyboard hints hidden and the restore
 
 Inspection editors write versioned snapshots to browser local storage scoped to the authenticated account subject (or local development session) and marker ID. Writes debounce for 350 ms after the latest committed edit, including step and face changes. Flush pending edits on `visibilitychange` to hidden, `beforeunload`, `pagehide`, and editor unmount; a failed flush retains its pending snapshot for retry. Clearing recovery cancels the timer and pending snapshot so a later lifecycle event cannot recreate a discarded or finished draft. Resume is explicit; a quick action never overwrites a pending recovery. Persist visit details, face readings/designs, active step/face, optimistic concurrency tokens, saved-record state and photo metadata. Files are not serialized: names and metadata become reselection placeholders and block saving until replaced or removed. Successful saves and explicit discards remove recovery. Guarded navigation that confirms discard also clears recovery. Validate snapshots before using them; unavailable storage leaves editing operational and shows a message. Recovery is local to this browser, not server autosave or cross-device sync.
 
-
 ## Typed lot and passageway areas
 
 `CemeteryLot.areaType` distinguishes `lot` and `passageway`; absent values default
@@ -310,7 +322,6 @@ infer corridor ownership from the UI or registry references. See
 [the current map guide](map-layout-and-passageways.md). Regression coverage is in
 `tests/passageways.spec.ts`, `tests/grave-lot-assignment.spec.ts`,
 `tests/edit-ownership.spec.ts` and `tests/map-highlighting.spec.ts`.
-
 
 ### Inspection face status and reading attribution
 
@@ -342,7 +353,6 @@ and unchanged older visits/marker records/photo links. Run
 The bounded core bundle allowance is 702 KiB after this feature (about 0.26 KiB
 application growth over main); see [ADR 0213](adr/0213-inspection-face-status-and-reading-source.md).
 This growth is not charged to the MapLibre vendor exemption.
-
 
 ### Photo permissions and unreadable-report limitation
 

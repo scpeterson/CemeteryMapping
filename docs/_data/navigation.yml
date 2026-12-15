@@ -8,6 +8,16 @@
   url: /service-architecture.html
 - title: "Frontend Development"
   url: /frontend-development.html
+- title: "Automatic Formatting"
+  url: /code-formatting.html
+- title: "Admin Panel Development"
+  url: /admin-panel-development.html
+- title: "API Response Contracts"
+  url: /api-response-contracts.html
+- title: "Database Test Fixtures"
+  url: /database-test-fixtures.html
+- title: "Runtime Performance"
+  url: /runtime-performance.html
 - title: "Rebuild Guide"
   url: /rebuild.html
 - title: "Release Status"
@@ -224,3 +234,6 @@
   url: /adr/0220-evidence-operational-and-schematic-geometry.html
 - title: "ADR 0221 Add Burial Independently of Ownership"
   url: /adr/0221-add-burial-to-existing-gravesite.html
+
+- title: "ADR 0232: Maintainability and performance validation"
+  url: /adr/0232-maintainability-and-performance-validation.html
