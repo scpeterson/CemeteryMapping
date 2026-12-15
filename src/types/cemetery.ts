@@ -1,13 +1,24 @@
+export type { GraveOverviewSummary } from "../../shared/recordResponseTypes.mjs";
 import type { AreaGeometry, GeometryConfidence, GeometryType } from "./common";
 import type { Owner, OwnershipEvent } from "./ownership";
 import type { Burial } from "./burials";
 import type { Headstone, HeadstoneSummary, NorthHillsLinkedEvidence } from "./markers";
 import type { GraveFeature, MaintenanceRecord, MediaAsset } from "./evidence";
 
-export type GraveStatus = "available" | "reserved" | "occupied" | "sold" | "needs_review" | "unknown";
+export type GraveStatus =
+  "available" | "reserved" | "occupied" | "sold" | "needs_review" | "unknown";
 
 export type GraveSpaceSummary = {
-  locationPolicies?: Partial<Record<"no_gravesites" | "no_interactive_creation" | "flat_markers_only" | "single_primary_marker" | "casket_or_two_urns", boolean>>;
+  locationPolicies?: Partial<
+    Record<
+      | "no_gravesites"
+      | "no_interactive_creation"
+      | "flat_markers_only"
+      | "single_primary_marker"
+      | "casket_or_two_urns",
+      boolean
+    >
+  >;
   stackGroup?: string;
   stackLevel?: number;
   stackTopLevel?: number;
@@ -89,7 +100,13 @@ export type CemeterySection = {
   geometry: AreaGeometry;
 };
 
-export type LocationReference = { source: string; worksheet: string; cell: string; interpretationNote?: string; originalText: string };
+export type LocationReference = {
+  source: string;
+  worksheet: string;
+  cell: string;
+  interpretationNote?: string;
+  originalText: string;
+};
 
 export type CemeteryLot = {
   areaType?: "lot" | "passageway";
@@ -146,11 +163,3 @@ export type MonumentSearchMatch = {
 };
 
 export type CemeterySearchMatch = SearchMatch | LotSearchMatch | MonumentSearchMatch;
-
-export type GraveOverviewSummary = {
-  id: string;
-  cemeteryId: string;
-  burials: Pick<Burial, "id" | "person" | "recordStatusCode" | "recordStatusLabel">[];
-  owners: Pick<Owner, "id" | "displayName" | "firstName" | "lastName">[];
-  currentOwnerIds: string[];
-};

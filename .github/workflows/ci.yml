@@ -67,6 +67,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck:contracts
       - run: npm run test:server
       - name: Install checksum-pinned restic for encrypted retention tests
         run: |

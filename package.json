@@ -80,7 +80,8 @@
     "test:webkit": "playwright test --config playwright.webkit.config.ts",
     "benchmark:map": "playwright test --config playwright.map-benchmark.config.ts",
     "format": "node scripts/format-changed.mjs --write",
-    "format:check": "node scripts/format-changed.mjs --check"
+    "format:check": "node scripts/format-changed.mjs --check",
+    "typecheck:contracts": "tsc -p tsconfig.contracts.json"
   },
   "dependencies": {
     "@auth0/auth0-react": "^2.31.0",
