@@ -3,6 +3,22 @@
 
 # Release status and deployment checks
 
+## December 15, 2026: Help deployed to DEV and both TEST environments
+
+DEV, local TEST and hosted TEST now run **0.4.0 / `fdd066ab`** from
+[PR #1016](https://github.com/scpeterson/CemeteryMapping/pull/1016).
+Signed-in Chrome verification passed in each environment: Help opened the User
+Guide in a separate tab, and returning preserved the selected G-015 record and
+unsaved burial note. Temporary notes were discarded without saving.
+
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49584064011)
+passed **all 12 jobs on attempt 1**; Safari/iPhone passed **69 tests in 3.8 minutes
+without retries or flaky results**. Both TEST deployments waited for this result.
+Local managed health/authentication checks and hosted runtime-integrity/account/
+media-preservation checks passed. No migrations or business-data/media refresh
+ran; no new full parity audit is claimed. See the
+[build times, signed-in verification and recovery evidence](hosted-test.md#december-15-2026-help-deployed-to-dev-and-both-test-environments).
+
 ## December 12, 2026: package refresh deployed to DEV
 
 DEV now runs **0.4.0 / `ec6494c`** from [PR #994](https://github.com/scpeterson/CemeteryMapping/pull/994),
@@ -225,7 +241,6 @@ parity record is historical; hosted TEST now has the new runtime/schema and
 retained inactive synchronization fixture. The existing hosted phone marker and
 pending physical-phone acceptance were unchanged.
 
-
 ## December 9, 2026: PR #973 Cloudflare setup instructions published and verified
 
 The Cloudflare Access setup documentation [PR #973](https://github.com/scpeterson/CemeteryMapping/pull/973)
@@ -254,7 +269,6 @@ synchronization/fresh gateway sign-in verification remain pending**; follow the
 [published setup checklist](cloudflare-access-sync.md#one-time-hosted-test-setup).
 The application release, retained hosted phone fixture and pending physical-phone
 acceptance were unchanged.
-
 
 ## December 9, 2026: bound cold map startup separately in browser checks
 
@@ -471,18 +485,18 @@ account permission or authentication configuration was changed. Browser
 network simulation was restored to **No throttling** and verification tabs were
 closed after use. Physical-phone offline/photo/reconnect remains deferred.
 
-| Check | Result and scope |
-| --- | --- |
-| Targeted API/authentication/protection/configuration regressions | **42 passed**. Network failures, Auth0 SDK timeouts, unknown token errors, cancellation, explicit authentication failure, role/cemetery restrictions, host/action validation and fail-closed verification were exercised. |
-| Token failure injection in Chromium | **4 passed** using the application's authenticated shell/API client and real SDK error types in an isolated Auth0-context harness. Drafts survived, failed token acquisition sent **zero writes**, non-authentication errors did not incorrectly demand sign-in, and explicit retry after simulated recovery sent exactly one fixture write. |
-| Browser API-error, authenticated startup and access-request recovery checks | **14 passed**. HTTP 401/403/404/409/413/500 and disconnected saves retained entered edits; widget expiry/download failure allowed safe recovery; initial authenticated requests included their token. APIs/widgets were fixture-backed. |
-| Built field shell, encrypted drafts, photos and retries in Chromium | **64 passed, 1 intentionally skipped**. Actual browser disconnection/reload and service-worker assets, encrypted draft/original-photo recovery, wrong-passphrase rejection, stable retry IDs, lost-response replay, pending-photo-only retry and reader restrictions passed. Phone-sized viewports are emulation. |
-| Concurrent capacity and approval/replay against PostgreSQL | **2 passed** against an owned disposable restore of local TEST. Concurrent clients respected the advisory lock and hourly/pending ceilings; approval was atomic, duplicate requests preserved their original contents, rejected/approved requests could not be approved again, and failed approval rolled back. The disposable database was removed. |
-| Isolated concurrent token replay and rate limiting | **32 simultaneous HTTP requests:** one 202, nineteen 403 and twelve 429; only one verification success reached the isolated storage sink. Siteverify's atomic single-use response was modeled here; this check alone does not establish Cloudflare behavior. |
-| Live TEST invalid-token rejection | Four simultaneous deliberately invalid tokens returned the expected verification **403** from local TEST and, separately, the hosted API inside its existing container. The anonymous public hosted probe was rejected by the edge before reaching application verification. |
-| Live hosted TEST real-token concurrent replay | The user approved completing the real managed Turnstile widget. A normal form submission returned **202**. One sequential replay and two overlapping replays of the consumed token each returned **403**. Both overlapping requests were visibly pending together in DevTools before rejection. No test keys, verification bypass or direct browser-to-Siteverify call was used. |
-| Live signed-in network failure and recovery | On local TEST, DevTools Offline made a read-only report display “Couldn't reach the server. Check your connection and try again.” Restoring networking and explicitly retrying loaded the report results table. No live record save was attempted. |
-| Desktop map timing and Chrome performance trace | The existing synthetic worker-update benchmark passed, with seven measured samples per mode after warm-up. Both a Playwright action trace and a Chrome timeline trace were retained; results below are desktop measurements. |
+| Check                                                                       | Result and scope                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Targeted API/authentication/protection/configuration regressions            | **42 passed**. Network failures, Auth0 SDK timeouts, unknown token errors, cancellation, explicit authentication failure, role/cemetery restrictions, host/action validation and fail-closed verification were exercised.                                                                                                                                                        |
+| Token failure injection in Chromium                                         | **4 passed** using the application's authenticated shell/API client and real SDK error types in an isolated Auth0-context harness. Drafts survived, failed token acquisition sent **zero writes**, non-authentication errors did not incorrectly demand sign-in, and explicit retry after simulated recovery sent exactly one fixture write.                                     |
+| Browser API-error, authenticated startup and access-request recovery checks | **14 passed**. HTTP 401/403/404/409/413/500 and disconnected saves retained entered edits; widget expiry/download failure allowed safe recovery; initial authenticated requests included their token. APIs/widgets were fixture-backed.                                                                                                                                          |
+| Built field shell, encrypted drafts, photos and retries in Chromium         | **64 passed, 1 intentionally skipped**. Actual browser disconnection/reload and service-worker assets, encrypted draft/original-photo recovery, wrong-passphrase rejection, stable retry IDs, lost-response replay, pending-photo-only retry and reader restrictions passed. Phone-sized viewports are emulation.                                                                |
+| Concurrent capacity and approval/replay against PostgreSQL                  | **2 passed** against an owned disposable restore of local TEST. Concurrent clients respected the advisory lock and hourly/pending ceilings; approval was atomic, duplicate requests preserved their original contents, rejected/approved requests could not be approved again, and failed approval rolled back. The disposable database was removed.                             |
+| Isolated concurrent token replay and rate limiting                          | **32 simultaneous HTTP requests:** one 202, nineteen 403 and twelve 429; only one verification success reached the isolated storage sink. Siteverify's atomic single-use response was modeled here; this check alone does not establish Cloudflare behavior.                                                                                                                     |
+| Live TEST invalid-token rejection                                           | Four simultaneous deliberately invalid tokens returned the expected verification **403** from local TEST and, separately, the hosted API inside its existing container. The anonymous public hosted probe was rejected by the edge before reaching application verification.                                                                                                     |
+| Live hosted TEST real-token concurrent replay                               | The user approved completing the real managed Turnstile widget. A normal form submission returned **202**. One sequential replay and two overlapping replays of the consumed token each returned **403**. Both overlapping requests were visibly pending together in DevTools before rejection. No test keys, verification bypass or direct browser-to-Siteverify call was used. |
+| Live signed-in network failure and recovery                                 | On local TEST, DevTools Offline made a read-only report display “Couldn't reach the server. Check your connection and try again.” Restoring networking and explicitly retrying loaded the report results table. No live record save was attempted.                                                                                                                               |
+| Desktop map timing and Chrome performance trace                             | The existing synthetic worker-update benchmark passed, with seven measured samples per mode after warm-up. Both a Playwright action trace and a Chrome timeline trace were retained; results below are desktop measurements.                                                                                                                                                     |
 
 The built suite intentionally skips the source-module-only competing-tab/
 identity-change/conflict-merge scenario when `FIELD_BUILD=1`. It was run
@@ -509,9 +523,9 @@ their existing environment-specific anti-bot configuration.
 ### Desktop performance observations
 
 | Synthetic graves | Full replacement median | Complete application updater median |
-| --- | --- | --- |
-| 1,000 | 4.0 ms | 2.2 ms |
-| 5,000 | 20.4 ms | 11.6 ms |
+| ---------------- | ----------------------- | ----------------------------------- |
+| 1,000            | 4.0 ms                  | 2.2 ms                              |
+| 5,000            | 20.4 ms                 | 11.6 ms                             |
 
 The Chrome trace contains **35,545 events**. Among the **3,817** observed
 `FunctionCall`, `TimerFire` and `HandlePostMessage` duration spans, the longest was
@@ -552,11 +566,11 @@ and [merged-commit CI](https://github.com/scpeterson/CemeteryMapping/actions/run
 passed before deployment. This release retains both ExcelJS import tools while
 fixing their dependency findings and headstone-import burial status handling.
 
-| Environment | Build time (UTC) | Business tables / rows | Media files / bytes |
-| --- | --- | --- | --- |
-| DEV | 2026-12-07T20:20:40.113Z | 83 / 22,348 | 815 / 7,667,135,832 |
-| Local TEST | 2026-12-07T20:20:40.239Z | 83 / 22,348 | 815 / 7,667,135,832 |
-| Hosted TEST | 2026-12-07T20:37:23Z | 83 / 22,348 | 815 / 7,667,135,832 |
+| Environment | Build time (UTC)         | Business tables / rows | Media files / bytes |
+| ----------- | ------------------------ | ---------------------- | ------------------- |
+| DEV         | 2026-12-07T20:20:40.113Z | 83 / 22,348            | 815 / 7,667,135,832 |
+| Local TEST  | 2026-12-07T20:20:40.239Z | 83 / 22,348            | 815 / 7,667,135,832 |
+| Hosted TEST | 2026-12-07T20:37:23Z     | 83 / 22,348            | 815 / 7,667,135,832 |
 
 The subsequent controlled DEV-authoritative refresh passed independent exact
 business-row, geometry, media SHA-256, schema and application-source comparisons
@@ -665,13 +679,13 @@ The temporary **`update:users`** grant was removed from both provisioning client
 immediately after linking. Fresh client-credentials tokens independently
 confirmed exactly **`read:users` / `create:users`** in both tenants.
 
-| Post-link live check | DEV | Local TEST | Hosted TEST |
-| --- | --- | --- | --- |
-| Fresh Google sign-in after explicit application sign-out | Passed | Passed | Passed after Cloudflare email gateway |
-| Fresh password sign-in after explicit application sign-out | Passed | Passed | Passed |
-| Authorized records workspace and existing administrator access with both methods | Passed | Passed | Passed |
-| Authenticated **Find or create Auth0 user** lookup after scope cleanup | Existing Google primary returned | Existing password primary returned | Existing password primary returned |
-| Exact `6e83814` health and anonymous `/api/me` rejection | Healthy / HTTP 401 | Healthy / HTTP 401 | Healthy / HTTP 401 |
+| Post-link live check                                                             | DEV                              | Local TEST                         | Hosted TEST                           |
+| -------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------- | ------------------------------------- |
+| Fresh Google sign-in after explicit application sign-out                         | Passed                           | Passed                             | Passed after Cloudflare email gateway |
+| Fresh password sign-in after explicit application sign-out                       | Passed                           | Passed                             | Passed                                |
+| Authorized records workspace and existing administrator access with both methods | Passed                           | Passed                             | Passed                                |
+| Authenticated **Find or create Auth0 user** lookup after scope cleanup           | Existing Google primary returned | Existing password primary returned | Existing password primary returned    |
+| Exact `6e83814` health and anonymous `/api/me` rejection                         | Healthy / HTTP 401               | Healthy / HTTP 401                 | Healthy / HTTP 401                    |
 
 Lookup drafts were discarded without **Save user**; no application users,
 roles or memberships were added by these checks. The December 4 environment
@@ -805,11 +819,11 @@ passed before rollout. This advances the running main revision from `706fa06`;
 the application version and published `v0.4.0` tag are unchanged. No schema
 migration, data synchronization or permission change was performed.
 
-| Environment | Build time (UTC) | Formerly failing section-A creation | Ownership Remove connection |
-| --- | --- | --- | --- |
-| DEV | `2026-12-04T16:34:21.165Z` | Passed: `TLC-GPS-0579` / A-0579 | Passed; saved actor UUID and attributed audit verified |
-| Local TEST | `2026-12-04T16:34:21.270Z` | Passed: `TLC-GPS-0579` / A-0579 | Passed; saved actor UUID and attributed audit verified |
-| Hosted TEST | `2026-12-04T16:33:35Z` | Passed: `TLC-GPS-0579` / A-0579 | Passed; saved actor UUID and attributed audit verified |
+| Environment | Build time (UTC)           | Formerly failing section-A creation | Ownership Remove connection                            |
+| ----------- | -------------------------- | ----------------------------------- | ------------------------------------------------------ |
+| DEV         | `2026-12-04T16:34:21.165Z` | Passed: `TLC-GPS-0579` / A-0579     | Passed; saved actor UUID and attributed audit verified |
+| Local TEST  | `2026-12-04T16:34:21.270Z` | Passed: `TLC-GPS-0579` / A-0579     | Passed; saved actor UUID and attributed audit verified |
+| Hosted TEST | `2026-12-04T16:33:35Z`     | Passed: `TLC-GPS-0579` / A-0579     | Passed; saved actor UUID and attributed audit verified |
 
 ### Deployment integrity and recovery
 
@@ -875,14 +889,14 @@ the documentation checkout is newer. They do not redeploy or alter authenticatio
 configuration. Private evidence is under
 `db/backups/20261204-live-workflow-verification/`.
 
-| Check | DEV | Local TEST | Hosted TEST |
-| --- | --- | --- | --- |
-| Fresh Auth0 application sign-in using existing mapped identity | Passed with Google | Passed with Google | Passed with existing password identity after Cloudflare email gateway |
-| Password identity and application authorization | No password-based admin mapping; mapped Google login verified | Auth0 authentication passed; application correctly denied the unmapped password subject | Fresh authentication and authorized records/admin workspace passed |
-| Missing, malformed and forged bearer tokens at `/api/me` | HTTP 401 | HTTP 401 | HTTP 401 |
-| Synthetic PDF extraction, reviewed draft and ownership save | Passed; audited synthetic cleanup verified | Passed; audited synthetic cleanup verified | Passed; extracted name/address/date saved to one synthetic gravesite and read back in current ownership/timeline |
-| New-user invitation | UI confirmed Auth0 provisioning is not configured; profile lacks Management API/password-setup settings | UI confirmed Auth0 provisioning is not configured; profile lacks Management API/password-setup settings | New alias created in Auth0; application reported invitation email sent; mailbox receipt, successful password setup and used-link rejection confirmed by the user |
-| Physical-phone offline/reconnect | Deferred | Deferred | Deferred |
+| Check                                                          | DEV                                                                                                     | Local TEST                                                                                              | Hosted TEST                                                                                                                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fresh Auth0 application sign-in using existing mapped identity | Passed with Google                                                                                      | Passed with Google                                                                                      | Passed with existing password identity after Cloudflare email gateway                                                                                            |
+| Password identity and application authorization                | No password-based admin mapping; mapped Google login verified                                           | Auth0 authentication passed; application correctly denied the unmapped password subject                 | Fresh authentication and authorized records/admin workspace passed                                                                                               |
+| Missing, malformed and forged bearer tokens at `/api/me`       | HTTP 401                                                                                                | HTTP 401                                                                                                | HTTP 401                                                                                                                                                         |
+| Synthetic PDF extraction, reviewed draft and ownership save    | Passed; audited synthetic cleanup verified                                                              | Passed; audited synthetic cleanup verified                                                              | Passed; extracted name/address/date saved to one synthetic gravesite and read back in current ownership/timeline                                                 |
+| New-user invitation                                            | UI confirmed Auth0 provisioning is not configured; profile lacks Management API/password-setup settings | UI confirmed Auth0 provisioning is not configured; profile lacks Management API/password-setup settings | New alias created in Auth0; application reported invitation email sent; mailbox receipt, successful password setup and used-link rejection confirmed by the user |
+| Physical-phone offline/reconnect                               | Deferred                                                                                                | Deferred                                                                                                | Deferred                                                                                                                                                         |
 
 The Google and password identities are distinct Auth0 subjects even when their
 email addresses match. Existing application-user mappings were preserved. No
@@ -1441,12 +1455,12 @@ and [GitHub Pages deployment](https://github.com/scpeterson/CemeteryMapping/acti
 passed for this commit. Both application deployments used the existing schema
 through migration 523.
 
-| Check | Local TEST | Hosted TEST |
-| --- | --- | --- |
-| Build time (UTC) | `2026-11-24T17:01:36.019Z` | `2026-11-24T17:01:07Z` |
-| Health and identity | Healthy on the exact release | Healthy on the exact release, zero API restarts |
-| Frontend | Port 5174 served the dedicated build | Origin matched release manifest, public HTTPS request-access returned 200 |
-| Preservation | All 91 public table fingerprints matched and private settings were preserved | 216 runtime files verified, accounts/media and protected settings preserved |
+| Check               | Local TEST                                                                   | Hosted TEST                                                                 |
+| ------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Build time (UTC)    | `2026-11-24T17:01:36.019Z`                                                   | `2026-11-24T17:01:07Z`                                                      |
+| Health and identity | Healthy on the exact release                                                 | Healthy on the exact release, zero API restarts                             |
+| Frontend            | Port 5174 served the dedicated build                                         | Origin matched release manifest, public HTTPS request-access returned 200   |
+| Preservation        | All 91 public table fingerprints matched and private settings were preserved | 216 runtime files verified, accounts/media and protected settings preserved |
 
 Local TEST used a validated pre-deployment database dump and retained the
 previous release record. The managed API and frontend were restarted as a pair
@@ -1470,9 +1484,9 @@ the one-photo gallery for **TLC-HS-0573**. Both `variant=thumbnail` requests
 returned HTTP **200**.
 
 | Environment | First-open gallery transfer | Thumbnail request transfer | Median first open to visible photo | Median reopen to visible photo |
-| --- | ---: | ---: | ---: | ---: |
-| Local TEST | 64,813 bytes | 56.8 kB | ≈450 ms | ≈100 ms |
-| Hosted TEST | 66,309 bytes | 57.1 kB | ≈450 ms | ≈200 ms |
+| ----------- | --------------------------: | -------------------------: | ---------------------------------: | -----------------------------: |
+| Local TEST  |                64,813 bytes |                    56.8 kB |                            ≈450 ms |                        ≈100 ms |
+| Hosted TEST |                66,309 bytes |                    57.1 kB |                            ≈450 ms |                        ≈200 ms |
 
 Transfer sizes come from one first-open Chrome Network capture per environment.
 Gallery totals include all requests captured during that open. Thumbnail request
@@ -1726,8 +1740,7 @@ confirmed TEST, version/SHA/build identity and database connectivity. Auth0 and
 the restricted runtime role remain active, the API runs as `node` with private
 mode-0600 environment files, and its restart count was **zero**. Anonymous
 `/api/me` and map requests returned 401. The served frontend matched its release
-hash, Nginx validation passed, and the public HTTPS request-access page returned
-200. Accounts, media and protected configuration passed preservation checks.
+hash, Nginx validation passed, and the public HTTPS request-access page returned 200. Accounts, media and protected configuration passed preservation checks.
 
 The deployment report's `schemaChanges: false` describes the code cutover only;
 it does not negate the separate migration 523 operation. Retained pre-migration
@@ -1916,7 +1929,6 @@ archive leaves about **3 GB free (97% disk use)**, requiring capacity/retention
 follow-up. Historical evidence and pending live login/image-download/invitation/
 replay/offline/Turnstile verification gaps remain intact. Publishing these two
 documents to TEST changes documentation only.
-
 
 ## November 11, 2026: DEV API and frontend running v0.2.5
 
@@ -2290,27 +2302,27 @@ The API health response identified this revision and the DEV database after the
 dependency installation, DEV build and service restart. This is a dated deployment
 record; later source merges do not automatically update running services.
 
-| Change | Merged PR | DEV availability |
-|---|---|---|
-| Cemetery member administration | [#789](https://github.com/scpeterson/CemeteryMapping/pull/789) | Administration → Members |
-| Concurrent edit protection | [#790](https://github.com/scpeterson/CemeteryMapping/pull/790) | Version checks and explicit conflict reload |
-| Encrypted field collection | [#791](https://github.com/scpeterson/CemeteryMapping/pull/791) | Field workspace; offline shell requires a built deployment |
-| Cemetery onboarding and reviewed imports | [#792](https://github.com/scpeterson/CemeteryMapping/pull/792) | Administration → Onboarding |
-| Deleted-record recovery and person merges | [#793](https://github.com/scpeterson/CemeteryMapping/pull/793) | Administration → Recovery |
-| CSV and GeoJSON extracts | [#794](https://github.com/scpeterson/CemeteryMapping/pull/794) | Export |
-| Assigned maintenance work and reminders | [#795](https://github.com/scpeterson/CemeteryMapping/pull/795) | Tasks |
+| Change                                    | Merged PR                                                      | DEV availability                                           |
+| ----------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| Cemetery member administration            | [#789](https://github.com/scpeterson/CemeteryMapping/pull/789) | Administration → Members                                   |
+| Concurrent edit protection                | [#790](https://github.com/scpeterson/CemeteryMapping/pull/790) | Version checks and explicit conflict reload                |
+| Encrypted field collection                | [#791](https://github.com/scpeterson/CemeteryMapping/pull/791) | Field workspace; offline shell requires a built deployment |
+| Cemetery onboarding and reviewed imports  | [#792](https://github.com/scpeterson/CemeteryMapping/pull/792) | Administration → Onboarding                                |
+| Deleted-record recovery and person merges | [#793](https://github.com/scpeterson/CemeteryMapping/pull/793) | Administration → Recovery                                  |
+| CSV and GeoJSON extracts                  | [#794](https://github.com/scpeterson/CemeteryMapping/pull/794) | Export                                                     |
+| Assigned maintenance work and reminders   | [#795](https://github.com/scpeterson/CemeteryMapping/pull/795) | Tasks                                                      |
 
 The feature release first reached DEV at `96dc8675c43bb99684f35c1e4a7b928fc519ada8`.
 Migrations 513–516 were applied after a database/media backup, restricted API grants
 were refreshed, and API/web services were restarted. PostgreSQL 18.6/PostGIS 3.6.4
 remained in place. The later dependency-only release required no new migrations.
 
-| Installed dependency | Version | PR |
-|---|---|---|
-| Vite | 8.3.5 | [#796](https://github.com/scpeterson/CemeteryMapping/pull/796) |
-| MapLibre GL | 6.16.0 | [#797](https://github.com/scpeterson/CemeteryMapping/pull/797) |
-| Lucide React | 1.66.0 | [#798](https://github.com/scpeterson/CemeteryMapping/pull/798) |
-| ESLint | 10.14.0 | [#799](https://github.com/scpeterson/CemeteryMapping/pull/799) |
+| Installed dependency | Version | PR                                                             |
+| -------------------- | ------- | -------------------------------------------------------------- |
+| Vite                 | 8.3.5   | [#796](https://github.com/scpeterson/CemeteryMapping/pull/796) |
+| MapLibre GL          | 6.16.0  | [#797](https://github.com/scpeterson/CemeteryMapping/pull/797) |
+| Lucide React         | 1.66.0  | [#798](https://github.com/scpeterson/CemeteryMapping/pull/798) |
+| ESLint               | 10.14.0 | [#799](https://github.com/scpeterson/CemeteryMapping/pull/799) |
 
 TypeScript remains 6.0.3. PR #273 was subsequently closed without merging, and
 PR #801 ignores TypeScript 7.x Dependabot updates. See

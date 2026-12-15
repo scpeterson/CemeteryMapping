@@ -10,12 +10,22 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
-## Current deployment scope: December 12, 2026
+## Current deployment scope: December 15, 2026
 
-DEV runs **0.4.0 / `ec6494c`** in an isolated checkout. Local TEST retains
+All three environments run **0.4.0 / `fdd066ab`** from PR #1016. Managed local
+health/authentication checks, hosted release safeguards and signed-in Help/
+unsaved-draft verification passed. The local private settings and hosted account/
+media preservation checks passed. No migrations or business-data/media refresh
+ran, and this rollout does not establish a new complete parity audit. See the
+[deployment and verification record](hosted-test.md#december-15-2026-help-deployed-to-dev-and-both-test-environments)
+for exact build times, final CI and recovery material.
+
+## Historical DEV-only deployment: December 12, 2026
+
+At that verification, DEV ran **0.4.0 / `ec6494c`** in an isolated checkout. Local TEST retained
 **`306a796`** with its original build time; hosted TEST was not redeployed and
 its last recorded release remains **`306a796`**. Application revisions therefore
-differ intentionally after the DEV-only rollout. No migration or data/media
+differed intentionally after that DEV-only rollout. No migration or data/media
 refresh ran, and no new complete parity audit is claimed. See the
 [DEV deployment evidence](hosted-test.md#december-12-2026-dev-package-refresh-deployment).
 
@@ -51,13 +61,13 @@ databases use `cemeterymapping-postgis:18-3.7-tiger3.6.4`, built from digest-pin
 bases. Preserve existing named volumes when recreating containers; never use
 `down -v`. See [PostgreSQL recovery](postgresql-18-upgrade.md).
 
-| Service | DEV | Local TEST |
-| --- | --- | --- |
-| Browser | `http://127.0.0.1:5173` | `http://127.0.0.1:5174` |
-| API | `http://127.0.0.1:3001` | `http://127.0.0.1:3003` |
-| Database port | `db/env/dev.local.env` override; currently 5436 | 5433 |
-| Runtime profile | `.runtime/dev/environment.json` | `.runtime/test/environment.json` |
-| Frontend | Vite development server | Isolated production-mode preview built in TEST mode |
+| Service         | DEV                                             | Local TEST                                          |
+| --------------- | ----------------------------------------------- | --------------------------------------------------- |
+| Browser         | `http://127.0.0.1:5173`                         | `http://127.0.0.1:5174`                             |
+| API             | `http://127.0.0.1:3001`                         | `http://127.0.0.1:3003`                             |
+| Database port   | `db/env/dev.local.env` override; currently 5436 | 5433                                                |
+| Runtime profile | `.runtime/dev/environment.json`                 | `.runtime/test/environment.json`                    |
+| Frontend        | Vite development server                         | Isolated production-mode preview built in TEST mode |
 
 Create each ignored private runtime profile with mode **0600**, and protect its
 parent directory with mode **0700**. The profile contains explicit `AUTH_MODE`,
