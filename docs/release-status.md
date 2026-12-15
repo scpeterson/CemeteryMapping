@@ -3,6 +3,20 @@
 
 # Release status and deployment checks
 
+## December 15, 2026: PR #1021 merge, publication and final CI verified
+
+[PR #1021](https://github.com/scpeterson/CemeteryMapping/pull/1021) merged at
+**12:22:27 p.m. Eastern (17:22:27 UTC)** as **`6da3fe80`** after all applicable
+PR checks passed. Its [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/49601483286)
+succeeded; public readback confirmed HTTP 200 and expected content on the
+deployment record, release status, environment consistency and ADR 0234 pages.
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49601484916)
+passed **all 12 checks on attempt 1**, including **73 Safari/iPhone tests in
+3.9 minutes without retries or flaky results**. No failed or pending checks
+remained. See the [publication and final CI evidence](hosted-test.md#december-15-2026-pr-1021-merge-publication-and-final-ci-verified).
+The running application remains **0.4.0 / `1e0b753e`** in DEV and both TEST
+environments; no deployment or data refresh accompanied this documentation update.
+
 ## December 15, 2026: compact Help deployed to DEV and both TEST environments
 
 DEV, local TEST and hosted TEST now run **0.4.0 / `1e0b753e`** from
