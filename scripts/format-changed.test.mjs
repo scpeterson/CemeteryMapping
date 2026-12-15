@@ -39,6 +39,7 @@ test("changed-file formatting includes branch, staged, unstaged and new files wh
     put("src/staged.ts", "export const staged=2\n");
     git("add", "src/staged.ts");
     put("src/unstaged.ts", "export const unstaged=2\n");
+    put("benchmarks/selection.spec.ts", "export const sample=1\n");
     put("src/space name.ts", "export const next=3\n");
     put("src/generated/fixture.ts", "const generated=1\n");
     put(".runtime/private.json", '{"private":true}');
@@ -47,7 +48,13 @@ test("changed-file formatting includes branch, staged, unstaged and new files wh
     symlinkSync(join(root, "src/untouched.ts"), join(root, "src/link.ts"));
     rmSync(join(root, "src/deleted.ts"));
     const names = changedFiles(root, base);
-    for (const name of ["src/branch.ts", "src/staged.ts", "src/unstaged.ts", "src/space name.ts"])
+    for (const name of [
+      "src/branch.ts",
+      "src/staged.ts",
+      "src/unstaged.ts",
+      "src/space name.ts",
+      "benchmarks/selection.spec.ts",
+    ])
       assert.ok(names.includes(name), name);
     for (const name of [
       "src/untouched.ts",

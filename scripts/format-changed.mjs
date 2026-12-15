@@ -10,6 +10,7 @@ const maintainedRoots = [
   "shared/",
   "scripts/",
   "tests/",
+  "benchmarks/",
   "public/",
   "docs/",
   ".github/",

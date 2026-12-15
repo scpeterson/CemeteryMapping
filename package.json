@@ -78,6 +78,7 @@
     "local:runtime": "node scripts/local-runtime.mjs",
     "verify:environments": "python3 scripts/verify-environments.py",
     "test:webkit": "playwright test --config playwright.webkit.config.ts",
+    "benchmark:runtime": "playwright test --config playwright.map-benchmark.config.ts",
     "benchmark:map": "playwright test --config playwright.map-benchmark.config.ts",
     "format": "node scripts/format-changed.mjs --write",
     "format:check": "node scripts/format-changed.mjs --check",

@@ -1,0 +1,824 @@
+{
+  "measuredOn": "2026-12-15",
+  "applicationRevision": "040e89a4d559ac56d13f165379c07ad4fe6c8eb3",
+  "runtime": {
+    "node": "24.24.0",
+    "playwright": "1.66.0",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "mapUpdates": [
+    {
+      "count": 1000,
+      "fullMedianMs": 3.6999998092651367,
+      "incrementalMedianMs": 2.200000762939453,
+      "applicationMedianMs": 2.09999942779541,
+      "samplesPerMode": 7,
+      "samplesMs": {
+        "full": [
+          3.6999998092651367, 3.3000001907348633, 3.6999998092651367, 3.8000001907348633,
+          3.3000001907348633, 3.40000057220459, 4.59999942779541
+        ],
+        "incremental": [
+          2.6999998092651367, 2.6999998092651367, 2, 1.8999996185302734, 2.3000001907348633,
+          2.200000762939453, 2
+        ],
+        "application": [2.5, 2, 2.09999942779541, 2.5, 1.8000001907348633, 2, 2.799999237060547]
+      }
+    },
+    {
+      "count": 5000,
+      "fullMedianMs": 21.40000057220459,
+      "incrementalMedianMs": 13.199999809265137,
+      "applicationMedianMs": 14.300000190734863,
+      "samplesPerMode": 7,
+      "samplesMs": {
+        "full": [
+          21.5, 17.899999618530273, 17.899999618530273, 21.40000057220459, 22.399999618530273,
+          18.200000762939453, 23.199999809265137
+        ],
+        "incremental": [
+          8.800000190734863, 14.09999942779541, 10.5, 14.100000381469727, 14.90000057220459,
+          12.299999237060547, 13.199999809265137
+        ],
+        "application": [
+          15.90000057220459, 14, 16.699999809265137, 11.5, 14.300000190734863, 10.699999809265137,
+          15
+        ]
+      }
+    }
+  ],
+  "recordSelection": [
+    {
+      "kind": "grave",
+      "warmups": 2,
+      "measuredRuns": 7,
+      "medianMs": 120.1840000000011,
+      "minMs": 95.03825000000052,
+      "maxMs": 139.41637499999888,
+      "samples": [
+        {
+          "clickToReadyMs": 95.03825000000052,
+          "mainThreadTaskMs": 59.957999999999856,
+          "dataRequests": 1,
+          "responseJsonBytes": 2445
+        },
+        {
+          "clickToReadyMs": 120.1840000000011,
+          "mainThreadTaskMs": 71.02800000000002,
+          "dataRequests": 1,
+          "responseJsonBytes": 2445
+        },
+        {
+          "clickToReadyMs": 139.41637499999888,
+          "mainThreadTaskMs": 79.87400000000002,
+          "dataRequests": 1,
+          "responseJsonBytes": 2445
+        },
+        {
+          "clickToReadyMs": 114.89833299999918,
+          "mainThreadTaskMs": 70.15200000000016,
+          "dataRequests": 1,
+          "responseJsonBytes": 2445
+        },
+        {
+          "clickToReadyMs": 97.63604200000009,
+          "mainThreadTaskMs": 57.87300000000016,
+          "dataRequests": 1,
+          "responseJsonBytes": 2445
+        },
+        {
+          "clickToReadyMs": 130.48712499999965,
+          "mainThreadTaskMs": 78.78899999999999,
+          "dataRequests": 1,
+          "responseJsonBytes": 2445
+        },
+        {
+          "clickToReadyMs": 128.36083299999882,
+          "mainThreadTaskMs": 79.91000000000008,
+          "dataRequests": 1,
+          "responseJsonBytes": 2445
+        }
+      ],
+      "scope": "Synthetic fixture responses, Vite development build, unthrottled desktop Chromium. Click includes Playwright actionability and polling, then two animation frames; excludes search, backend and real media latency. Task duration is Chromium main-thread work, not React render time or INP."
+    },
+    {
+      "kind": "marker",
+      "warmups": 2,
+      "measuredRuns": 7,
+      "medianMs": 127.25479199999972,
+      "minMs": 109.89345799999865,
+      "maxMs": 163.71933400000125,
+      "samples": [
+        {
+          "clickToReadyMs": 127.25479199999972,
+          "mainThreadTaskMs": 80.95400000000006,
+          "dataRequests": 2,
+          "responseJsonBytes": 2178
+        },
+        {
+          "clickToReadyMs": 129.0928329999988,
+          "mainThreadTaskMs": 91.15500000000009,
+          "dataRequests": 2,
+          "responseJsonBytes": 2178
+        },
+        {
+          "clickToReadyMs": 144.98899999999776,
+          "mainThreadTaskMs": 96.70099999999991,
+          "dataRequests": 2,
+          "responseJsonBytes": 2178
+        },
+        {
+          "clickToReadyMs": 114.18262500000128,
+          "mainThreadTaskMs": 77.25199999999995,
+          "dataRequests": 2,
+          "responseJsonBytes": 2178
+        },
+        {
+          "clickToReadyMs": 163.71933400000125,
+          "mainThreadTaskMs": 105.43600000000004,
+          "dataRequests": 2,
+          "responseJsonBytes": 2178
+        },
+        {
+          "clickToReadyMs": 109.89345799999865,
+          "mainThreadTaskMs": 79.47800000000007,
+          "dataRequests": 2,
+          "responseJsonBytes": 2178
+        },
+        {
+          "clickToReadyMs": 115.05445800000234,
+          "mainThreadTaskMs": 78.32499999999993,
+          "dataRequests": 2,
+          "responseJsonBytes": 2178
+        }
+      ],
+      "scope": "Synthetic fixture responses, Vite development build, unthrottled desktop Chromium. Click includes Playwright actionability and polling, then two animation frames; excludes search, backend and real media latency. Task duration is Chromium main-thread work, not React render time or INP."
+    }
+  ],
+  "database": {
+    "environment": "dev",
+    "runs": 9,
+    "warmups": 2,
+    "timing": "Warm-cache repository calls, including database round trips and result mapping; excludes HTTP/browser.",
+    "responseSize": "UTF-8 serialized repository JSON, not compressed HTTP transfer bytes",
+    "queryTime": "Sum of query round-trip durations; concurrent work can exceed repository wall time",
+    "queries": {
+      "map": {
+        "medianMs": 74.71012500000006,
+        "sampleP95Ms": 78.655708,
+        "samplesMs": [
+          77.98725000000002, 74.71012500000006, 78.655708, 73.89262499999995, 73.69895799999995,
+          72.46683400000006, 74.09837500000003, 78.08058299999993, 77.7164580000001
+        ],
+        "measurements": [
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 89.18583299999977,
+            "responseJsonBytes": 1155659
+          },
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 84.81916600000011,
+            "responseJsonBytes": 1155659
+          },
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 95.0028739999999,
+            "responseJsonBytes": 1155659
+          },
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 83.75420900000006,
+            "responseJsonBytes": 1155659
+          },
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 84.11133400000006,
+            "responseJsonBytes": 1155659
+          },
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 81.524584,
+            "responseJsonBytes": 1155659
+          },
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 84.99841600000013,
+            "responseJsonBytes": 1155659
+          },
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 88.8790849999998,
+            "responseJsonBytes": 1155659
+          },
+          {
+            "roundTrips": 6,
+            "dataQueries": 6,
+            "queryMs": 88.55829300000005,
+            "responseJsonBytes": 1155659
+          }
+        ]
+      },
+      "graveDetail": {
+        "medianMs": 7.845666000000165,
+        "sampleP95Ms": 19.330749999999853,
+        "samplesMs": [
+          19.330749999999853, 8.46629199999984, 8.337582999999995, 8.03833399999985,
+          7.794250000000147, 7.845666000000165, 7.664375000000064, 7.30558300000007,
+          7.221249999999827
+        ],
+        "measurements": [
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 32.7291230000003,
+            "responseJsonBytes": 2986
+          },
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 18.122667999999976,
+            "responseJsonBytes": 2986
+          },
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 17.989499999999907,
+            "responseJsonBytes": 2986
+          },
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 16.66670799999997,
+            "responseJsonBytes": 2986
+          },
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 15.872375000000375,
+            "responseJsonBytes": 2986
+          },
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 16.537833999999748,
+            "responseJsonBytes": 2986
+          },
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 15.354499999999916,
+            "responseJsonBytes": 2986
+          },
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 15.345626999999922,
+            "responseJsonBytes": 2986
+          },
+          {
+            "roundTrips": 8,
+            "dataQueries": 8,
+            "queryMs": 15.171461000000136,
+            "responseJsonBytes": 2986
+          }
+        ]
+      },
+      "headstoneDetail": {
+        "medianMs": 5.752042000000074,
+        "sampleP95Ms": 9.235290999999961,
+        "samplesMs": [
+          5.770792000000029, 9.235290999999961, 5.448000000000093, 6.073791000000028,
+          5.714208000000099, 5.509457999999995, 5.752042000000074, 5.351916999999958,
+          5.934875000000147
+        ],
+        "measurements": [
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 7.285458999999719,
+            "responseJsonBytes": 2470
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 10.957167000000027,
+            "responseJsonBytes": 2470
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 7.169958999999835,
+            "responseJsonBytes": 2470
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 7.834916999999905,
+            "responseJsonBytes": 2470
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 7.570124999999734,
+            "responseJsonBytes": 2470
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 7.121291999999812,
+            "responseJsonBytes": 2470
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 7.3308320000001,
+            "responseJsonBytes": 2470
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 6.78975000000014,
+            "responseJsonBytes": 2470
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 4,
+            "queryMs": 7.391792000000123,
+            "responseJsonBytes": 2470
+          }
+        ]
+      },
+      "headstoneOverview": {
+        "medianMs": 2.815417000000025,
+        "sampleP95Ms": 3.0811670000000504,
+        "samplesMs": [
+          2.815417000000025, 2.6306249999997817, 2.528082999999924, 2.8177080000000387,
+          2.849083000000064, 2.707708000000139, 2.8267909999999574, 2.70637499999998,
+          3.0811670000000504
+        ],
+        "measurements": [
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 3.3625000000004093,
+            "responseJsonBytes": 615
+          },
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 3.2068739999999707,
+            "responseJsonBytes": 615
+          },
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 2.9518749999999727,
+            "responseJsonBytes": 615
+          },
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 3.2139589999999316,
+            "responseJsonBytes": 615
+          },
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 3.396666000000323,
+            "responseJsonBytes": 615
+          },
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 3.202750000000151,
+            "responseJsonBytes": 615
+          },
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 3.4756260000001475,
+            "responseJsonBytes": 615
+          },
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 3.2119169999998576,
+            "responseJsonBytes": 615
+          },
+          {
+            "roundTrips": 3,
+            "dataQueries": 3,
+            "queryMs": 3.809750000000122,
+            "responseJsonBytes": 615
+          }
+        ]
+      },
+      "searchGrave": {
+        "medianMs": 26.664582999999993,
+        "sampleP95Ms": 27.648791999999958,
+        "samplesMs": [
+          27.058332999999948, 27.648791999999958, 27.138666000000057, 27.175917000000027,
+          25.843000000000075, 26.664582999999993, 26.624917000000096, 26.183499999999867,
+          25.86741700000016
+        ],
+        "measurements": [
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 26.95954199999983,
+            "responseJsonBytes": 831
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 27.564499999999953,
+            "responseJsonBytes": 831
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 27.044249000000036,
+            "responseJsonBytes": 831
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 27.099373999999898,
+            "responseJsonBytes": 831
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 25.7800400000001,
+            "responseJsonBytes": 831
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 26.59808399999997,
+            "responseJsonBytes": 831
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 26.52370800000017,
+            "responseJsonBytes": 831
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 26.10391699999991,
+            "responseJsonBytes": 831
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 25.80324900000005,
+            "responseJsonBytes": 831
+          }
+        ]
+      },
+      "searchBroad": {
+        "medianMs": 48.898915999999645,
+        "sampleP95Ms": 50.79695899999979,
+        "samplesMs": [
+          48.898915999999645, 49.13079199999993, 48.28366700000015, 49.75624999999991,
+          50.79695899999979, 48.71054200000026, 49.212458000000424, 48.10883300000023,
+          47.48412499999995
+        ],
+        "measurements": [
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 48.75283400000035,
+            "responseJsonBytes": 30483
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 48.97141599999986,
+            "responseJsonBytes": 30483
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 48.14766699999973,
+            "responseJsonBytes": 30483
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 49.615960000000996,
+            "responseJsonBytes": 30483
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 50.65883300000041,
+            "responseJsonBytes": 30483
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 48.556708999999955,
+            "responseJsonBytes": 30483
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 49.07770799999935,
+            "responseJsonBytes": 30483
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 47.95966700000008,
+            "responseJsonBytes": 30483
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 47.352792000000136,
+            "responseJsonBytes": 30483
+          }
+        ]
+      },
+      "searchNoMatch": {
+        "medianMs": 27.00937500000009,
+        "sampleP95Ms": 31.518667000000278,
+        "samplesMs": [
+          26.942041999999674, 27.00937500000009, 31.518667000000278, 26.913792000000285,
+          27.27545800000007, 27.27187499999991, 25.964666000000307, 26.026834000000235,
+          27.330415999999786
+        ],
+        "measurements": [
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 26.890750000000025,
+            "responseJsonBytes": 2
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 26.956958999999642,
+            "responseJsonBytes": 2
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 31.467207000000144,
+            "responseJsonBytes": 2
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 26.858165999999983,
+            "responseJsonBytes": 2
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 27.216667000000143,
+            "responseJsonBytes": 2
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 27.206916000000092,
+            "responseJsonBytes": 2
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 25.91070899999977,
+            "responseJsonBytes": 2
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 25.971790999999484,
+            "responseJsonBytes": 2
+          },
+          {
+            "roundTrips": 4,
+            "dataQueries": 1,
+            "queryMs": 27.271915999999692,
+            "responseJsonBytes": 2
+          }
+        ]
+      },
+      "spatialInventory": {
+        "medianMs": 4.420708999999988,
+        "sampleP95Ms": 4.888750000000073,
+        "samplesMs": [
+          4.888750000000073, 4.444875000000138, 4.398874999999862, 4.269540999999663, 4.34375,
+          4.299708999999893, 4.744125000000167, 4.47591599999987, 4.420708999999988
+        ],
+        "measurements": [
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.8396670000001905,
+            "responseJsonBytes": 1766
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.4025000000001455,
+            "responseJsonBytes": 1766
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.346457999999984,
+            "responseJsonBytes": 1766
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.2281669999997575,
+            "responseJsonBytes": 1766
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.301292000000103,
+            "responseJsonBytes": 1766
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.260749999999916,
+            "responseJsonBytes": 1766
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.696542000000136,
+            "responseJsonBytes": 1766
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.429834000000028,
+            "responseJsonBytes": 1766
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 4.395750000000135,
+            "responseJsonBytes": 1766
+          }
+        ]
+      },
+      "availableInventory": {
+        "medianMs": 6.9751249999999345,
+        "sampleP95Ms": 7.723124999999982,
+        "samplesMs": [
+          6.9751249999999345, 6.57095900000013, 6.531999999999698, 6.743875000000116,
+          6.68887500000028, 7.058708999999908, 7.12133300000005, 7.723124999999982,
+          7.5460000000002765
+        ],
+        "measurements": [
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 6.931790999999976,
+            "responseJsonBytes": 7535
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 6.542457999999897,
+            "responseJsonBytes": 7535
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 6.503041999999823,
+            "responseJsonBytes": 7535
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 6.712416000000303,
+            "responseJsonBytes": 7535
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 6.661375000000135,
+            "responseJsonBytes": 7535
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 7.027083999999832,
+            "responseJsonBytes": 7535
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 7.072667000000365,
+            "responseJsonBytes": 7535
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 7.657542000000376,
+            "responseJsonBytes": 7535
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 7.495124999999916,
+            "responseJsonBytes": 7535
+          }
+        ]
+      },
+      "spatialValidation": {
+        "medianMs": 35.08699999999999,
+        "sampleP95Ms": 36.679709,
+        "samplesMs": [
+          34.978999999999814, 36.12300000000005, 35.38099999999986, 36.679709, 36.643125000000055,
+          35.08699999999999, 34.68754200000012, 34.50783300000012, 34.75416700000005
+        ],
+        "measurements": [
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 34.975916999999754,
+            "responseJsonBytes": 1817
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 36.119874999999865,
+            "responseJsonBytes": 1817
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 35.37770899999987,
+            "responseJsonBytes": 1817
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 36.676750000000084,
+            "responseJsonBytes": 1817
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 36.639624999999796,
+            "responseJsonBytes": 1817
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 35.08341700000028,
+            "responseJsonBytes": 1817
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 34.684749999999894,
+            "responseJsonBytes": 1817
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 34.503749999999854,
+            "responseJsonBytes": 1817
+          },
+          {
+            "roundTrips": 1,
+            "dataQueries": 1,
+            "queryMs": 34.7521670000001,
+            "responseJsonBytes": 1817
+          }
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Local machine baseline; browser development build, not production or hosted latency.",
+    "No CPU/network throttling; synthetic browser records and media.",
+    "Database calls use actual local DEV records and the read-only API role; first active grave/marker are samples, not a worst case.",
+    "Seven measured browser samples and nine repository samples are descriptive, not population p95 or INP.",
+    "Response sizes are uncompressed serialized JSON, not compressed network transfer.",
+    "SQL plans and parameters remain in private db/backups, outside the published evidence."
+  ]
+}
