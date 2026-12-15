@@ -1,0 +1,47 @@
+name: Runtime benchmarks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "benchmarks/**"
+      - "playwright.map-benchmark.config.ts"
+      - "scripts/query-meter.test.mjs"
+      - "scripts/lib/query-meter.mjs"
+      - "package-lock.json"
+      - ".github/workflows/runtime-benchmarks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-benchmarks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  runtime:
+    name: Runtime measurement and request budgets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      # Keep aligned with CI and package-lock.json; preflight rejects drift.
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --init
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci
+      - run: node scripts/check-playwright-container.mjs
+      - run: npm run benchmark:runtime
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: runtime-benchmarks
+          path: test-results/map-benchmark/
+          retention-days: 14
