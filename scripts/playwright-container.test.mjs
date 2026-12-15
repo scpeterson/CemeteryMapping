@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { verifyPlaywrightContainer, verifyNodeVersion } from './check-playwright-container.mjs';
@@ -26,4 +27,15 @@ test('container preflight enforces the repository Node minimum and major', () =>
   for (const version of ['24.22.3', '24.23.9', '25.0.0', '22.17.0', '', undefined]) {
     assert.throws(() => verifyNodeVersion(version), /requires Node/);
   }
+});
+
+
+test('all browser jobs share the immutable image matching the lockfile', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  const images = workflow.match(/mcr\.microsoft\.com\/playwright:v[\w.-]+@sha256:[a-f0-9]{64}/gu) ?? [];
+  assert.equal(images.length, 3, 'fixture, WebKit and database browser phases must all pin an image');
+  assert.equal(new Set(images).size, 1, 'browser jobs must use the same tag and digest');
+  assert.ok(images[0].startsWith(`mcr.microsoft.com/playwright:v${lock.packages['node_modules/@playwright/test'].version}-noble@sha256:`));
+  assert.ok(!workflow.includes('playwright install --with-deps'), 'CI browser dependencies must come from the pinned image');
 });
