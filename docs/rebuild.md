@@ -277,10 +277,29 @@ shards in parallel. Recognized documentation-only PRs build and validate the doc
 every main push still runs application validation. The required
 `Lint, build, and test` aggregate remains the hosted deployment gate. See
 [ADR 0181](adr/0181-parallel-ci.md) for classification, caches, isolation and recovery.
-Safari/iPhone runs in a version-and-digest-pinned Playwright container with Node
-24.24.0 and baked browser dependencies. Its preflight rejects package/image drift;
-update the image tag/digest together with the Playwright lockfile version.
-Chromium jobs retain their existing setup. See the
+Fixture Chromium shards and Safari/iPhone run in the same version-and-digest-pinned
+Playwright Noble container with Node 24.24.0 and baked browser dependencies.
+Preflight rejects package/image drift; update all three image references together
+with the Playwright lockfile version. No browser job installs operating-system
+packages or downloads browsers at runtime.
+
+The database-browser job retains Compose, migrations, demo seeding and restricted
+API-role setup on its Ubuntu 24.04 runner. Its browser/API phase uses `docker run`
+with the same pinned image, the runner's Node installation mounted read-only,
+and the job workspace mounted at `/work`. Linux host networking lets the isolated
+CI application reach that job's disposable database through its existing loopback
+port. This runs only on ephemeral CI runners, not on DEV or hosted TEST. Native
+npm dependencies are installed on the matching Noble runner. Container exit
+status fails the job; failure artifacts stay in the mounted workspace and normal
+`always()` database cleanup remains on the runner. No Docker socket is exposed
+inside the browser container.
+
+Four fixture shards, the shard-1 built offline-shell check, database-backed tests,
+Safari/iPhone, failure artifacts and retry settings are retained. The required
+aggregate still waits for every applicable job. Compare whole-job durations and
+individual setup/test steps with a baseline run; image pulls, npm installs and
+test execution still take time, so removing apt downloads does not guarantee a
+fixed total duration. See the
 [WebKit container decision](adr/0181-parallel-ci.md#safariiphone-container-update--december-11-2026)
 and [measured CI timings](hosted-test.md#safariiphone-ci-container-and-timing-verification).
 
