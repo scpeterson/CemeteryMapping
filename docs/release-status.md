@@ -19,6 +19,18 @@ media-preservation checks passed. No migrations or business-data/media refresh
 ran; no new full parity audit is claimed. See the
 [build times, signed-in verification and recovery evidence](hosted-test.md#december-15-2026-help-deployed-to-dev-and-both-test-environments).
 
+### Safari gallery CI fix merged and verified
+
+[PR #1018](https://github.com/scpeterson/CemeteryMapping/pull/1018) merged as
+**`af2e11f1`** on December 15. Its investigation documentation was published and
+verified accessible. The exact-merge
+[final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49591524455)
+passed **all 12 jobs on attempt 1**, including **73 Safari/iPhone tests in
+2.8 minutes without retries or flaky results**. The fix waits for lazy inspection
+layout before opening the gallery and adds delayed-loading coverage. This is a
+test/documentation change; all three running applications remain on `fdd066ab`.
+See the [merge, publication and verification evidence](hosted-test.md#pr-1018-merge-publication-and-final-ci).
+
 ## December 12, 2026: package refresh deployed to DEV
 
 DEV now runs **0.4.0 / `ec6494c`** from [PR #994](https://github.com/scpeterson/CemeteryMapping/pull/994),

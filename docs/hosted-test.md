@@ -168,6 +168,44 @@ and alert settings were retained. See [ADR 0234](adr/0234-application-user-guide
 for Help behavior and [environment consistency](environment-consistency.md) for
 runtime/data boundaries.
 
+### PR #1018 merge, publication and final CI
+
+[PR #1018](https://github.com/scpeterson/CemeteryMapping/pull/1018) merged on
+December 15, 2026 at **11:36:56 a.m. Eastern (16:36:56 UTC)** as
+**`af2e11f17b3dfa31ed685d5db9e591fc395b47fc`**. It fixes a gallery-test layout
+race: lazy inspection content could move the gallery button during Safari's
+click, preventing the gallery from opening. Tests now wait for the inspection
+section's committed layout, assert the gallery dialog opened, and cover delayed
+inspection loading for stored and generated thumbnails. Timeouts and retry
+settings were not increased; application behavior and thumbnail generation are
+unchanged.
+
+The exact-merge [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/49591521891)
+succeeded. Publication verification returned **HTTP 200** for the
+[published ADR 0181 investigation](https://scpeterson.github.io/CemeteryMapping/adr/0181-parallel-ci.html#safari-gallery-readiness--december-15-2026)
+and confirmed its section anchor, gallery-readiness explanation, controlled
+42-pixel displacement reproduction, and stored/generated delayed-loading coverage.
+A follow-up readback reconfirmed the same content.
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49591524455)
+passed **all 12 jobs on attempt 1**. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49591524455/job/152710060098)
+reported **73 passed in 2.8 minutes without retries or flaky results**. PR checks
+also passed all 12 jobs, with **73 Safari/iPhone tests passed in 3.3 minutes
+without retries**. Local validation passed **80 isolated Safari/iPhone stress
+cases without retries** and **six Chromium gallery/orientation checks**.
+
+This resolves the failure seen in
+[PR #1017's post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49587189993),
+which remains a failed run with **68 passed and one failed** in Safari/iPhone;
+it was not rerun or relabeled as successful. The successful PR #1018 run is a
+separate exact-commit verification of the fix.
+
+PR #1018 changed test synchronization and its investigation documentation. It did
+not redeploy DEV or either TEST environment, run migrations or refresh business
+data/media. The application deployment remains **0.4.0 / `fdd066ab`**, as recorded
+above; the later source merge and documentation publication are separate facts.
+
 ## December 14, 2026: recorded person status in Overview deployed
 
 [PR #1005](https://github.com/scpeterson/CemeteryMapping/pull/1005) merged at
