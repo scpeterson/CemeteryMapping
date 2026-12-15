@@ -110,6 +110,35 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 15, 2026: PR #1021 merge, publication and final CI verified
+
+[PR #1021](https://github.com/scpeterson/CemeteryMapping/pull/1021) merged at
+**12:22:27 p.m. Eastern (17:22:27 UTC)** as
+**`6da3fe80c9b8efafc2b49d6afbbf70e8cca98e92`**, after all applicable documentation
+PR checks passed. It records PR #1020's deployment and Help verification.
+
+The exact-merge [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/49601483286)
+succeeded. Public readback confirmed **HTTP 200** and the expected updated content
+on all four changed pages: the
+[compact Help deployment record](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments),
+[release status](https://scpeterson.github.io/CemeteryMapping/release-status.html#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments),
+[environment consistency](https://scpeterson.github.io/CemeteryMapping/environment-consistency.html#current-deployment-scope-december-15-2026)
+and [ADR 0234](https://scpeterson.github.io/CemeteryMapping/adr/0234-application-user-guide-help.html#compact-placement-update--december-15-2026).
+The deployment section anchor, build identities, PR #1020 CI evidence and completed
+compact-placement status were present.
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49601484916)
+passed **all 12 checks on attempt 1**, with no failed or pending jobs. Its
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49601484916/job/152745833629)
+reported **73 passed in 3.9 minutes without retries or flaky results**.
+This was the full post-merge suite; browser tests were not skipped.
+
+This documentation publication did not redeploy the application. DEV, local TEST
+and hosted TEST remain on **0.4.0 / `1e0b753e`**, with the Help deployment and
+verification scope recorded below. No migration, data/media refresh or new full
+parity audit was performed. The physical-phone offline/photo/reconnect check
+remains deferred.
+
 ## December 15, 2026: compact Help deployed to DEV and both TEST environments
 
 [PR #1020](https://github.com/scpeterson/CemeteryMapping/pull/1020) merged at
