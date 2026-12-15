@@ -9,14 +9,14 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-10-2026-browser-security-headers-deployed-and-alerting-prepared)
+[current release-status summary](release-status.md#december-15-2026-help-deployed-to-dev-and-both-test-environments)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.4.0 / `e57ae73`**, migration **529**,
+DEV, local TEST and hosted TEST now run **0.4.0 / `fdd066ab`**, migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 14 Overview deployment](#december-14-2026-recorded-person-status-in-overview-deployed)
+[December 15 Help deployment](#december-15-2026-help-deployed-to-dev-and-both-test-environments)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -110,6 +110,64 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 15, 2026: Help deployed to DEV and both TEST environments
+
+[PR #1016](https://github.com/scpeterson/CemeteryMapping/pull/1016) merged at
+**11:03:14 a.m. Eastern (16:03:14 UTC)** as
+**`fdd066ab424de644f06d42681a5f93da896a02cc`**, version **0.4.0**.
+The same release was deployed to DEV, local TEST and hosted TEST. This supersedes
+the application revision in the December 14 Overview deployment record.
+
+| Environment | Build time (UTC)           | Verification                                                                                                   |
+| ----------- | -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| DEV         | `2026-12-15T16:04:11.481Z` | Managed runtime healthy; anonymous identity 401; signed-in Help and draft preservation passed.                 |
+| Local TEST  | `2026-12-15T16:08:39.491Z` | Managed immutable TEST snapshot healthy; anonymous identity 401; signed-in Help and draft preservation passed. |
+| Hosted TEST | `2026-12-15T16:08:38Z`     | Guarded release health/Auth0 checks passed; signed-in Help and draft preservation passed.                      |
+
+### Help verification
+
+Signed-in Chrome checks passed in all three environments using gravesite
+**G-15 / record G-015**. The version badge showed the deployed revision and build
+time. In **People and ownership**, a burial's initially blank Notes field was
+changed to **UNSAVED Help verification - do not save**, without clicking Save.
+
+Clicking **Help** opened the published
+[User Guide](https://scpeterson.github.io/CemeteryMapping/user-guide.html) in a
+separate tab. The guide heading and instructions appeared. Closing that tab
+returned to the original environment URL, the same selected record and editing
+tab, with the exact temporary note still present. Each temporary note was then
+cleared and the editor canceled; no verification edit was saved. These were
+signed-in desktop Chrome checks, not a new physical-phone offline verification.
+
+The PR's focused automated checks also passed **23 Chromium header/draft tests**
+and **8 Safari/iPhone Help tests**, including keyboard activation, no opener,
+no save request, continued draft protection, read-only visibility and narrow/
+desktop layouts. The production build and bundle budget passed.
+
+### Final CI and deployment safeguards
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49584064011)
+passed **all 12 jobs on attempt 1**. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49584064011/job/152683243617)
+reported **69 passed in 3.8 minutes without retries or flaky results**. DEV
+was deployed after merge and successful PR checks; both TEST deployments waited
+for the complete exact-merge CI result.
+
+The hosted guarded release verified **237 runtime files**, observed **zero API
+restarts**, and passed account/media preservation checks. The API continues to
+run as the non-root `node` user; the runtime environment file remains mode
+**0600**. Recovery files are retained at
+`/srv/nhcemeteries/backups/20261215T160838Z-fdd066ab424d-c2de81e7`.
+All **17 recorded local private-configuration fingerprints** matched after
+deployment. Both local runtimes retained Auth0 protection.
+
+No schema migration, business-data refresh or media replacement ran. The three
+environments share the application revision; this verification does not establish
+a new complete business-data/media parity audit. Existing security, synchronization
+and alert settings were retained. See [ADR 0234](adr/0234-application-user-guide-help.md)
+for Help behavior and [environment consistency](environment-consistency.md) for
+runtime/data boundaries.
+
 ## December 14, 2026: recorded person status in Overview deployed
 
 [PR #1005](https://github.com/scpeterson/CemeteryMapping/pull/1005) merged at
@@ -119,11 +177,11 @@ DEV and both TEST environments now run this revision. This supersedes the
 application revision in the earlier security deployment record; its security
 settings remain in effect.
 
-| Environment | Build time (UTC) | Verification |
-| --- | --- | --- |
-| DEV | `2026-12-14T20:14:38.973Z` | Managed runtime healthy; anonymous identity 401; signed-in G-15 Overview passed. |
-| Local TEST | `2026-12-14T20:19:50.403Z` | Managed runtime healthy; anonymous identity 401; signed-in G-15 Overview passed. |
-| Hosted TEST | `2026-12-14T20:19:59Z` | Guarded release health/Auth0 checks passed; signed-in G-15 Overview passed. |
+| Environment | Build time (UTC)           | Verification                                                                     |
+| ----------- | -------------------------- | -------------------------------------------------------------------------------- |
+| DEV         | `2026-12-14T20:14:38.973Z` | Managed runtime healthy; anonymous identity 401; signed-in G-15 Overview passed. |
+| Local TEST  | `2026-12-14T20:19:50.403Z` | Managed runtime healthy; anonymous identity 401; signed-in G-15 Overview passed. |
+| Hosted TEST | `2026-12-14T20:19:59Z`     | Guarded release health/Auth0 checks passed; signed-in G-15 Overview passed.      |
 
 The Overview heading is now **People associated with this grave**. In each
 signed-in environment, G-15 (record G-015) displayed Lynnette as **Buried here**
@@ -193,11 +251,11 @@ report-only header. Auth0, Turnstile, map providers, same-origin/blob previews
 and workers retain explicit allowances; production scripts have no unsafe-inline
 or unsafe-eval permission. MFA configuration is unchanged and remains deferred.
 
-| Environment | Build time (UTC) |
-| --- | --- |
-| DEV | `2026-12-14T14:55:00.729Z` |
-| Local TEST | `2026-12-14T14:54:19.764Z` |
-| Hosted TEST | `2026-12-14T15:00:26Z` |
+| Environment | Build time (UTC)           |
+| ----------- | -------------------------- |
+| DEV         | `2026-12-14T14:55:00.729Z` |
+| Local TEST  | `2026-12-14T14:54:19.764Z` |
+| Hosted TEST | `2026-12-14T15:00:26Z`     |
 
 The guarded hosted rollout verified all 234 runtime files, preserved accounts,
 configuration and media, made no schema changes and observed zero API restarts.
@@ -509,11 +567,11 @@ real pinned image on GitHub. The two container job logs each confirmed the same
 **30 Safari + 25 iPhone tests passed without retries or flaky results**. The
 preflight confirmed the baked image/package version and selected Node runtime.
 
-| Measurement | Dependency setup / container initialization | Test command | Whole Safari/iPhone job |
-| --- | --- | --- | --- |
-| [Exact-parent baseline, PR #992](https://github.com/scpeterson/CemeteryMapping/actions/runs/48843182295/job/150188483314) | 13m32s WebKit/Linux dependency installation | 2m19s | 16m02s |
-| [First container run, `b2c6aff`](https://github.com/scpeterson/CemeteryMapping/actions/runs/48847423742/job/150203641287) | 27s container initialization, including image pull | 3m13s | 3m58s |
-| [Node-aligned container run, `27f842f`](https://github.com/scpeterson/CemeteryMapping/actions/runs/48848695391/job/150208178119) | 36s container initialization, including image pull | 2m38s | 3m34s |
+| Measurement                                                                                                                      | Dependency setup / container initialization        | Test command | Whole Safari/iPhone job |
+| -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------ | ----------------------- |
+| [Exact-parent baseline, PR #992](https://github.com/scpeterson/CemeteryMapping/actions/runs/48843182295/job/150188483314)        | 13m32s WebKit/Linux dependency installation        | 2m19s        | 16m02s                  |
+| [First container run, `b2c6aff`](https://github.com/scpeterson/CemeteryMapping/actions/runs/48847423742/job/150203641287)        | 27s container initialization, including image pull | 3m13s        | 3m58s                   |
+| [Node-aligned container run, `27f842f`](https://github.com/scpeterson/CemeteryMapping/actions/runs/48848695391/job/150208178119) | 36s container initialization, including image pull | 2m38s        | 3m34s                   |
 
 Whole-job measurements include checkout, Node/package setup, preflight, tests and
 cleanup. The Node-aligned job was **12m28s / approximately 78% shorter** than the
@@ -567,12 +625,12 @@ The remaining dependency PRs merged sequentially after their branches were
 updated against current `main` and all required PR checks passed. Branch
 protection's up-to-date requirement remained enabled throughout.
 
-| PR | Dependency update | Merge time (UTC, December 11) | Merge commit |
-| --- | --- | --- | --- |
-| [#984](https://github.com/scpeterson/CemeteryMapping/pull/984) | `globals` 17.14.0 → 17.15.0 | 16:19:18 | [`e7a1b41`](https://github.com/scpeterson/CemeteryMapping/commit/e7a1b41961e2f748f4ef4966f0d74cdb7e0ab1e3) |
-| [#983](https://github.com/scpeterson/CemeteryMapping/pull/983) | Vite 8.3.8 → 8.4.2 | 16:24:41 | [`592595e`](https://github.com/scpeterson/CemeteryMapping/commit/592595e9966da6b87c2294ac327d2287d4b8ae6d) |
-| [#986](https://github.com/scpeterson/CemeteryMapping/pull/986) | `@vitejs/plugin-react` 6.3.0 → 6.3.1 | 16:31:08 | [`f73147a`](https://github.com/scpeterson/CemeteryMapping/commit/f73147a7b7d5dee92009853eb80e25922c30abd6) |
-| [#987](https://github.com/scpeterson/CemeteryMapping/pull/987) | `typescript-eslint` 8.74.0 → 8.75.0 | 16:37:50 | [`233fc59`](https://github.com/scpeterson/CemeteryMapping/commit/233fc5971186a1e045d539dcb389fd57ef105fa4) |
+| PR                                                             | Dependency update                    | Merge time (UTC, December 11) | Merge commit                                                                                               |
+| -------------------------------------------------------------- | ------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [#984](https://github.com/scpeterson/CemeteryMapping/pull/984) | `globals` 17.14.0 → 17.15.0          | 16:19:18                      | [`e7a1b41`](https://github.com/scpeterson/CemeteryMapping/commit/e7a1b41961e2f748f4ef4966f0d74cdb7e0ab1e3) |
+| [#983](https://github.com/scpeterson/CemeteryMapping/pull/983) | Vite 8.3.8 → 8.4.2                   | 16:24:41                      | [`592595e`](https://github.com/scpeterson/CemeteryMapping/commit/592595e9966da6b87c2294ac327d2287d4b8ae6d) |
+| [#986](https://github.com/scpeterson/CemeteryMapping/pull/986) | `@vitejs/plugin-react` 6.3.0 → 6.3.1 | 16:31:08                      | [`f73147a`](https://github.com/scpeterson/CemeteryMapping/commit/f73147a7b7d5dee92009853eb80e25922c30abd6) |
+| [#987](https://github.com/scpeterson/CemeteryMapping/pull/987) | `typescript-eslint` 8.74.0 → 8.75.0  | 16:37:50                      | [`233fc59`](https://github.com/scpeterson/CemeteryMapping/commit/233fc5971186a1e045d539dcb389fd57ef105fa4) |
 
 ### Final post-merge CI
 
@@ -581,8 +639,8 @@ on **attempt 1**. Each has **10 successful jobs** and one expected
 **Documentation build and validation** skip because the dependency-only changes
 did not modify documentation. No failed or pending checks remained.
 
-| PR | Final post-merge CI | Safari/iPhone job result |
-| --- | --- | --- |
+| PR   | Final post-merge CI                                                                             | Safari/iPhone job result                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | #984 | [48823607808 — success](https://github.com/scpeterson/CemeteryMapping/actions/runs/48823607808) | [55 passed, 2.5 minutes](https://github.com/scpeterson/CemeteryMapping/actions/runs/48823607808/job/150118941413) |
 | #983 | [48824637197 — success](https://github.com/scpeterson/CemeteryMapping/actions/runs/48824637197) | [55 passed, 2.4 minutes](https://github.com/scpeterson/CemeteryMapping/actions/runs/48824637197/job/150122519385) |
 | #986 | [48825866039 — success](https://github.com/scpeterson/CemeteryMapping/actions/runs/48825866039) | [55 passed, 3.3 minutes](https://github.com/scpeterson/CemeteryMapping/actions/runs/48825866039/job/150126881848) |
@@ -710,11 +768,11 @@ passed all 11 jobs; final post-merge results are recorded above.
 run that same **0.4.0** release with migration **528**. No schema migration,
 Access-policy change or account-role change was needed.
 
-| Environment | Build time (UTC) | HTTP verification |
-| --- | --- | --- |
-| DEV | `2026-12-10T22:01:57.160Z` | Health ok; new framing/CSP/permissions headers; local HSTS omitted; anonymous identity 401 |
-| Local TEST | `2026-12-10T22:01:57.194Z` | Health ok; same staged headers; local HSTS omitted; anonymous identity 401 |
-| Hosted TEST | `2026-12-10T22:07:44Z` | Health ok; public HTTPS/header checks passed; HSTS max-age=300; anonymous identity 401 |
+| Environment | Build time (UTC)           | HTTP verification                                                                          |
+| ----------- | -------------------------- | ------------------------------------------------------------------------------------------ |
+| DEV         | `2026-12-10T22:01:57.160Z` | Health ok; new framing/CSP/permissions headers; local HSTS omitted; anonymous identity 401 |
+| Local TEST  | `2026-12-10T22:01:57.194Z` | Health ok; same staged headers; local HSTS omitted; anonymous identity 401                 |
+| Hosted TEST | `2026-12-10T22:07:44Z`     | Health ok; public HTTPS/header checks passed; HSTS max-age=300; anonymous identity 401     |
 
 ### Header and deployment checks
 
@@ -864,11 +922,11 @@ now run that same **0.4.0** release with migration **528**. Node is **24.24.0**
 in all three API processes; hosted nginx is **1.30.9** and cloudflared is
 **2026.12.0**, using the reviewed digest-pinned images.
 
-| Environment | Build time (UTC) | Runtime verification |
-| --- | --- | --- |
-| DEV | `2026-12-10T15:32:48.448Z` | Node 24.24.0; health ok; anonymous identity request 401 |
-| Local TEST | `2026-12-10T15:32:48.483Z` | Node 24.24.0; health ok; anonymous identity request 401 |
-| Hosted TEST | `2026-12-10T15:38:17Z` | Node 24.24.0; nginx 1.30.9; health ok; candidate/release checks passed |
+| Environment | Build time (UTC)           | Runtime verification                                                   |
+| ----------- | -------------------------- | ---------------------------------------------------------------------- |
+| DEV         | `2026-12-10T15:32:48.448Z` | Node 24.24.0; health ok; anonymous identity request 401                |
+| Local TEST  | `2026-12-10T15:32:48.483Z` | Node 24.24.0; health ok; anonymous identity request 401                |
+| Hosted TEST | `2026-12-10T15:38:17Z`     | Node 24.24.0; nginx 1.30.9; health ok; candidate/release checks passed |
 
 ### Host maintenance and recovery
 
@@ -996,13 +1054,13 @@ validation/repositories, live PostgreSQL transactions, running production worker
 and real Cloudflare API readback. No manual group edit or retry was needed for
 these account transitions:
 
-| Phase | Managed-group readback | Authorization check after JWT-validation boundary |
-| --- | --- | --- |
-| Pending request | Email absent; no application account yet | Denied |
-| Approved active user | Email added automatically; group count 5 | Allowed |
-| Deactivated | Email removed automatically; group count 4 | Denied |
-| Reactivated | Email restored automatically; group count 5 | Allowed |
-| Final fixture state | Inactive; email absent; group count 4 | Denied |
+| Phase                | Managed-group readback                      | Authorization check after JWT-validation boundary |
+| -------------------- | ------------------------------------------- | ------------------------------------------------- |
+| Pending request      | Email absent; no application account yet    | Denied                                            |
+| Approved active user | Email added automatically; group count 5    | Allowed                                           |
+| Deactivated          | Email removed automatically; group count 4  | Denied                                            |
+| Reactivated          | Email restored automatically; group count 5 | Allowed                                           |
+| Final fixture state  | Inactive; email absent; group count 4       | Denied                                            |
 
 The authorization checks invoked the deployed middleware with a synthetic
 subject **after** its JWT-validation boundary; they did not mint a real Auth0
@@ -1123,15 +1181,15 @@ The user subsequently restored Chrome, and the following checks completed on
 **December 7** in the existing signed-in administrator session after a hard
 refresh of `https://test.nhcemeteries.org/`:
 
-| Live signed-in check | Observed result |
-| --- | --- |
-| Release and header | Exact `6c17e50` SHA/build shown; signed-in workspace and Admin available; Control absent. |
-| Reports dialog | Approved report list loaded; Escape closed the dialog and returned focus to Reports. |
+| Live signed-in check           | Observed result                                                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release and header             | Exact `6c17e50` SHA/build shown; signed-in workspace and Admin available; Control absent.                                                                      |
+| Reports dialog                 | Approved report list loaded; Escape closed the dialog and returned focus to Reports.                                                                           |
 | Record selection and map modes | Selecting G-1 opened record G-001 and highlighted it; selection persisted between Geographic and Diagram modes. Clicking G-2 directly on the map opened G-002. |
-| Status filters | Turning Occupied off changed 784 results to 110 and hid occupied polygons; reset restored 784 results and the selected highlight. |
-| Photos | G-1's linked-marker thumbnail loaded; opening it displayed the full-size original; Escape returned focus to the photo opener. |
-| Cemetery scope | Trinity scope loaded 772 results; returning to All cemeteries restored 784 results. |
-| Cemetery rules | Trinity's Exhibit B, effective 2025-10-20, loaded; Escape returned focus to Cemetery rules. |
+| Status filters                 | Turning Occupied off changed 784 results to 110 and hid occupied polygons; reset restored 784 results and the selected highlight.                              |
+| Photos                         | G-1's linked-marker thumbnail loaded; opening it displayed the full-size original; Escape returned focus to the photo opener.                                  |
+| Cemetery scope                 | Trinity scope loaded 772 results; returning to All cemeteries restored 784 results.                                                                            |
+| Cemetery rules                 | Trinity's Exhibit B, effective 2025-10-20, loaded; Escape returned focus to Cemetery rules.                                                                    |
 
 All cemeteries, original status filters and Geographic mode were restored. No
 records were created, edited or deleted. These checks used an existing session;
@@ -2435,6 +2493,7 @@ steps for rehearsed schema changes and manual recovery.
    rehearsed migration scope.
    Make generated public `dist` directories traversable and files readable by
    Nginx (directories 0755, files 0644); this does not apply to protected settings.
+
 5. Recreate the API after runtime settings change. If `dist` was replaced by a
    directory rename, force-recreate web to bind the new directory:
 
@@ -2448,6 +2507,7 @@ steps for rehearsed schema changes and manual recovery.
    If changing only the mounted Nginx configuration, validate it and reload Nginx
    explicitly; `compose up` can leave an existing web container running with its
    old worker configuration. Keep database and tunnel services running.
+
 6. Confirm healthy TEST metadata, the actual public form/assets, missing/forged
    token rejection without stored rows, anonymous private/admin endpoint denial,
    and a small controlled burst returning 429. Submit a synthetic request with a
@@ -2563,7 +2623,6 @@ is a dated account-data observation, not confirmation that PR #685 is deployed.
 The single-assignment workflow used at that time was superseded by independent
 memberships; the current audit above checks for missing memberships only.
 
-
 ## Passageway and recent map changes — release prerequisite
 
 PR #744 merges migrations 502–504 and the passageway UI; preceding merged map
@@ -2611,14 +2670,14 @@ an isolated container using the same PostgreSQL/PostGIS image, with no published
 ports or access to the live volume. The full committed changelog applied the nine
 pending migrations in order; none was skipped, manually replayed or marked run.
 
-| Migrations | Reviewed scope |
-| --- | --- |
-| 496 | Retire thirteen defunct Section D temporary lots while retaining their outlines/history. |
-| 497–500 | Align the northern D row, number D-78 and shift the reviewed D lot groups around fixed markers. |
-| 501 | Deflect the shared D/E corner while preserving the combined footprint. |
-| 502 | Add passageway types, location references and individual-gravesite ownership constraints. |
-| 503 | Create ten reviewed passageways. |
-| 504 | Shift the 32 southern C lots and expand C-P03 to their new northern edge. |
+| Migrations | Reviewed scope                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| 496        | Retire thirteen defunct Section D temporary lots while retaining their outlines/history.        |
+| 497–500    | Align the northern D row, number D-78 and shift the reviewed D lot groups around fixed markers. |
+| 501        | Deflect the shared D/E corner while preserving the combined footprint.                          |
+| 502        | Add passageway types, location references and individual-gravesite ownership constraints.       |
+| 503        | Create ten reviewed passageways.                                                                |
+| 504        | Shift the 32 southern C lots and expand C-P03 to their new northern edge.                       |
 
 Rehearsal compared every non-extension public application table before and after.
 Only `lots`, `sections`, `audit_events` and `databasechangelog` changed. All 808
@@ -2718,7 +2777,6 @@ every main push still runs application validation. The required
 `Lint, build, and test` aggregate remains the hosted deployment gate. See
 [ADR 0181](adr/0181-parallel-ci.md) for classification, caches, isolation and recovery.
 
-
 ## SQL efficiency release, November 5, 2026
 
 Hosted TEST now runs merged revision `ee0df929f92e8c50ff4c28078fb730278ea0d022`
@@ -2735,7 +2793,6 @@ settings are restored after scoped queries. See the [implementation and monitori
 record](postgresql-18-upgrade.md#sql-efficiency-implementation-2026-11-05) and
 [ADR 0196](adr/0196-measured-sql-efficiency.md). No spatial correction was included.
 
-
 ## November 6 DEV release before TEST promotion
 
 The seven feature PRs #789–#795 and dependency PRs #796–#799 are merged. DEV runs
@@ -2750,7 +2807,6 @@ and maintenance schedules. Verify registered mixed-role accounts, conflict recov
 private exports and task reminders, plus the built offline shell over HTTPS.
 See [release status and checks](release-status.md#promotion-to-test) and
 [current schema requirements](rebuild.md#current-schema-and-workspace-release).
-
 
 ## November 6, 2026 hosted TEST release
 
@@ -2792,12 +2848,12 @@ into a disposable PostgreSQL/PostGIS container with no published ports or live
 volume access. The restore used a clean database created from `template0` to
 avoid conflicts with schemas precreated by the PostGIS image.
 
-| Migration | Scope |
-|---|---|
-| 513 | Private field synchronization receipts and retry identity. |
-| 514 | Staged cemetery import batches and review decisions. |
-| 515 | Reviewed burial-merge evidence and guards on active burial references. |
-| 516 | Maintenance assignees, due/reminder dates, queue indexes and reminder reset. |
+| Migration | Scope                                                                        |
+| --------- | ---------------------------------------------------------------------------- |
+| 513       | Private field synchronization receipts and retry identity.                   |
+| 514       | Staged cemetery import batches and review decisions.                         |
+| 515       | Reviewed burial-merge evidence and guards on active burial references.       |
+| 516       | Maintenance assignees, due/reminder dates, queue indexes and reminder reset. |
 
 The full committed changelog passed rehearsal. Fingerprints of the original
 columns in all 79 existing non-extension application tables matched before and
@@ -2895,7 +2951,6 @@ The disposable rehearsal container and its volume were removed. Retained backups
 contain private data and must remain outside Git. This TEST deployment does not
 establish a STAGE or PROD deployment.
 
-
 ## November 7, 2026 dependency and bundle release
 
 Hosted TEST was deployed at `3c5609f685d30a0c3104dd91eab27bc827b4f2e2`,
@@ -2906,13 +2961,13 @@ not a fresh interactive verification on the documentation update date.
 
 ### Dependency updates and bundle fix
 
-| Dependency | Deployed version | Merged PR |
-|---|---|---|
-| `concurrently` | 10.0.6 | [#802](https://github.com/scpeterson/CemeteryMapping/pull/802) |
-| `lucide-react` | 1.67.0 | [#803](https://github.com/scpeterson/CemeteryMapping/pull/803) |
-| `@types/node` | 26.6.6 | [#804](https://github.com/scpeterson/CemeteryMapping/pull/804) |
-| `express-oauth2-jwt-bearer` | 1.11.0 | [#805](https://github.com/scpeterson/CemeteryMapping/pull/805) |
-| `@auth0/auth0-react` | 2.30.0 | [#806](https://github.com/scpeterson/CemeteryMapping/pull/806) |
+| Dependency                  | Deployed version | Merged PR                                                      |
+| --------------------------- | ---------------- | -------------------------------------------------------------- |
+| `concurrently`              | 10.0.6           | [#802](https://github.com/scpeterson/CemeteryMapping/pull/802) |
+| `lucide-react`              | 1.67.0           | [#803](https://github.com/scpeterson/CemeteryMapping/pull/803) |
+| `@types/node`               | 26.6.6           | [#804](https://github.com/scpeterson/CemeteryMapping/pull/804) |
+| `express-oauth2-jwt-bearer` | 1.11.0           | [#805](https://github.com/scpeterson/CemeteryMapping/pull/805) |
+| `@auth0/auth0-react`        | 2.30.0           | [#806](https://github.com/scpeterson/CemeteryMapping/pull/806) |
 
 The release lockfile was checked for all five versions; the running API's
 installed JWT middleware was separately verified as 1.11.0. `@types/node` is a
@@ -3072,13 +3127,13 @@ The **Access request burst protection** rate-limiting rule is active in the
 Rate limiting rules**, or use the
 [rule dashboard](https://dash.cloudflare.com/05d74c95ee93c4804f7a05ca2c4c91fd/nhcemeteries.org/security/security-rules/rate-limiting-rules/5f40a4d3b1a549aba83d0962b23079c1).
 
-| Setting | Saved value |
-|---|---|
-| Match | `(http.request.uri.path eq "/api/access-requests")` |
-| Counting characteristic | Client IP |
-| Threshold | More than 5 requests in 10 seconds |
-| Action | Block for 10 seconds |
-| Status | Active |
+| Setting                 | Saved value                                         |
+| ----------------------- | --------------------------------------------------- |
+| Match                   | `(http.request.uri.path eq "/api/access-requests")` |
+| Counting characteristic | Client IP                                           |
+| Threshold               | More than 5 requests in 10 seconds                  |
+| Action                  | Block for 10 seconds                                |
+| Status                  | Active                                              |
 
 The Free-plan rule matches the exact path **across the zone**, including TEST;
 it is not restricted to the TEST hostname or to POST requests. It does not match
@@ -3459,8 +3514,7 @@ runtime configuration changed only in `GIT_SHA` and `BUILD_TIME`.
   queries and 3 searches. Release CI passed matcher database regressions,
   browser regressions, production bundle enforcement and documentation validation.
 - Public `/request-access` returned 200; origin anonymous private API requests
-  were rejected with 401; public `/api/me` redirected to Cloudflare Access with
-  302. Auth0, required Turnstile, TEST hostname validation and trusted loopback
+  were rejected with 401; public `/api/me` redirected to Cloudflare Access with 302. Auth0, required Turnstile, TEST hostname validation and trusted loopback
   proxy settings remained enabled. Missing/forged token POSTs returned application
   403 errors and created **zero** access-request records.
 - Existing burst protection/cooldown passed without configuration changes:
@@ -3664,10 +3718,10 @@ two DEV reading UUIDs were absent from TEST. Investigation found equivalent
 readings with identical import batch, page, line, name, section/row/site and raw
 source text but different locally generated reading UUIDs:
 
-| Reading | DEV reading UUID | Existing TEST reading UUID |
-| --- | --- | --- |
+| Reading                                      | DEV reading UUID                       | Existing TEST reading UUID             |
+| -------------------------------------------- | -------------------------------------- | -------------------------------------- |
 | JANCOSKO/KRIZOVANY, page 199, line 9, C/2/15 | `fcb28694-b396-4b12-81dd-b091725e1b6f` | `fb890763-ad0e-4005-b0f1-977df57f1de8` |
-| WEBER, page 221, line 7, D/2/1 | `9f0e9092-fb62-4cca-b49d-1828d3134992` | `0746a810-ba3b-4a40-a4cb-1f57d726d24d` |
+| WEBER, page 221, line 7, D/2/1               | `9f0e9092-fb62-4cca-b49d-1828d3134992` | `0746a810-ba3b-4a40-a4cb-1f57d726d24d` |
 
 The corrected plan mapped DEV decisions to those existing TEST readings. The
 TLC-HS-0188 and TLC-HS-0440 confirmations consequently already matched DEV and
@@ -3725,10 +3779,10 @@ TEST using DEV as authoritative. Both readings were updated together at
 **`2026-11-10T21:25:26.140981Z`** (4:25:26 PM EST); separate read-only verification
 passed at **`2026-11-10T21:25:28.243Z`** (4:25:28 PM EST).
 
-| Reading | Page | Reading UUID | Raw text correction from TEST to DEV |
-| --- | --- | --- | --- |
-| HIEBER | 198 | `7c85d323-acef-499c-8430-2069320018bd` | `Separa·te flag holder` → `Separate flag holder` |
-| EADIE | 207 | `14790575-fc7d-4ce9-a7c7-9e7569c0e655` | `in plot • with Hilda G. Eadie` → `in plot with Hilda G. Eadie` |
+| Reading | Page | Reading UUID                           | Raw text correction from TEST to DEV                            |
+| ------- | ---- | -------------------------------------- | --------------------------------------------------------------- |
+| HIEBER  | 198  | `7c85d323-acef-499c-8430-2069320018bd` | `Separa·te flag holder` → `Separate flag holder`                |
+| EADIE   | 207  | `14790575-fc7d-4ce9-a7c7-9e7569c0e655` | `in plot • with Hilda G. Eadie` → `in plot with Hilda G. Eadie` |
 
 For each reading, the only differing fields before reconciliation were
 `raw_text`, `source_entry` and `updated_at`. TEST's `source_entry` contained
@@ -3805,15 +3859,15 @@ readings, and DEV's death dates agreed with the promoted fact dates. TEST's
 `death_date` / `death_date_text` fields were matched to DEV as follows; all other
 burial fields, including notes, were preserved:
 
-| Burial | Previous TEST date/date text | DEV-authoritative date and date text |
-| --- | --- | --- |
-| John H. Soergel | No full date; `1869` | `1869-03-09` |
-| Clarence Wesley Soergel | `1931-06-28` / `June 28, 1931` | `1925-06-25` |
-| Johann Heinrich Braurmann | `1875-01-23` / `January 23, 1875` | `1875-01-23` |
-| Harry Ralph Pfeiffer | `1986-01-23` / `January 23, 1986` | `1986-01-23` |
-| Johann Will | No full date; `1891` | `1891-04-20` |
-| Heinrich Killian | No full date; `1877` | `1877-12-21` |
-| Johann G. Sperber/Soergel | No full date; `1877` | `1877-02-10` |
+| Burial                    | Previous TEST date/date text      | DEV-authoritative date and date text |
+| ------------------------- | --------------------------------- | ------------------------------------ |
+| John H. Soergel           | No full date; `1869`              | `1869-03-09`                         |
+| Clarence Wesley Soergel   | `1931-06-28` / `June 28, 1931`    | `1925-06-25`                         |
+| Johann Heinrich Braurmann | `1875-01-23` / `January 23, 1875` | `1875-01-23`                         |
+| Harry Ralph Pfeiffer      | `1986-01-23` / `January 23, 1986` | `1986-01-23`                         |
+| Johann Will               | No full date; `1891`              | `1891-04-20`                         |
+| Heinrich Killian          | No full date; `1877`              | `1877-12-21`                         |
+| Johann G. Sperber/Soergel | No full date; `1877`              | `1877-02-10`                         |
 
 ### Preservation and audit
 
@@ -3839,14 +3893,14 @@ DEV reviewer identity and timestamps were not copied or backdated.
 Fresh repeatable-read, database-enforced read-only snapshots of both environments
 confirmed equal counts and **zero remaining NHG content/decision differences**:
 
-| Record type | DEV | TEST |
-| --- | ---: | ---: |
-| Import batches | 3 | 3 |
-| Readings | 1,523 | 1,523 |
+| Record type              |   DEV |  TEST |
+| ------------------------ | ----: | ----: |
+| Import batches           |     3 |     3 |
+| Readings                 | 1,523 | 1,523 |
 | Gravesite link decisions | 2,608 | 2,608 |
-| Marker link decisions | 2,353 | 2,353 |
-| Source facts | 1,489 | 1,489 |
-| Observations | 48 | 48 |
+| Marker link decisions    | 2,353 | 2,353 |
+| Source facts             | 1,489 | 1,489 |
+| Observations             |    48 |    48 |
 
 The comparison normalized the two previously verified equivalent reading UUID
 pairs and one equivalent generated source-fact UUID pair, preserving TEST's
@@ -3932,8 +3986,7 @@ configuration changed only in `GIT_SHA` and `BUILD_TIME`.
 
 ### DEV versus TEST report counts
 
-DEV's read-only report smoke returned **48 monuments**, compared with TEST's
-22. A separate read-only latest-inspection comparison found **26 DEV-only
+DEV's read-only report smoke returned **48 monuments**, compared with TEST's 22. A separate read-only latest-inspection comparison found **26 DEV-only
 matches and zero TEST-only matches**. All 26 monuments exist in both environments
 and have latest inspections in **2026**, but their latest inscription and/or face
 data differs. The count difference is existing inspection data, not missing
@@ -4022,14 +4075,14 @@ TLC-HS-0565 through TLC-HS-0570
 
 The reconciliation updated only the differing inspection fields:
 
-| Field | Inspections updated |
-| --- | ---: |
-| Inspection date: year-only → `2026-10-21` | 26 |
-| Condition type | 25 |
-| Condition notes | 11 |
-| Monument inscription | 26 |
-| Face content | 26 |
-| `manually_edited`: false → true | 26 |
+| Field                                     | Inspections updated |
+| ----------------------------------------- | ------------------: |
+| Inspection date: year-only → `2026-10-21` |                  26 |
+| Condition type                            |                  25 |
+| Condition notes                           |                  11 |
+| Monument inscription                      |                  26 |
+| Face content                              |                  26 |
+| `manually_edited`: false → true           |                  26 |
 
 TEST's **26 inspection IDs, origin keys and creation times** were retained.
 The **26 existing Front-face IDs** were preserved by matching unique face labels;
@@ -4261,14 +4314,14 @@ DEV/TEST inventories and report checks.
 
 ### Targeted changes
 
-| Scope | TEST changes |
-| --- | --- |
-| Existing latest inspections | Updated **31** inspections to DEV's dates, conditions, notes, inscriptions, faces, source entries and manual-edit flags where different. Existing inspection/face IDs, creation times and origin keys were retained. |
-| Missing monument | Added **G-0001** and its link to the already-existing **G-001** gravesite. The gravesite and its reference data were unchanged. Added the active **October 23, 2026** inspection. |
-| Required baseline history | The normal G-0001 insert trigger created a baseline inspection. It was immediately marked deleted with DEV's baseline content/deletion metadata, leaving only the October 23 inspection active. No existing inspection was deleted. |
-| New photos | Copied **22 original JPEGs**, totaling **251,363,126 bytes**, with **22 media records, 22 monument links and 22 inspection-photo contexts**. No thumbnails were referenced or images re-encoded. |
-| Existing photo mappings | Updated **5 face assignments** for TLC-HS-0179 and TLC-HS-0577. Nine additional date-mapping differences resolved through the latest-inspection date updates; existing context IDs were retained. |
-| Primary flags | Set **327 existing monument-photo links** to DEV's Primary values. This includes the **326 shared-ID links** found initially plus TLC-HS-0506 after resolving its duplicate identity. No new Primary choice was invented. |
+| Scope                       | TEST changes                                                                                                                                                                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Existing latest inspections | Updated **31** inspections to DEV's dates, conditions, notes, inscriptions, faces, source entries and manual-edit flags where different. Existing inspection/face IDs, creation times and origin keys were retained.                |
+| Missing monument            | Added **G-0001** and its link to the already-existing **G-001** gravesite. The gravesite and its reference data were unchanged. Added the active **October 23, 2026** inspection.                                                   |
+| Required baseline history   | The normal G-0001 insert trigger created a baseline inspection. It was immediately marked deleted with DEV's baseline content/deletion metadata, leaving only the October 23 inspection active. No existing inspection was deleted. |
+| New photos                  | Copied **22 original JPEGs**, totaling **251,363,126 bytes**, with **22 media records, 22 monument links and 22 inspection-photo contexts**. No thumbnails were referenced or images re-encoded.                                    |
+| Existing photo mappings     | Updated **5 face assignments** for TLC-HS-0179 and TLC-HS-0577. Nine additional date-mapping differences resolved through the latest-inspection date updates; existing context IDs were retained.                                   |
+| Primary flags               | Set **327 existing monument-photo links** to DEV's Primary values. This includes the **326 shared-ID links** found initially plus TLC-HS-0506 after resolving its duplicate identity. No new Primary choice was invented.           |
 
 TLC-HS-0506's existing TEST photo has a different UUID/storage key from DEV but
 identical bytes, verified by SHA-256. Its TEST media, monument-link and context
@@ -4457,17 +4510,17 @@ business snapshot and all 755 source-file hashes were rechecked and unchanged.
 
 Active counts match in both environments:
 
-| Records | DEV and TEST |
-| --- | ---: |
-| Monuments | 566 |
-| Gravesites | 783 |
-| Burials | 687 |
-| Ownership events | 57 |
-| Ownership parties | 70 |
-| Ownership rights | 147 |
-| Places | 6 |
-| Grave features | 78 |
-| Monument-media links / inspection-photo associations | 729 each |
+| Records                                              | DEV and TEST |
+| ---------------------------------------------------- | -----------: |
+| Monuments                                            |          566 |
+| Gravesites                                           |          783 |
+| Burials                                              |          687 |
+| Ownership events                                     |           57 |
+| Ownership parties                                    |           70 |
+| Ownership rights                                     |          147 |
+| Places                                               |            6 |
+| Grave features                                       |           78 |
+| Monument-media links / inspection-photo associations |     729 each |
 
 Deployed repository reads verified **566 monument details, 729 active photo
 contexts, 131 changed gravesite details with ownership and 44 changed burial
@@ -4678,7 +4731,6 @@ login, authenticated browser image download, invitation delivery, token replay
 rejection, disconnected offline reload/save/reconnect synchronization or a fresh
 real Turnstile-backed submission. Those pending verification gaps remain open.
 
-
 ## November 11, 2026 What's new TEST deployment
 
 The user requested deployment of the merged version-badge change from
@@ -4700,7 +4752,7 @@ part of the main build deployed here, rather than a retrospective tag change.
   documentation, database/Docker startup and all four browser-test shards
   ([CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/43134007053)).
 - Deployment used `npm run deploy:test -- --ref
-  87833b366068968920468c2d643c5ad6b51fa0fd`. The workflow validated the archive,
+87833b366068968920468c2d643c5ad6b51fa0fd`. The workflow validated the archive,
   verified Liquibase schema validation/status, and applied no migrations or seeds.
 - The first preparation attempt stopped before service changes because a private
   local umask made archived changelog files unreadable to non-root Liquibase.
@@ -4867,7 +4919,6 @@ health reports and canonical before/after bundle reports are retained privately
 under `/srv/nhcemeteries/backups/dependency-refresh-20261112/`.
 Production was not changed.
 
-
 ## November 13, 2026 encrypted Spaces backup and verified cleanup
 
 Hosted TEST now has a private DigitalOcean Spaces Standard repository in SFO3,
@@ -4890,18 +4941,17 @@ rotation are enabled. Initial status reported no disk or backup-freshness warnin
 or critical condition. The application remains on `3763e2f`; the backup tooling
 was installed separately from merged, CI-passed main `06e687a`.
 
-
 ## November 14, 2026 assignment, PostGIS and lookup releases
 
 These completed hosted TEST releases supersede the November 12 code/database
 status above. They are separate recovery boundaries; the private operations
 repository retains account-specific deployment and recovery evidence.
 
-| Release | Merged application revision | Verified scope |
-| --- | --- | --- |
-| C-0384 assignment, [PR #865](https://github.com/scpeterson/CemeteryMapping/pull/865) | `cc38a6c` | Migration 518 assigns C-0384 to C-88; geometry and marker remain unchanged. Surrounding geometry remains separate review. |
-| PostGIS compatibility upgrade, [PR #848](https://github.com/scpeterson/CemeteryMapping/pull/848) | `81c8a07` | PostgreSQL remains 18.6; PostGIS/topology upgraded to 3.7.0. Legacy TIGER 3.6.4 data/address behavior and cemetery geometry/associations were preserved. |
-| Shared grave feature lookup administration, [PR #866](https://github.com/scpeterson/CemeteryMapping/pull/866) | `abe04ce` | System admins can maintain types, subtypes, materials and placements across cemeteries. Existing values and permissions were preserved. |
+| Release                                                                                                       | Merged application revision | Verified scope                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C-0384 assignment, [PR #865](https://github.com/scpeterson/CemeteryMapping/pull/865)                          | `cc38a6c`                   | Migration 518 assigns C-0384 to C-88; geometry and marker remain unchanged. Surrounding geometry remains separate review.                                |
+| PostGIS compatibility upgrade, [PR #848](https://github.com/scpeterson/CemeteryMapping/pull/848)              | `81c8a07`                   | PostgreSQL remains 18.6; PostGIS/topology upgraded to 3.7.0. Legacy TIGER 3.6.4 data/address behavior and cemetery geometry/associations were preserved. |
+| Shared grave feature lookup administration, [PR #866](https://github.com/scpeterson/CemeteryMapping/pull/866) | `abe04ce`                   | System admins can maintain types, subtypes, materials and placements across cemeteries. Existing values and permissions were preserved.                  |
 
 The extension upgrade used backups and disposable restore/geometry comparisons.
 Its cold physical archive was validated but a full physical host/media restore

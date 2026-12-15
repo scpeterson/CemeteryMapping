@@ -3,7 +3,7 @@
 
 # ADR 0234: Application Help opens the User Guide
 
-- Status: Accepted; deployment is tracked separately.
+- Status: Accepted; deployed and verified on DEV, local TEST and hosted TEST on 2026-12-15.
 - Date: 2026-12-15
 - Owners: Project maintainers
 - Related: [ADR 0233](0233-documentation-audience-guides.md)
@@ -40,4 +40,4 @@ also runs in Safari and the iPhone profile.
 Documentation requires connectivity and is not added to the offline application
 cache. Opening Help is not a save or synchronization operation. If the published
 guide address changes, update the header link, browser expectations and this
-record together. Merging does not establish application deployment.
+record together. See the [completed deployment and verification record](../hosted-test.md#december-15-2026-help-deployed-to-dev-and-both-test-environments) for build identities and final CI results.
