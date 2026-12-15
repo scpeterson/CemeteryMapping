@@ -9,14 +9,14 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-15-2026-help-deployed-to-dev-and-both-test-environments)
+[current release-status summary](release-status.md#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.4.0 / `fdd066ab`**, migration **529**,
+DEV, local TEST and hosted TEST now run **0.4.0 / `1e0b753e`**, migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 15 Help deployment](#december-15-2026-help-deployed-to-dev-and-both-test-environments)
+[December 15 compact Help deployment](#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -109,6 +109,68 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 15, 2026: compact Help deployed to DEV and both TEST environments
+
+[PR #1020](https://github.com/scpeterson/CemeteryMapping/pull/1020) merged at
+**12:08:09 p.m. Eastern (17:08:09 UTC)** as
+**`1e0b753e7c255c404b7c33d9d0ebb2c515d0d221`**, version **0.4.0**.
+DEV, local TEST and hosted TEST all run this revision. This supersedes the
+initial PR #1016 Help deployment below; its historical evidence and links remain
+available.
+
+| Environment | Build time (UTC)           | Deployment verification                                                                                                          |
+| ----------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| DEV         | `2026-12-15T17:08:33.018Z` | Managed runtime healthy; anonymous identity 401; signed-in desktop, narrow Menu and draft-preservation checks passed.            |
+| Local TEST  | `2026-12-15T17:08:35.390Z` | Managed immutable snapshot healthy; anonymous identity 401; signed-in desktop, narrow Menu and draft-preservation checks passed. |
+| Hosted TEST | `2026-12-15T17:13:20Z`     | Guarded deployment passed; signed-in desktop, narrow Menu and draft-preservation checks passed.                                  |
+
+### Compact Help layout and new-tab verification
+
+Signed-in Chrome verification passed in each environment. On desktop, the compact
+**? Help** link appeared beside **Sign out**, outside the main application action
+row. The primary actions, including Admin, fit on one row at the checked desktop
+width. Browser zoom to 250% exercised the narrow CSS layout: Help appeared inside
+the expanded **Menu**, with no duplicate Help beside Sign out. Normal zoom was
+restored after verification. This was responsive desktop-browser verification,
+not a physical-phone test.
+
+Both desktop and Menu Help links opened the published
+[User Guide](https://scpeterson.github.io/CemeteryMapping/user-guide.html) in a
+separate tab. The guide heading and updated placement instructions loaded.
+Returning retained the original environment URL and selected gravesite
+**G-15 / record G-015**. In each environment, a burial's initially blank Notes
+field was changed to an environment-labeled **UNSAVED Help verification** draft.
+The exact temporary text remained after opening and closing the desktop Help
+tab. Each draft was then cleared and canceled; no burial edit was saved.
+
+Before merge, focused header coverage passed **14 Chromium** and **28
+Safari/iPhone** tests. It covers widths from **320–1920px**, one visible Help
+link, account/Menu placement, non-overlap, the wide action row, keyboard new-tab
+activation, opener isolation, read-only access, retained drafts, no save request
+and continued unsaved-change protection. Lint and the production build passed
+with unchanged bundle budgets.
+
+### PR #1020 final CI and deployment safeguards
+
+The [PR CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49596665903)
+passed all **12 checks** before merge. The exact-merge
+[final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49598406176)
+passed **all 12 checks on attempt 1**, with no failed or pending jobs. Its
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49598406176/job/152734776649)
+reported **73 passed in 3.9 minutes without retries or flaky results**.
+DEV and local TEST were activated after merge and successful PR checks; hosted
+TEST waited for the complete exact-merge CI result.
+
+The hosted guarded release verified **237 runtime files**, observed **zero API
+restarts**, and passed account/media preservation checks. The API runs as the
+non-root `node` user, and the private runtime environment file remains mode
+**0600**. Recovery files are retained at
+`/srv/nhcemeteries/backups/20261215T171320Z-1e0b753e7c25-fcac74e2`.
+Final health checks confirmed the same merged revision in all three environments.
+No schema migration or business-data/media refresh ran; this deployment does not
+claim a new full data-parity audit. The deferred physical-phone offline, photo
+and reconnect check remains outstanding.
 
 ## December 15, 2026: Help deployed to DEV and both TEST environments
 
