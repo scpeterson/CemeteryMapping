@@ -1,0 +1,43 @@
+---
+---
+
+# ADR 0234: Application Help opens the User Guide
+
+- Status: Accepted; deployment is tracked separately.
+- Date: 2026-12-15
+- Owners: Project maintainers
+- Related: [ADR 0233](0233-documentation-audience-guides.md)
+
+## Context
+
+The audience-focused documentation needs an entry point from the application.
+Users must be able to consult it while retaining their selected record and any
+unsaved work.
+
+## Decision
+
+Add a Help link styled alongside the shared application-header actions, available
+to every signed-in role. On narrow screens it appears in the existing Menu.
+Open the published User Guide at
+`https://scpeterson.github.io/CemeteryMapping/user-guide.html` in a new tab using a
+native anchor with `target="_blank"` and `rel="noopener noreferrer"`. Announce the
+new-tab behavior in the accessible name and tooltip.
+
+Help does not trigger application navigation, draft discard/reset, or a save. The
+application tab and its current state remain available when the user returns.
+The documentation tab cannot access the application's window through an opener.
+No iframe, application route, new hostname or role-dependent documentation URL is
+needed. Existing documentation addresses remain unchanged.
+
+## Validation and consequences
+
+Header browser checks cover keyboard activation, the target URL and new-tab
+attributes, an isolated opener, retained selection and unsaved burial edits,
+absence of save requests, and continued draft protection afterward. Read-only
+visibility and narrow/desktop layouts are covered. The existing header suite
+also runs in Safari and the iPhone profile.
+
+Documentation requires connectivity and is not added to the offline application
+cache. Opening Help is not a save or synchronization operation. If the published
+guide address changes, update the header link, browser expectations and this
+record together. Merging does not establish application deployment.
