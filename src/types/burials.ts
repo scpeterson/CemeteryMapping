@@ -1,33 +1,11 @@
-import type { DataConfidence, DataReviewStatus, LookupOption } from "./common";
-
-export type GivenNameStatus = "recorded" | "unknown" | "no_given_name";
-
-export type Person = {
-  givenNameStatus?: GivenNameStatus;
-  displayName?: string;
-  id: string;
-  firstName: string;
-  middleName?: string;
-  lastName: string;
-  maidenName?: string;
-  namePrefix?: string;
-  nameSuffix?: string;
-  birthDate?: string;
-  deathDate?: string;
-};
-
-export type VerifiedPlace = {
-  id: string;
-  displayName: string;
-  locality: string;
-  administrativeArea: string;
-  countryName: string;
-  countryCode: string;
-  authorityName: string;
-  authorityIdentifier: string;
-  authorityUrl: string;
-  verificationStatus: "verified" | "pending" | "rejected";
-};
+import type { GivenNameStatus } from "../../shared/recordResponseTypes.mjs";
+export type {
+  GivenNameStatus,
+  Person,
+  VerifiedPlace,
+  Burial,
+} from "../../shared/recordResponseTypes.mjs";
+import type { DataConfidence, DataReviewStatus } from "./common";
 
 export type GeographicPlaceCandidate = {
   provider: "geonames";
@@ -50,44 +28,6 @@ export type PlaceSearchResponse = {
   available: boolean;
   results: GeographicPlaceCandidate[];
   message?: string;
-};
-
-export type Burial = {
-  version?: string;
-  id: string;
-  person: Person;
-  burialDate?: string;
-  birthPlace?: VerifiedPlace;
-  deathPlace?: VerifiedPlace;
-  recordStatusCode?: string;
-  recordStatusLabel?: string;
-  intermentType?: string;
-  intermentTypeLabel?: string;
-  funeralHome?: string;
-  sourceUrl?: string;
-  veteran: boolean;
-  militaryUnit?: string;
-  militaryBranchCode?: string;
-  militaryBranch?: string;
-  militaryRankCode?: string;
-  militaryRank?: string;
-  militaryRankAbbreviation?: string;
-  militaryRankPayGrade?: string;
-  militaryWarServiceCode?: string;
-  militaryWars?: string;
-  militaryDecorations?: LookupOption[];
-  militaryEnlistedDate?: string;
-  militaryDischargedDate?: string;
-  recordNotes?: string;
-  dataConfidence?: DataConfidence;
-  reviewStatus?: DataReviewStatus;
-  reviewNotes?: string;
-  sourceConflict?: boolean;
-  reviewedBy?: string;
-  reviewedAt?: string;
-  notes?: string;
-  auditEventId?: string;
-  nhgInclusion?: "listed" | "not_listed" | "not_checked" | "unclear";
 };
 
 export type SaveBurialInput = {
@@ -130,3 +70,5 @@ export type CreateBurialInput = SaveBurialInput & {
   sourceOwnerId?: string;
   sourceOwnerVersion?: string;
 };
+
+export type { BurialOverviewSummary } from "../../shared/recordResponseTypes.mjs";
