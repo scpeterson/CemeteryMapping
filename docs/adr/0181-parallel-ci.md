@@ -90,3 +90,21 @@ workflow and remove its container preflight. No application deployment is needed
 
 References: [Playwright Docker image](https://playwright.dev/docs/docker),
 [Playwright CI guidance](https://playwright.dev/docs/ci).
+
+## Safari gallery readiness — December 15, 2026
+
+PR #1017's post-merge CI failed the generated-thumbnail test before the gallery
+opened. The trace showed the lazy inspection section replacing its fallback
+during the gallery-button click; no PhotoWorkspace module request followed. A
+controlled pointer-down/mount/pointer-up reproduction in Chromium and Safari
+moved the button 42 pixels, exceeding its 40-pixel height, and lost the click.
+Twelve unchanged local Safari repetitions passed, consistent with a timing race.
+
+Synchronize the photo-loading fixture with the visible New inspection action
+before clicking its following gallery button, as the photo-orientation test
+already does. Assert the named gallery dialog is open before testing its media.
+Include controlled delayed-inspection module loading for both stored and
+generated thumbnail variants, and explicitly stub empty photo associations.
+Retain authentication, deferred thumbnail loading and original-on-open assertions.
+Do not increase timeouts, add sleeps, retry clicks or enable test retries to hide
+a lost click. Application behavior and thumbnail generation are unchanged.
