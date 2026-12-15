@@ -158,6 +158,30 @@ migration, business-data synchronization or media replacement ran. The three
 environments share the application revision; this deployment verification does
 not claim a new full business-data/media parity audit.
 
+### PR #1006 merge, publication and final CI
+
+[PR #1006](https://github.com/scpeterson/CemeteryMapping/pull/1006) merged on
+December 14, 2026 at **3:25:45 p.m. Eastern (20:25:45 UTC)** as
+**`77e6eda18fcf3b4f6d69c828df7baacb78ce2d2f`**. This documentation-only merge
+records PR #1005's deployment to DEV and both TEST environments; it did not
+redeploy the application or change data or monitoring settings.
+
+The exact-merge [Pages build and deployment](https://github.com/scpeterson/CemeteryMapping/actions/runs/49384638559)
+succeeded. Publication verification confirmed the
+[published deployment section](https://scpeterson.github.io/CemeteryMapping/hosted-test.html#december-14-2026-recorded-person-status-in-overview-deployed)
+was accessible, with its section anchor, all three environment build times,
+updated Overview heading and final CI link present. A December 15 readback
+reconfirmed the same published content.
+
+The exact-merge [final post-merge CI run](https://github.com/scpeterson/CemeteryMapping/actions/runs/49384642012)
+passed **all 11 jobs on attempt 1**. The
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49384642012/job/151992376863)
+reported **61 passed in 3.1 minutes without retries or flaky results**. The last
+database-backed browser job spent extra time installing Chromium operating-system
+dependencies, then completed successfully; no workflow rerun was needed. These
+are full post-merge results; browser and database jobs were skipped as expected
+in PR #1006's documentation-only checks.
+
 ## December 14, 2026: security follow-up deployment and isolated recovery
 
 [PR #1000](https://github.com/scpeterson/CemeteryMapping/pull/1000) merged as
