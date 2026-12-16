@@ -37,6 +37,8 @@ configuration after all applicable PR checks passed. DNS resolves publicly to
 `scpeterson.github.io`. GitHub approved a certificate for
 `help.nhcemeteries.org`, expiring March 16, 2027, and HTTPS enforcement is enabled.
 Validated HTTPS requests returned HTTP 200 on all four GitHub Pages IPv4 endpoints.
+HTTP requests to the home page and User Guide returned 301 redirects to their
+matching HTTPS addresses after edge propagation.
 
 A public crawl verified **253 HTML pages**, their former GitHub addresses
 redirecting to matching HTTPS paths, and **291 internal heading references**.
