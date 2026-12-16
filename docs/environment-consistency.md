@@ -10,9 +10,19 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
+## Current deployment scope: December 16, 2026
+
+All three environments run **0.4.0 / `1f88d42a`** from PR #1024 after passing
+post-merge CI. Health/authentication and signed-in custom-domain Help/new-tab/draft
+checks passed everywhere. All 16 recorded local configuration fingerprints were
+preserved; hosted account/media and runtime-integrity checks passed. No migration
+or business-data/media refresh ran, and this rollout does not establish a new
+complete parity audit. See the
+[deployment and verification record](hosted-test.md#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments).
+
 ## Current deployment scope: December 15, 2026
 
-All three environments run **0.4.0 / `1e0b753e`** from PR #1020. Managed local
+At the December 15 verification, all three environments ran **0.4.0 / `1e0b753e`** from PR #1020. Managed local
 health/authentication checks, hosted release safeguards and signed-in compact
 Help layout/new-tab/unsaved-draft checks passed. Desktop Help sits beside Sign
 out; narrow layouts retain it inside Menu. Hosted account/media preservation

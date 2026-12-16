@@ -9,14 +9,14 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments)
+[current release-status summary](release-status.md#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.4.0 / `1e0b753e`**, migration **529**,
+DEV, local TEST and hosted TEST now run **0.4.0 / `1f88d42a`**, migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 15 compact Help deployment](#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments)
+[December 16 Help custom-domain deployment](#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -109,6 +109,71 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 16, 2026: Help custom domain deployed to DEV and both TEST environments
+
+[PR #1024](https://github.com/scpeterson/CemeteryMapping/pull/1024) merged at
+**3:59:09 p.m. Eastern (20:59:09 UTC)** as
+**`1f88d42a37d1c360e97be209a90aee1e6b07ad55`**, version **0.4.0**.
+After the full exact-merge CI passed, this release was deployed to DEV, local TEST
+and hosted TEST. It supersedes the PR #1020 application revision below.
+
+| Environment | Build time (UTC)           | Verification                                                                                                            |
+| ----------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| DEV         | `2026-12-16T21:04:46.640Z` | Managed runtime healthy; anonymous identity 401; signed-in custom-domain Help and draft preservation passed.            |
+| Local TEST  | `2026-12-16T21:04:44.684Z` | Managed immutable snapshot healthy; anonymous identity 401; signed-in custom-domain Help and draft preservation passed. |
+| Hosted TEST | `2026-12-16T21:04:46Z`     | Guarded release integrity, Auth0 and health checks passed; signed-in custom-domain Help and draft preservation passed.  |
+
+### Custom-domain Help verification
+
+Signed-in Chrome checks passed in all three environments using **G-15 / record
+G-015**. Each version badge showed the merged revision and corresponding build
+time. In People and ownership, a burial's initially blank Notes field was changed
+to **UNSAVED custom-domain Help verification**, followed by that environment's
+name. The compact Help link targeted
+**https://help.nhcemeteries.org/user-guide.html**.
+
+Clicking Help opened a separate tab at the custom-domain User Guide, with its
+heading visible. Closing that tab returned to the original application URL,
+selected G-015 record and People editor with the exact unsaved text intact.
+Each temporary note was cleared and the editor canceled; no burial edit was saved.
+These were signed-in desktop Chrome checks. Responsive Menu placement, keyboard
+activation, opener isolation and draft protection are covered by the automated
+header suite; no new physical-phone offline verification is claimed.
+
+Local TEST's existing Auth0 session was refreshed. Hosted TEST required a fresh
+Cloudflare one-time code; its existing application session then loaded records.
+The first hosted page load coincided with API/web cutover and briefly returned 502. After deployment readiness passed, a reload loaded the correct healthy
+release and the full Help/draft check passed. DEV's first launchd bootstrap
+returned an input/output error; retry started the managed service successfully,
+and final health/authentication checks passed.
+
+### Final CI, registry fix and release safeguards
+
+The [final PR CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49902239107)
+passed all **12 checks on attempt 1** after fixing inherited runner registry
+credentials. The shared database action uses a private job-scoped Docker client
+configuration for public-image pulls, preserving the original config and plugin
+paths. The runner diagnostic confirmed inherited credentials/helper settings;
+isolated pulls and all database/startup/browser checks then passed. See the
+[CI configuration procedure](rebuild.md#ci-validation-paths).
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49903398151)
+passed **all 12 checks on attempt 1**, with no failed or pending jobs. Its
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49903398151/job/153796568183)
+reported **73 passed in 3.8 minutes without retries or flaky results**.
+All three application deployments waited for this complete result.
+
+All **16 recorded local configuration fingerprints** remained unchanged. Hosted
+release validation checked **237 runtime files**, **zero API restarts**, non-root
+`node` operation, mode-**0600** runtime settings and account/media preservation.
+Final health checks confirmed the same revision in all three environments.
+Recovery files are retained at
+`/srv/nhcemeteries/backups/20261216T210446Z-1f88d42a37d1-57fa40ba`.
+No migration or business-data/media refresh ran, and this rollout does not claim
+a new full parity audit. The physical-phone offline/photo/reconnect check remains
+deferred. See [Help domain configuration and recovery](help-domain.md) for DNS,
+HTTPS, old-link checks and rollback guidance.
 
 ## December 15, 2026: PR #1021 merge, publication and final CI verified
 
