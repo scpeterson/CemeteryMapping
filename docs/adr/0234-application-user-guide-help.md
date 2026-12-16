@@ -61,3 +61,12 @@ attempt 1; Safari/iPhone passed 73 tests without retries. See the
 [compact Help deployment record](../hosted-test.md#december-15-2026-compact-help-deployed-to-dev-and-both-test-environments)
 for build identities, verification scope and recovery evidence. The earlier
 record above describes the initial Help implementation.
+
+## Custom-domain deployment — December 16, 2026
+
+PR #1024 deployed **0.4.0 / `1f88d42a`** to DEV and both TEST environments after
+all 12 exact-merge CI checks passed. Safari/iPhone passed 73 tests without retries.
+Signed-in Chrome checks confirmed Help opens the custom-domain User Guide in a
+separate tab and retains G-015 and an unsaved burial Notes draft. Each test draft
+was canceled without saving. See the
+[deployment verification and recovery record](../hosted-test.md#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments).

@@ -3,6 +3,26 @@
 
 # Release status and deployment checks
 
+## December 16, 2026: Help custom domain deployed to DEV and both TEST environments
+
+DEV, local TEST and hosted TEST run **0.4.0 / `1f88d42a`** from
+[PR #1024](https://github.com/scpeterson/CemeteryMapping/pull/1024).
+Signed-in Chrome verification passed in each environment: Help opened
+**https://help.nhcemeteries.org/user-guide.html** in a separate tab; returning
+retained G-015, the People editor and exact unsaved Notes draft. Temporary edits
+were discarded without saving.
+
+All three deployments waited for the exact-merge
+[final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49903398151),
+which passed **all 12 checks on attempt 1**. Safari/iPhone passed **73 tests in
+3.8 minutes without retries or flaky results**. The registry authentication fix
+also passed all PR checks, including database image pulls, startup and browser
+coverage. Local health/authentication checks, all 16 local configuration
+fingerprints, and hosted runtime/account/media preservation checks passed.
+No migration or business-data/media refresh ran; no new full parity audit is
+claimed. The physical-phone check remains deferred. See the
+[build identities, signed-in results, startup observations and recovery record](hosted-test.md#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments).
+
 ## December 15, 2026: PR #1021 merge, publication and final CI verified
 
 [PR #1021](https://github.com/scpeterson/CemeteryMapping/pull/1021) merged at

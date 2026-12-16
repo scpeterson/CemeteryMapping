@@ -44,13 +44,17 @@ A public crawl verified **253 HTML pages**, their former GitHub addresses
 redirecting to matching HTTPS paths, and **291 internal heading references**.
 Search for “offline” in Chrome returned four results; opening Operator Workflows
 used the custom domain. The crawl found three pre-existing Markdown-source links
-returning 404. This PR corrects those links to HTML destinations, preserving their
-heading anchors. These corrections require this PR's documentation publication.
+returning 404. PR #1024 corrected those links to HTML destinations, preserving their
+heading anchors. Those corrections were published with PR #1024.
 
 The application URL update passed **14 Chromium** and **28 Safari/iPhone** focused
 header tests, covering responsive placement, keyboard activation, opener
-isolation, read-only access and unsaved-draft preservation. This PR updates the
-application source; activation in DEV or TEST requires a later application deployment.
+isolation, read-only access and unsaved-draft preservation. PR #1024 deployed the application change to DEV, local TEST and hosted TEST on
+December 16 after all 12 post-merge checks passed. Signed-in verification confirmed
+the custom-domain guide opens separately while retaining the selected record and
+unsaved Notes draft in every environment. The three HTML-link corrections were
+included in the published PR #1024 documentation. See the
+[deployment and final CI record](hosted-test.md#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments).
 
 ## Verification and recovery
 
