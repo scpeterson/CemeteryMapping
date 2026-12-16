@@ -70,20 +70,20 @@ The enhanced report needs its own deployment; older releases use text matching
 only and do not independently match an empty structured Illegible flag. Absence
 from a report is not proof of readability. Keep correct flags and history rather
 than adding placeholder text to force a match. See the [report workflow and
-classification rules](operator-workflows.md#unreadable-monument-inscriptions-report).
+classification rules](operator-workflows.html#unreadable-monument-inscriptions-report).
 
 Search can find deceased names, known monument/gravesite IDs, and other recorded details. Owner and deed information is restricted by cemetery assignment. If a search returns nothing, try a surname or shorter identifier and check active filters.
 
 ## Understand what you are looking at
 
-| Record | What it represents |
-| --- | --- |
-| Gravesite | A mapped burial space. Its boundary may be estimated; check its geometry notes and confidence. |
-| Burial | A person's record associated with a gravesite. A monument may commemorate more than one person. |
-| Monument or marker | A physical object. It can serve several gravesites or stand alone; a plot marker does not establish a burial space. |
-| Lot and ownership | Land grouping and recorded rights. A burial or monument does not establish ownership. |
-| Inspection | A dated observation of condition, inscriptions, faces, and associated photos. Historical and current inspections can differ. |
-| NHG evidence | A North Hills Genealogists source reading. Being listed in NHG is distinct from having a confirmed linked reading. |
+| Record             | What it represents                                                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Gravesite          | A mapped burial space. Its boundary may be estimated; check its geometry notes and confidence.                               |
+| Burial             | A person's record associated with a gravesite. A monument may commemorate more than one person.                              |
+| Monument or marker | A physical object. It can serve several gravesites or stand alone; a plot marker does not establish a burial space.          |
+| Lot and ownership  | Land grouping and recorded rights. A burial or monument does not establish ownership.                                        |
+| Inspection         | A dated observation of condition, inscriptions, faces, and associated photos. Historical and current inspections can differ. |
+| NHG evidence       | A North Hills Genealogists source reading. Being listed in NHG is distinct from having a confirmed linked reading.           |
 
 A veteran star identifies a gravesite's veteran evidence; a pink square with a black border identifies a plot marker. Use the current map legend for the complete symbol key. Do not interpret an estimated polygon, a missing owner, or an unlinked source as proof that land is available.
 

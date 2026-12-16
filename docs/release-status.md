@@ -1931,7 +1931,7 @@ upgraded PostGIS/topology to 3.7.0 while retaining legacy TIGER compatibility
 added system-admin management of shared grave feature lookups (`abe04ce`,
 [PR #866](https://github.com/scpeterson/CemeteryMapping/pull/866)). These supersede
 the November 12 application/database versions below. See the [sanitized release
-summary](hosted-test.md#november-14-2026-assignment-postgis-and-lookup-releases)
+summary](hosted-test.html#november-14-2026-assignment-postgis-and-lookup-releases)
 for verification limits; private recovery evidence remains in operations records.
 
 ## November 12, 2026: Security, dependency and MapLibre updates deployed to TEST

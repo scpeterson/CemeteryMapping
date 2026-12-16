@@ -8,7 +8,7 @@ import { apiBaseUrl, appEnvironment, appVersionMetadata } from "../config/enviro
 
 const helpLink = (
   <a
-    href="https://scpeterson.github.io/CemeteryMapping/user-guide.html"
+    href="https://help.nhcemeteries.org/user-guide.html"
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Help: open the User Guide in a new tab"
