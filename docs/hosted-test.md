@@ -110,6 +110,26 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 16, 2026: backup stale-lock recovery verified
+
+A critical backup-failed/backup-stale alert was traced to one abandoned restic
+lock from December 14. Local dumps continued, but verified offsite daily coverage
+was about 66 hours old. The lock's recorded process no longer existed, and no
+active backup clients were found. After operator approval, the stale lock was
+cleared under the deployment lock and a fresh encrypted backup was created in
+the existing offsite repository.
+
+Repository integrity, full decrypted hash/size readback and unchanged source
+inventory checks passed for **2,785 source files** at **4:47:59 p.m. Eastern
+(21:47:59 UTC)**. All **59,250 recorded local recovery files** remained present
+with unchanged sizes/inodes; no cleanup or pruning ran. Backup freshness and
+success status were updated only after verification. The final probe had no
+active conditions, no repository locks remained, and the API stayed healthy.
+See the [incident, verification limits and recurrence procedure](backup-retention.md#december-16-2026-stale-lock-failure-and-verified-offsite-recovery).
+The application remains **0.4.0 / `1f88d42a`**; no application deployment or data
+refresh accompanied this recovery. The next unattended scheduled backup remains
+to be checked; no new restore rehearsal or recovery-email receipt is claimed.
+
 ## December 16, 2026: PR #1025 merge, publication and final CI verified
 
 [PR #1025](https://github.com/scpeterson/CemeteryMapping/pull/1025) merged at
