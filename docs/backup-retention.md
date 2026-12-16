@@ -3,8 +3,11 @@
 
 # Hosted TEST encrypted backups and retention
 
-For the latest live audit and isolated logical recovery results, see
-[November 20 verification](#november-20-2026-schedule-retention-and-isolated-restore-verification).
+For the latest backup incident and recovery, see
+[December 16 stale-lock recovery](#december-16-2026-stale-lock-failure-and-verified-offsite-recovery).
+Earlier [November 20 verification](#november-20-2026-schedule-retention-and-isolated-restore-verification)
+and [December 14 recovery rehearsal](#december-14-2026-scheduled-outcome-and-isolated-recovery-verified)
+retain their dated scope.
 
 Decision, November 13, 2026: use a private DigitalOcean Spaces **Standard** bucket
 in SFO3, with CDN disabled and restricted listing. The actual bucket identifier
@@ -24,12 +27,14 @@ performed for this documentation update.
 
 ## Delivered operational alerts
 
-The [operational email monitor](operational-alerts.md) is prepared with delivery
-**disabled** pending provider/credential setup and confirmed receipt at both
-recipients. It records backup failures without masking the backup exit code and
-checks offsite verification freshness, disk pressure and persistent Access sync
-failures. Existing backup schedules and retention remain unchanged; do not treat
-prepared monitoring code as delivered-alert acceptance evidence.
+The [operational email monitor](operational-alerts.md) is active on hosted TEST
+using Cloudflare Email Service. The December 16 incident produced a user-received
+critical alert for failed and stale offsite backups. The monitor records backup
+failures without masking the command exit code and checks verified offsite
+freshness, disk pressure and persistent Access sync failures. Alerts contain
+sanitized condition summaries rather than private records, credentials or logs.
+A successful probe is not inbox-delivery evidence; see the operational-alert
+activation records for the earlier two-recipient delivery verification.
 
 ## Secrets and installation
 
@@ -128,7 +133,7 @@ change. Store private audit results under `/srv/nhcemeteries/backup-retention/`.
 Optional explicit holds in the private policy file:
 
 ```json
-{"holds":["backups/pg18-20261105T151427Z"]}
+{ "holds": ["backups/pg18-20261105T151427Z"] }
 ```
 
 A named release hold protects its staging counterpart too. Live media, app files,
@@ -317,7 +322,6 @@ references, retain current/four recent rollback releases and manual holds, archi
 and content-verify exact selected images off-host, then recheck references before
 removing only those images. Never include data volumes in image cleanup.
 
-
 ## December 14, 2026: scheduled outcome and isolated recovery verified
 
 The normal daily backup completed successfully and wrote the monitored outcome
@@ -329,3 +333,76 @@ An actual disposable private Linux host also passed full data/media comparison,
 API runtime checks and automatic reboot recovery. Normalize public artifact and
 API media permissions as described in the deployment record. No public tunnel
 cutover or provider-image/vault recovery was performed.
+
+## December 16, 2026: stale-lock failure and verified offsite recovery
+
+### Failure and diagnosis
+
+The operator reported an operational email containing **backup-failed: critical**
+and **backup-stale: critical**. Investigation confirmed the daily 03:30 UTC job
+was still creating local database dumps, but the offsite command failed on a
+restic repository lock. The last verified daily offsite proof was from December
+14, about **66 hours old** at investigation, exceeding the 26-hour threshold.
+The December 15 and 16 local dumps remained available. Disk space was healthy
+at about **54 GiB free**; storage exhaustion was not the cause.
+
+The repository contained exactly **one lock**, created on
+**December 14 at 14:55:37 UTC**, owned by a process on the hosted TEST host.
+That recorded PID no longer existed. Checks found no active backup/restic client
+on the host or operator Mac. The lock was therefore abandoned; the investigation
+did not establish why the originating process terminated. Failed backups had
+retained local recovery copies rather than pruning unverified data.
+
+### Approved recovery and verification
+
+After explicit operator approval, recovery rechecked the lock and held the normal
+deployment lock. It required the expected lock ID/host and a nonexistent owner
+process, then used restic's default stale-lock cleanup. No forced removal of
+active locks or repository reinitialization was performed.
+
+A fresh database dump passed `pg_restore --list` validation. The application and
+settings, database dumps and media were encrypted and uploaded to the **existing
+offsite repository**, using the existing private configuration and credentials.
+The recovery then passed:
+
+- Repository structural integrity checking.
+- Full decrypted readback of the new snapshot, comparing every backed-up file's
+  SHA-256 and size with its local source inventory.
+- A final source-inventory comparison confirming files had not changed during
+  verification.
+
+Successful verification covered **2,785 source files** and completed on
+**December 16 at 4:47:59 p.m. Eastern (21:47:59 UTC)**. Only after these checks
+passed did recovery write the fresh daily verification proof and record a
+successful backup exit outcome.
+
+**All 59,250 recorded local recovery files were preserved.** A before/after check
+confirmed each still existed with the same size and inode. This recovery run
+performed no local cleanup, pruning or retention deletion. The normal retention
+policy and schedule were not changed.
+
+The final status reported fresh offsite verification, **warning=false** and
+**critical=false**. The operational probe returned **no active conditions**, and
+no repository locks remained. Hosted TEST's API remained healthy on
+**0.4.0 / `1f88d42a`**. Private evidence is retained under
+`/srv/nhcemeteries/backup-retention/` in `recovery-20261216.json`, the protected
+recovery logs and the local-copy preservation inventory. Snapshot/repository
+identifiers, credentials and private log contents are not published here.
+
+This verifies the new snapshot's complete readback, not a new database restore or
+replacement-host rehearsal. Recovery-email inbox receipt and the next unattended
+scheduled backup were not verified during this recovery. The earlier restore
+rehearsals retain their separate scope.
+
+### Handling a recurrence
+
+Inspect the protected scheduler and command logs and verified daily proof before
+changing anything. Identify each repository lock's host, PID and creation time;
+check that owner and any external restore/backup clients. A long-running readback
+may legitimately retain a lock. Do not clear a live lock or use forced/all-lock
+removal to make an alert disappear. Hold the deployment lock during recovery,
+use the existing encrypted repository, and retain local copies until full
+verification succeeds. Update backup outcome/freshness only after real success;
+never edit timestamps to silence a stale-backup condition. Stop manual restic
+clients gracefully so they can release their locks, and check the next scheduled
+run's outcome and verification age.

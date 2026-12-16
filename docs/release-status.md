@@ -3,6 +3,20 @@
 
 # Release status and deployment checks
 
+## December 16, 2026: verified offsite backup protection restored
+
+Recovered from an abandoned restic lock that blocked offsite backups while local
+dumps continued. After operator approval, a new encrypted snapshot in the existing
+repository passed integrity, full decrypted readback and source-inventory checks
+for **2,785 files**, completed at **4:47:59 p.m. Eastern (21:47:59 UTC)**.
+All **59,250 recorded local recovery files** were preserved; no cleanup or pruning
+ran. Fresh verification and successful backup status were recorded, the probe
+reported no active conditions, and no locks remained. Hosted TEST stayed healthy
+on **0.4.0 / `1f88d42a`**. See the
+[incident and recovery evidence](backup-retention.md#december-16-2026-stale-lock-failure-and-verified-offsite-recovery).
+The next scheduled backup has not yet been verified; this recovery was not a new
+restore rehearsal or application deployment.
+
 ## December 16, 2026: PR #1025 merge, publication and final CI verified
 
 [PR #1025](https://github.com/scpeterson/CemeteryMapping/pull/1025) merged at
