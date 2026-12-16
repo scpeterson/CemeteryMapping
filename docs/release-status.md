@@ -3,6 +3,21 @@
 
 # Release status and deployment checks
 
+## December 16, 2026: PR #1025 merge, publication and final CI verified
+
+[PR #1025](https://github.com/scpeterson/CemeteryMapping/pull/1025) merged at
+**4:10:51 p.m. Eastern (21:10:51 UTC)** as **`89101e71`** after all applicable PR
+checks passed. Its [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/49905777291)
+succeeded; public readback confirmed HTTP 200 and expected content on the
+deployment record, release status, environment consistency, Help domain guide
+and ADR 0234 pages at `help.nhcemeteries.org`.
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49905778024)
+passed **all 12 checks on attempt 1**, including **73 Safari/iPhone tests in
+3.5 minutes without retries or flaky results**. No failed or pending checks
+remained. See the [publication and final CI evidence](hosted-test.md#december-16-2026-pr-1025-merge-publication-and-final-ci-verified).
+The deployed application remains **0.4.0 / `1f88d42a`** in DEV and both TEST
+environments; no deployment or data refresh accompanied this documentation update.
+
 ## December 16, 2026: Help custom domain deployed to DEV and both TEST environments
 
 DEV, local TEST and hosted TEST run **0.4.0 / `1f88d42a`** from
