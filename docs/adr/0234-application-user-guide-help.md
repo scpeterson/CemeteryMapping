@@ -19,7 +19,7 @@ unsaved work.
 Add a Help link styled alongside the shared application-header actions, available
 to every signed-in role. On narrow screens it appears in the existing Menu.
 Open the published User Guide at
-`https://scpeterson.github.io/CemeteryMapping/user-guide.html` in a new tab using a
+`https://help.nhcemeteries.org/user-guide.html` in a new tab using a
 native anchor with `target="_blank"` and `rel="noopener noreferrer"`. Announce the
 new-tab behavior in the accessible name and tooltip.
 

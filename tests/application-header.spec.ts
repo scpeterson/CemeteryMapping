@@ -275,7 +275,7 @@ test("rules editor retains failed drafts and saves only explicit changes", async
   await page.screenshot({ path: "/tmp/cemetery-rules-mobile.png" });
 });
 
-const userGuideUrl = "https://scpeterson.github.io/CemeteryMapping/user-guide.html";
+const userGuideUrl = "https://help.nhcemeteries.org/user-guide.html";
 
 for (const width of [390, 1280]) {
   test(`Help opens a separate tab without discarding a burial draft at ${width}px`, async ({

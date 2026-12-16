@@ -23,7 +23,7 @@ records the decisions and adoption limits. See the
 
 `ApplicationHeader` provides Help to every signed-in application role, including
 read-only users. It is a native link to the published
-[User Guide](https://scpeterson.github.io/CemeteryMapping/user-guide.html), with
+[User Guide](https://help.nhcemeteries.org/user-guide.html), with
 `target="_blank"` and `rel="noopener noreferrer"`. Above 760px it is a compact **? Help** link beside Sign out, outside the main
 action navigation. At 760px and below it appears in the responsive Menu instead.
 The two responsive placements share one link definition; only one is visible and

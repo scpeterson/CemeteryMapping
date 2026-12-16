@@ -20,6 +20,7 @@ Mapping. The [User Guide](user-guide.md) covers everyday work; the
 
 ## Deploy, secure and recover
 
+- [Help domain configuration and recovery](help-domain.md).
 - [Release status and verification records](release-status.md).
 - [Hosted TEST deployment](hosted-test.md) and [environment consistency](environment-consistency.md).
 - [Operational readiness](operational-readiness-plan.md).

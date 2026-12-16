@@ -2919,7 +2919,7 @@ Health/source integrity, Auth0/runtime settings, account/media preservation and
 HTTPS passed, with zero API restarts. The deployed restricted role passed read-only
 NHG review, report, search and selector checks; diagnostic access is denied and JIT
 settings are restored after scoped queries. See the [implementation and monitoring
-record](postgresql-18-upgrade.md#sql-efficiency-implementation-2026-11-05) and
+record](postgresql-18-upgrade.html#sql-efficiency-implementation-2026-11-05) and
 [ADR 0196](adr/0196-measured-sql-efficiency.md). No spatial correction was included.
 
 ## November 6 DEV release before TEST promotion
