@@ -110,6 +110,36 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 16, 2026: PR #1025 merge, publication and final CI verified
+
+[PR #1025](https://github.com/scpeterson/CemeteryMapping/pull/1025) merged at
+**4:10:51 p.m. Eastern (21:10:51 UTC)** as
+**`89101e719626bfe7dfa510e7887dee821517ca27`**, after all applicable documentation
+PR checks passed. It records PR #1024's deployment to DEV and both TEST
+environments and signed-in custom-domain Help verification.
+
+The exact-merge [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/49905777291)
+succeeded. Public readback confirmed **HTTP 200** and expected updated content on
+all five changed pages: the
+[deployment record](https://help.nhcemeteries.org/hosted-test.html#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments),
+[release status](https://help.nhcemeteries.org/release-status.html#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments),
+[environment consistency](https://help.nhcemeteries.org/environment-consistency.html#current-deployment-scope-december-16-2026),
+[Help domain guide](https://help.nhcemeteries.org/help-domain.html)
+and [ADR 0234](https://help.nhcemeteries.org/adr/0234-application-user-guide-help.html).
+The readback found the deployed revision/build identities, final deployment CI
+link, completed Help-domain deployment and ADR status.
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49905778024)
+passed **all 12 checks on attempt 1**, with no failed or pending jobs. Its
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49905778024/job/153805158847)
+reported **73 passed in 3.5 minutes without retries or flaky results**.
+The full post-merge browser and database suites ran successfully.
+
+This documentation publication did not redeploy the application. DEV, local TEST
+and hosted TEST remain on **0.4.0 / `1f88d42a`**, with the verification and recovery
+scope recorded below. No migration, data/media refresh or new full parity audit
+was performed. The physical-phone offline/photo/reconnect check remains deferred.
+
 ## December 16, 2026: Help custom domain deployed to DEV and both TEST environments
 
 [PR #1024](https://github.com/scpeterson/CemeteryMapping/pull/1024) merged at
