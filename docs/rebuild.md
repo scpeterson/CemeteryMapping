@@ -271,6 +271,21 @@ compare protected records and audit counts before release. See
 
 ## CI validation paths
 
+The shared TEST-database action creates a private, job-scoped `DOCKER_CONFIG`
+before any image pulls. These jobs use public images, so the configuration has
+empty registry authentication and no inherited credential helpers. It preserves
+extra Docker CLI plugin search paths and checks Compose/Buildx availability.
+The original runner config is untouched; no operator credentials or repository
+Docker Hub secret is needed. The setting persists for subsequent database,
+Liquibase and Docker-startup commands in that job, including cleanup.
+
+PR #1024 encountered Docker Hub 401 errors fetching public PostGIS pull tokens,
+followed by failed-login rate limiting. Repeating the same pull did not recover.
+The isolated configuration prevents inherited runner authentication from being
+sent. Digest-pinned images, TLS verification and all required CI tests remain in
+place. If an anonymous pull still fails, inspect the registry response and
+service availability before retrying; never print Docker credential contents.
+
 Run `npm run format` before committing and `npm run format:check` before submitting.
 The [changed-file formatter](code-formatting.md) covers maintained code, benchmarks,
 configuration and documentation without reformatting untouched legacy files.
