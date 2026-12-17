@@ -4,15 +4,82 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ## Unreleased
 
-- Prevent new gravesite ID collisions across sections, retained deleted records,
-  and concurrent creation requests; preserve identifiers above four digits.
-- Fix ownership unlinking to store the acting user's UUID while retaining their
-  email and reason in the audit history.
+No additional changes recorded after the 0.5.0 release preparation.
 
-- Replace **Trinity rules** with **Cemetery rules**, selected per cemetery with
-  an all-cemeteries chooser and explicit unpublished states. Authorized cemetery
-  admins maintain source, effective date and summary with revision checks and
-  attributed history (migration 527; refresh restricted API grants).
+## 0.5.0 — 2026-12-17
+
+### User and administrator workflows
+
+- Synchronize approved, deactivated and reactivated users with a dedicated
+  Cloudflare Access group when configured. Gateway access and application roles
+  remain separate controls; credentials and activation are environment-specific
+  ([PR #972](https://github.com/scpeterson/CemeteryMapping/pull/972)).
+- Schedule maintenance windows with a title, purpose, explicit time zone and
+  cancellation workflow. In-app notices and email to active users are sent by an
+  explicit notification action; improve the editor and Admin navigation layout
+  (PRs #996–#999).
+- Show **People associated with this grave** and recorded burial/inscription
+  status in Overviews, including pre-need and memorial classifications. Do not
+  infer a person's status solely from a missing death date (PR #1005).
+- Open the User Guide at **https://help.nhcemeteries.org/user-guide.html** from a
+  compact **? Help** link beside Sign out, or within Menu on narrow screens.
+  Help opens separately while retaining selected records and unsaved work.
+  Preserve User, Administrator and Technical guides and existing documentation
+  links (PRs #1015–#1016, #1020, #1023–#1024).
+- Replace Trinity-only rules with cemetery-specific rules, an all-cemeteries
+  chooser, unpublished states and authorized editing/history (migration 527).
+- Prevent gravesite ID collisions across sections, retained deleted records and
+  concurrent creation; preserve identifiers above four digits. Ownership
+  unlinking stores the acting user's UUID while retaining email and reason in
+  audit history (PR #950).
+- Retire the Control button while retaining its collector for possible future
+  use; improve connection guidance and map update reliability (PRs #953–#954).
+
+### Security, operations and maintainability
+
+- Send operational alerts through configured Cloudflare Email Service. Record
+  backup freshness/failures, disk pressure and persistent Access sync failures
+  without including private records or credentials in alert summaries (PR #988).
+- Refresh runtime/dependency pins, enforce reviewed browser resource policies and
+  hosted HTTPS headers, and preserve importer functionality while addressing
+  ExcelJS dependency findings (PRs #954, #956, #977, #981, #983–#987, #994, #1000).
+- Refactor the Admin panel, strengthen burial/marker API contracts, share
+  isolated database fixtures, add measured performance tooling and enforce
+  changed-file formatting (PRs #1009–#1013).
+- Pin browser CI containers and stabilize map/gallery initialization tests.
+  Isolate public-image Docker credentials from inherited runner authentication
+  without changing pinned images, TLS verification or required checks
+  (PRs #963, #993, #1008, #1018, #1024).
+- Document verified recovery rehearsals and the December 16 stale-lock recovery:
+  full offsite readback of 2,785 files and preservation of all 59,250 recorded
+  local recovery files (PR #1027). These are dated operational results, not
+  acceptance evidence for every future scheduled backup.
+
+### Release requirements and verification limits
+
+- Create annotated tag **v0.5.0** and the GitHub Release at the release-preparation
+  merge commit only after exact-merge CI passes. Package/lockfile versions and
+  bundled **What's new** notes are 0.5.0; dependencies are unchanged by this PR.
+- Require the complete schema through **529** and refreshed restricted API
+  grants. The `v0.4.0` source tag already includes **524–526**, despite its older
+  notes describing a 523 baseline. New schema files since that tag are **527**
+  (cemetery rules), **528** (Access synchronization) and **529** (maintenance
+  windows). DEV and both TEST environments already recorded 529; check each
+  before rollout. This release preparation adds no migrations or data repairs.
+- Use the explicit tag for hosted deployment. Preserve private settings, users,
+  media and database volumes. Code deployment does not migrate, seed, refresh,
+  tag or roll back databases. Review schema compatibility before code rollback;
+  retain the existing environment recovery sets.
+- Access sync and email require separately installed credentials and activation;
+  a version bump does not enable those services in unconfigured environments.
+- Physical-phone offline/photo/reconnect acceptance and deferred MFA work remain
+  open. The fresh login, invitation, live-token replay, email delivery and
+  recovery checks have dated evidence in the deployment documentation; release
+  numbering does not imply new or universal acceptance.
+- Record exact version/SHA/build identities, health, signed-in release notes and
+  Help/draft-preservation checks after deployment to DEV and both TEST targets.
+  See [release status](docs/release-status.md) and the
+  [release procedure](docs/adr/0016-versioned-releases.md).
 
 ## 0.4.0 — 2026-12-01
 
