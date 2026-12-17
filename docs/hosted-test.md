@@ -110,6 +110,34 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 17, 2026: PR #1035 merge, publication and final CI verified
+
+[PR #1035](https://github.com/scpeterson/CemeteryMapping/pull/1035) merged at
+**11:32:31 a.m. Eastern (16:32:31 UTC)** as
+**`ab7b7986adadd07a3dcfef26c6437e4bb6974ebe`**, after all applicable PR checks
+passed. It adds the numbered public Help-domain setup procedure, including the
+GitHub account Pages TXT verification value, Cloudflare DNS records, protected
+CNAME PR, Pages publishing, HTTPS and verification/recovery steps.
+
+The exact-merge [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50102201943)
+succeeded. Public readback verified **HTTP 200**, the
+[numbered setup procedure](help-domain.md#numbered-setup-procedure) anchor and
+expected content, including **Continue verifying**, the TXT record name and
+**DNS only (gray cloud)** routing. The private Operations index/account-runbook
+cross-references were subsequently merged in Operations PR #24 after local link
+validation and successful public-destination verification. That repository had
+no automated PR checks configured; this is not a claim that it ran application CI.
+
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50102205027)
+passed **all 12 checks on attempt 1**, with no failed or pending checks.
+Safari/iPhone passed **73 tests in 2.7 minutes without retries or flaky results**.
+
+This documentation/publication verification did not change DNS, GitHub Pages
+configuration, deployed application code, data or authentication policies. The
+last deployed application remains **0.5.0 / `25f4d2a`** in DEV and both TEST
+environments; hosted cloudflared remains **2026.12.1** with the previously
+recorded upstream Go follow-up. **MFA remains deferred.**
+
 ## December 17, 2026: PR #1033 merge, publication and final CI verified
 
 [PR #1033](https://github.com/scpeterson/CemeteryMapping/pull/1033) merged at

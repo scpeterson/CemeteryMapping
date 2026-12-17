@@ -3,6 +3,26 @@
 
 # Release status and deployment checks
 
+## December 17, 2026: PR #1035 merge, publication and final CI verified
+
+[PR #1035](https://github.com/scpeterson/CemeteryMapping/pull/1035) merged as
+**`ab7b7986adadd07a3dcfef26c6437e4bb6974ebe`** at **11:32:31 a.m. Eastern
+(16:32:31 UTC)** after all applicable PR checks passed. Its
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50102201943)
+succeeded; public readback confirmed **HTTP 200**, the new anchor and expected
+[numbered Help-domain setup content](help-domain.md#numbered-setup-procedure).
+The private Operations cross-references merged afterward in Operations PR #24.
+
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50102205027)
+passed **all 12 checks on attempt 1**, including **73 Safari/iPhone tests in
+2.7 minutes without retries or flaky results**. No failed or pending checks
+remained. See the [merge, publication and CI evidence](hosted-test.md#december-17-2026-pr-1035-merge-publication-and-final-ci-verified).
+
+No live DNS, Pages configuration, deployment, data or authentication changes ran
+as part of this verification. The application remains **0.5.0 / `25f4d2a`**;
+the prior hosted connector upgrade and upstream Go follow-up remain recorded.
+**MFA remains deferred.**
+
 ## December 17, 2026: PR #1033 merge, publication and final CI verified
 
 [PR #1033](https://github.com/scpeterson/CemeteryMapping/pull/1033) merged as
