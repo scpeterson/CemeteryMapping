@@ -39,7 +39,7 @@ test("PostGIS 18 uses the configured mount, preserves data across restart, and s
   const config = JSON.parse(docker(["compose", "-f", fileURLToPath(new URL("../docker-compose.yml", import.meta.url)), "config", "--format", "json"]).stdout);
   const { image, volumes } = config.services.db;
   const mount = volumes.find((volume) => volume.type === "volume");
-  assert.match(image, /^cemeterymapping-postgis:18-3\.7-tiger3\.6\.4$/u);
+  assert.match(image, /^cemeterymapping-postgis:18\.7-3\.7-tiger3\.6\.4$/u);
   assert.equal(mount.target, "/var/lib/postgresql");
   const prefix = `cemetery-pr748-${randomUUID()}`;
   const containers = [], createdVolumes = [];
@@ -63,7 +63,7 @@ test("PostGIS 18 uses the configured mount, preserves data across restart, and s
 
     const destination = start("new18", image, volume("new-data"), mount.target);
     await ready(destination);
-    assert.match(sql(destination, "SHOW server_version"), /^18\.6(?: |$)/u);
+    assert.match(sql(destination, "SHOW server_version"), /^18\.7(?: |$)/u);
     assert.equal(sql(destination, "SELECT PostGIS_Lib_Version()"), "3.7.0");
     sql(destination, "CREATE EXTENSION IF NOT EXISTS postgis_tiger_geocoder CASCADE");
     assert.equal(sql(destination, "SELECT extversion FROM pg_extension WHERE extname='postgis_tiger_geocoder'"), "3.6.4");
