@@ -30,6 +30,141 @@ page filenames and heading IDs stable for existing bookmarks and evidence links.
 Historical release records retain their original URLs. Jekyll's `relative_url`
 filter keeps navigation, search and assets aligned with the active Pages domain.
 
+## Numbered setup procedure
+
+Use this for an authorized rebuild or domain change. The existing domain is
+already configured: check its current state before creating or replacing
+records. You need administration access to the **scpeterson GitHub account**, the
+**CemeteryMapping repository**, and Cloudflare's **nhcemeteries.org** DNS zone.
+Do not change the website, TEST tunnel, root-domain mail or alert-subdomain
+records while setting up Help.
+
+1. **Get GitHub's verification value from account settings.** Sign in as the
+   repository owner, open the profile-picture menu → **Settings → Pages**
+   ([account Pages settings](https://github.com/settings/pages)), then choose
+   **Add a domain** and enter **help.nhcemeteries.org**. GitHub displays
+   **Add a DNS TXT record**, including the record name and a generated value.
+   Copy the **value shown by GitHub** for this domain; it is not the domain name,
+   username, CNAME target or an API token. This happens in personal account
+   settings, not repository Settings → Pages. If verification is unfinished,
+   use the domain's menu → **Continue verifying** to return to the instructions.
+   If it is already verified, retain the existing TXT record instead of
+   restarting verification.
+
+2. **Publish that TXT record in Cloudflare.** Select **nhcemeteries.org → DNS →
+   Records → Add record**. Choose **TXT**, set Name to
+   **\_github-pages-challenge-scpeterson.help** (the resulting full name must be
+   **\_github-pages-challenge-scpeterson.help.nhcemeteries.org**), paste GitHub's
+   generated value into Content, leave TTL at Auto and save. Do not duplicate
+   the zone suffix or copy another account/domain's verification value.
+
+3. **Confirm TXT publication, then verify in GitHub.** Run:
+
+   ```sh
+   dig TXT _github-pages-challenge-scpeterson.help.nhcemeteries.org +short
+   ```
+
+   The answer must contain the quoted value GitHub supplied. An empty answer or
+   only an SOA record is not verification. Allow DNS propagation, return to the
+   account's Pages domain instructions and select **Verify**. Confirm GitHub
+   reports the domain verified. Keep the TXT record after verification.
+
+4. **Confirm the repository's publishing source.** Open
+   [CemeteryMapping → Settings → Pages](https://github.com/scpeterson/CemeteryMapping/settings/pages).
+   This site uses **Deploy from a branch**, branch **main**, folder **/docs**.
+   Preserve that source and the existing Jekyll configuration. Domain ownership
+   verification in step 3 does not itself configure this repository's custom
+   domain.
+
+5. **Associate the custom domain through the protected-branch workflow.** Create
+   a PR adding or updating **docs/CNAME** to contain only:
+
+   ```text
+   help.nhcemeteries.org
+   ```
+
+   Run the normal documentation checks and merge after they pass. In repository
+   **Settings → Pages**, confirm **Custom domain** is **help.nhcemeteries.org**.
+   If it needs setting, enter that hostname without a scheme/path and save.
+   Saving a branch-published domain can try to commit CNAME directly; protected
+   `main` blocked that during the original setup. Use the reviewed CNAME PR
+   rather than disabling branch protection. Do not proceed with routing DNS
+   until the repository's domain association is confirmed.
+
+6. **Route only the Help hostname in Cloudflare.** In **DNS → Records**, add or
+   edit the **help** record as follows. Review any conflicting records for that
+   exact hostname before replacing them; leave unrelated records alone.
+
+   | Field        | Value                 |
+   | ------------ | --------------------- |
+   | Type         | CNAME                 |
+   | Name         | help                  |
+   | Target       | scpeterson.github.io  |
+   | Proxy status | DNS only (gray cloud) |
+   | TTL          | Auto                  |
+
+   The target has no `https://`, repository name or trailing path. Confirm:
+
+   ```sh
+   dig CNAME help.nhcemeteries.org +short
+   ```
+
+   Expect **scpeterson.github.io.** Keep the verification TXT alongside this
+   routing CNAME. Do not use a wildcard record for the setup.
+
+7. **Wait for GitHub's certificate and enforce HTTPS.** Recheck repository
+   Settings → Pages for successful DNS/certificate checks, then enable
+   **Enforce HTTPS** when available. DNS propagation and certificate setup may
+   take up to 24 hours. GitHub supplies this certificate in the documented
+   DNS-only arrangement. If issuance stalls, review DNS/Pages diagnostics;
+   do not bypass browser certificate warnings or disable TLS validation.
+
+8. **Verify publication and existing links.** Wait for the Pages build and
+   deployment for the intended merge commit to succeed. Check normal HTTPS
+   certificate validation and the HTTP redirect:
+
+   ```sh
+   curl -I https://help.nhcemeteries.org/user-guide.html
+   curl -I http://help.nhcemeteries.org/user-guide.html
+   curl -IL https://scpeterson.github.io/CemeteryMapping/user-guide.html
+   ```
+
+   Expect HTTPS **200**, HTTP redirecting to HTTPS, and the old GitHub address
+   reaching the matching custom-domain page. Also check the home page,
+   Administrator/Technical guides, existing heading links, downloads, assets,
+   navigation and search. Paths now start at `/`, without `/CemeteryMapping/`.
+   Preserve existing filenames/anchors and use Jekyll's `relative_url` for
+   internal navigation. Before merging the documentation branch, run the same
+   build and changed-link checks as CI from the repository root:
+
+   ```sh
+   BUNDLE_GEMFILE=docs/Gemfile bundle exec jekyll build --source docs --destination /tmp/cemetery-docs-site
+   python3 scripts/check-docs.py /tmp/cemetery-docs-site origin/main
+   ```
+
+9. **Update and deploy the application's Help destination if needed.** Keep
+   **https://help.nhcemeteries.org/user-guide.html** as the Help URL through a
+   tested application PR. Deploy using the normal environment release process;
+   a Pages publication does not deploy the application. Verify desktop Help and
+   narrow-screen Menu open the guide in a new tab and preserve the original
+   selected record and unsaved edits. Existing installations already using that
+   URL need no application URL change.
+
+10. **Record the result and recovery path.** Record the configuration PR,
+    publication run, DNS/HTTPS/redirect checks, application verification and any
+    remaining uncertainty in the deployment documentation. Keep the ownership
+    TXT and use the recovery procedure below when retiring or moving the site.
+    This procedure documents setup; it does not authorize changing MFA or Access
+    policies, which remain separate from public Help hosting.
+
+The dashboard steps were reviewed December 17, 2026 against
+[GitHub domain verification](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages),
+[GitHub custom-domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
+and [Cloudflare DNS record management](https://developers.cloudflare.com/dns/manage-dns-records/how-to/create-dns-records/).
+For a future repository owner or organization, use that owner's verification
+instructions, TXT name/value and Pages target; do not reuse scpeterson's values
+unchanged.
+
 ## December 16, 2026 activation and verification
 
 [PR #1023](https://github.com/scpeterson/CemeteryMapping/pull/1023) merged the domain
