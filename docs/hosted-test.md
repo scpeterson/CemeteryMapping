@@ -110,6 +110,31 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 17, 2026: PR #1033 merge, publication and final CI verified
+
+[PR #1033](https://github.com/scpeterson/CemeteryMapping/pull/1033) merged at
+**11:13:58 a.m. Eastern (16:13:58 UTC)** as
+**`18797aa7c5891d32c48d9d4b29f39fb04f9757d4`**, after all **12 PR checks** passed.
+The connector pin and maintenance record are now merged source.
+
+The exact-merge [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50098110932)
+succeeded. Public readback verified **HTTP 200** and expected content on the
+[maintenance record](hosted-test.md#december-17-2026-ubuntu-maintenance-and-cloudflared-2026121),
+[release-status summary](release-status.md#december-17-2026-hosted-security-maintenance-verified)
+and [ADR 0228 follow-up](adr/0228-runtime-and-host-security-maintenance.md#december-17-maintenance-follow-up)
+at **help.nhcemeteries.org**. Readback included the Ubuntu maintenance,
+cloudflared **2026.12.1**, remaining **Go 1.27.4** findings and MFA deferral.
+
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50098111986)
+passed **all 12 checks on attempt 1**, with no failed or pending checks.
+Safari/iPhone passed **73 tests in 3.0 minutes without retries or flaky results**.
+
+This publication/CI verification did not redeploy application code, repeat the
+host maintenance, change data, or alter authentication policy. The last deployed
+application remains **0.5.0 / `25f4d2a`** in DEV and both TEST environments;
+hosted TEST's separate connector upgrade remains recorded below. The six
+upstream Go advisory exceptions remain open. **MFA remains deferred.**
+
 ## December 17, 2026: Ubuntu maintenance and cloudflared 2026.12.1
 
 Authorized host maintenance completed on hosted TEST. The application remains
@@ -192,9 +217,8 @@ substitute an unreviewed custom binary to suppress findings.
   tests run, with 1 expected skip**. These are local checks, not final PR CI.
 
 No schema migration, business-data/media refresh or new full parity audit ran.
-MFA and physical-phone acceptance remain deferred. The source pin and this dated
-record are prepared together for review so future deployments retain the new
-connector image.
+MFA and physical-phone acceptance remain deferred. PR #1033 merged the source
+pin and this dated record; publication and final CI evidence are recorded above.
 
 ## December 17, 2026: version selector deployed to DEV and both TEST environments
 
