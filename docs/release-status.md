@@ -3,6 +3,24 @@
 
 # Release status and deployment checks
 
+## December 17, 2026: PR #1033 merge, publication and final CI verified
+
+[PR #1033](https://github.com/scpeterson/CemeteryMapping/pull/1033) merged as
+**`18797aa7c5891d32c48d9d4b29f39fb04f9757d4`** at **11:13:58 a.m. Eastern
+(16:13:58 UTC)** after all 12 PR checks passed. Its
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50098110932)
+succeeded; public readback confirmed HTTP 200 and expected maintenance content
+on Hosted TEST, release status and ADR 0228. The exact-merge
+[final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50098111986)
+passed **all 12 checks on attempt 1**, including **73 Safari/iPhone tests in
+3.0 minutes without retries or flaky results**. No failed or pending checks
+remained. See the [publication and CI evidence](hosted-test.md#december-17-2026-pr-1033-merge-publication-and-final-ci-verified).
+
+No application redeployment or new host/data changes were part of this
+verification. The deployed application remains **0.5.0 / `25f4d2a`**; the upgraded
+hosted connector remains **2026.12.1** with the documented upstream Go follow-up.
+**MFA remains deferred.**
+
 ## December 17, 2026: hosted security maintenance verified
 
 Applied all **15 Ubuntu updates**, including the GStreamer security update.
