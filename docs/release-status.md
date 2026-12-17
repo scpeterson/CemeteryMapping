@@ -3,6 +3,25 @@
 
 # Release status and deployment checks
 
+## December 17, 2026: version 0.5.0 release preparation
+
+Prepare **0.5.0** with the accumulated Access synchronization, maintenance
+notifications, recorded Overview statuses, Help custom domain, security/importer
+fixes and maintainability work since `v0.4.0`. Package and lockfile root versions
+and bundled What's new notes are aligned. See the
+[0.5.0 changelog](https://github.com/scpeterson/CemeteryMapping/blob/main/CHANGELOG.md#050--2026-12-17).
+
+The release adds no schema changes or data scripts. Require migrations through
+**529**; new files since the previous tag are **527–529**, while **524–526** were
+already included in that tag's source. Verify each target before deployment and
+preserve data, media and environment-specific settings. Physical-phone acceptance
+and deferred MFA work remain open.
+
+This is release preparation. The running application remains **0.4.0 / `1f88d42a`**
+until separately deployed. Create the annotated tag/GitHub Release after successful
+PR and exact-merge CI, then deploy the selected tag and record environment
+identities and signed-in checks separately.
+
 ## December 17, 2026: PR #1027 merge, publication and final CI verified
 
 [PR #1027](https://github.com/scpeterson/CemeteryMapping/pull/1027) merged on
