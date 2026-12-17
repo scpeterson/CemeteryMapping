@@ -4,7 +4,8 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ## Unreleased
 
-No additional changes recorded after the 0.5.0 release preparation.
+- Add a release selector to **What's new**, showing each available version and
+  release date. Open on the installed version and browse historical release notes.
 
 ## 0.5.0 — 2026-12-17
 
