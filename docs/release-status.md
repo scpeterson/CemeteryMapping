@@ -3,6 +3,23 @@
 
 # Release status and deployment checks
 
+## December 17, 2026: PR #1027 merge, publication and final CI verified
+
+[PR #1027](https://github.com/scpeterson/CemeteryMapping/pull/1027) merged on
+**December 16 at 4:51:42 p.m. Eastern (21:51:42 UTC)** as **`e8307cfa`**, after all
+applicable PR checks passed. Its [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/49913874036)
+succeeded; public readback confirmed HTTP 200 and expected recovery content on
+the backup guide, deployment record and release-status pages at
+`help.nhcemeteries.org`, including verification of 2,785 source files and
+preservation of all 59,250 local recovery files.
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49913877378)
+passed **all 12 checks on attempt 1**, including **73 Safari/iPhone tests in
+3.8 minutes without retries or flaky results**. No failed or pending checks
+remained. See the [publication and final CI evidence](hosted-test.md#december-17-2026-pr-1027-merge-publication-and-final-ci-verified).
+The deployed application remains **0.4.0 / `1f88d42a`** in all three environments.
+This documentation update does not perform another backup or verify the next
+unattended run; the December 16 recovery record retains its stated limits.
+
 ## December 16, 2026: verified offsite backup protection restored
 
 Recovered from an abandoned restic lock that blocked offsite backups while local

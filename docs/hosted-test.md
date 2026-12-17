@@ -110,6 +110,35 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 17, 2026: PR #1027 merge, publication and final CI verified
+
+[PR #1027](https://github.com/scpeterson/CemeteryMapping/pull/1027) merged on
+**December 16 at 4:51:42 p.m. Eastern (21:51:42 UTC)** as
+**`e8307cfa9ed79edf594f7f217a60d4316dfb7f6a`**, after all applicable documentation
+PR checks passed. It records the backup failure, abandoned-lock recovery, fresh
+offsite verification and preservation of all local recovery copies.
+
+The exact-merge [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/49913874036)
+succeeded. Public readback confirmed **HTTP 200** and expected content on all
+three updated pages: the
+[backup-recovery record](https://help.nhcemeteries.org/backup-retention.html#december-16-2026-stale-lock-failure-and-verified-offsite-recovery),
+[deployment summary](https://help.nhcemeteries.org/hosted-test.html#december-16-2026-backup-stale-lock-recovery-verified)
+and [release status](https://help.nhcemeteries.org/release-status.html#december-16-2026-verified-offsite-backup-protection-restored).
+The published content included **2,785 fully verified source files**, preservation
+of **59,250 local recovery files**, and the recorded verification time and limits.
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/49913877378)
+passed **all 12 checks on attempt 1**, with no failed or pending jobs. Its
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/49913877378/job/153834380122)
+reported **73 passed in 3.8 minutes without retries or flaky results**.
+The full post-merge browser and database suites ran successfully.
+
+This publication did not redeploy the application or perform another backup.
+DEV, local TEST and hosted TEST retain **0.4.0 / `1f88d42a`**. The recorded backup
+recovery results remain scoped to December 16; this documentation update does not
+verify the subsequent unattended backup, recovery-email receipt, a new restore
+rehearsal or a new data-parity audit.
+
 ## December 16, 2026: backup stale-lock recovery verified
 
 A critical backup-failed/backup-stale alert was traced to one abandoned restic
