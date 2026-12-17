@@ -10,9 +10,21 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
+## Current deployment scope: December 17, 2026
+
+All three environments run **0.5.0 / `38eb860e`**, the annotated **`v0.5.0`**
+release from PR #1029. Schema **529** was already present in DEV and both TEST
+databases. Version/SHA/build and health checks, installed release notes, record
+selection/status labels and signed-in Help/new-tab/draft checks passed everywhere.
+All 16 recorded local configuration fingerprints and hosted account/media/runtime
+preservation checks passed. No migration, database tag or data/media refresh ran;
+release smoke checks do not establish a new complete business-data parity audit.
+See the [release and deployment record](hosted-test.md#december-17-2026-version-050-released-and-deployed-to-dev-and-both-test-environments)
+for build times, CI, recovery and outstanding physical-phone/MFA scope.
+
 ## Current deployment scope: December 16, 2026
 
-All three environments run **0.4.0 / `1f88d42a`** from PR #1024 after passing
+At the December 16 verification, all three environments ran **0.4.0 / `1f88d42a`** from PR #1024 after passing
 post-merge CI. Health/authentication and signed-in custom-domain Help/new-tab/draft
 checks passed everywhere. All 16 recorded local configuration fingerprints were
 preserved; hosted account/media and runtime-integrity checks passed. No migration

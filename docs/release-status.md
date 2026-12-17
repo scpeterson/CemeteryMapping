@@ -3,6 +3,29 @@
 
 # Release status and deployment checks
 
+## December 17, 2026: version 0.5.0 released and deployed to DEV and both TEST environments
+
+[PR #1029](https://github.com/scpeterson/CemeteryMapping/pull/1029) merged as
+**`38eb860eaf338bb9a393a20405fb1c7657669906`**. The annotated **`v0.5.0`** tag and
+published [GitHub Release](https://github.com/scpeterson/CemeteryMapping/releases/tag/v0.5.0)
+identify that exact commit. DEV, local TEST and hosted TEST are healthy on
+**0.5.0 / `38eb860e`**, with matching version/SHA/build metadata for each target.
+
+Signed-in Chrome verification passed in all three: installed 0.5.0 release notes,
+784 results, G-015 Overview status labels, and Help opening the custom-domain
+User Guide in a separate tab while retaining selected records and unsaved drafts.
+All temporary drafts were discarded without saving.
+
+All **13 PR checks**, including runtime/request budgets, passed. The exact-merge
+[final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50077406694)
+passed **all 12 checks on attempt 1**; Safari/iPhone passed **73 tests in 3.6
+minutes without retries or flaky results**. The tag, Release and all deployments
+waited for that final result. Local configuration and hosted runtime/account/media
+preservation checks passed. Schema **529** was already present everywhere; no
+migration, database tag, data/media refresh or new full parity audit ran.
+Physical-phone acceptance and deferred MFA work remain open. See the
+[build times, signed-in results, CI and recovery evidence](hosted-test.md#december-17-2026-version-050-released-and-deployed-to-dev-and-both-test-environments).
+
 ## December 17, 2026: version 0.5.0 release preparation
 
 Prepare **0.5.0** with the accumulated Access synchronization, maintenance
@@ -17,10 +40,9 @@ already included in that tag's source. Verify each target before deployment and
 preserve data, media and environment-specific settings. Physical-phone acceptance
 and deferred MFA work remain open.
 
-This is release preparation. The running application remains **0.4.0 / `1f88d42a`**
-until separately deployed. Create the annotated tag/GitHub Release after successful
-PR and exact-merge CI, then deploy the selected tag and record environment
-identities and signed-in checks separately.
+This historical preparation record preceded tagging and rollout. At preparation,
+the running application was **0.4.0 / `1f88d42a`**. The completed release,
+deployments and verification are recorded above.
 
 ## December 17, 2026: PR #1027 merge, publication and final CI verified
 

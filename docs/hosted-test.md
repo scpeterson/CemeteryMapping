@@ -9,14 +9,14 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments)
+[current release-status summary](release-status.md#december-17-2026-version-050-released-and-deployed-to-dev-and-both-test-environments)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.4.0 / `1f88d42a`**, migration **529**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `38eb860e`**, migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 16 Help custom-domain deployment](#december-16-2026-help-custom-domain-deployed-to-dev-and-both-test-environments)
+[December 17 version 0.5.0 release deployment](#december-17-2026-version-050-released-and-deployed-to-dev-and-both-test-environments)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -109,6 +109,82 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 17, 2026: version 0.5.0 released and deployed to DEV and both TEST environments
+
+[PR #1029](https://github.com/scpeterson/CemeteryMapping/pull/1029) merged at
+**9:35:17 a.m. Eastern (14:35:17 UTC)** as
+**`38eb860eaf338bb9a393a20405fb1c7657669906`**. After exact-merge CI passed, an
+annotated **`v0.5.0`** tag and the published
+[GitHub Release](https://github.com/scpeterson/CemeteryMapping/releases/tag/v0.5.0)
+were created at that commit. The tag, package/lockfile root versions, bundled
+What's new notes and all three deployments identify **0.5.0**.
+
+This release names the accumulated Access synchronization, maintenance
+notifications, recorded person statuses, Help custom domain, security/importer
+fixes and maintainability work. See the
+[versioned changelog](https://github.com/scpeterson/CemeteryMapping/blob/v0.5.0/CHANGELOG.md#050--2026-12-17).
+Dependencies were unchanged by release preparation. All three targets already had
+migration **529**; no migrations, database release tags, data scripts or
+business-data/media refreshes ran. The `v0.4.0` source already included 524–526;
+527–529 are the schema files added since that tag.
+
+| Environment | Build time (UTC)           | Final verification                                                                                                    |
+| ----------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| DEV         | `2026-12-17T14:41:22.111Z` | Healthy; version/SHA/build matched; anonymous identity 401; signed-in release smoke checks passed.                    |
+| Local TEST  | `2026-12-17T14:41:21.598Z` | Healthy immutable snapshot; version/SHA/build matched; anonymous identity 401; signed-in release smoke checks passed. |
+| Hosted TEST | `2026-12-17T14:41:24Z`     | Explicit `--ref v0.5.0` guarded deployment; final health/version/integrity and signed-in release smoke checks passed. |
+
+### Version 0.5.0 signed-in verification
+
+Signed-in Chrome checks passed everywhere. Each version badge identified
+**0.5.0 / `38eb860e`** with the target's build time. Opening the badge showed
+**What's new in v0.5.0** with all six installed-release entries. All three
+application views showed **784 results**. Selecting **G-15 / record G-015**
+loaded its records; Overview showed **People associated with this grave** and
+the recorded **Buried here** and **Pre-need inscription** labels.
+
+For each environment, a burial's initially blank Notes field was changed to
+**UNSAVED 0.5.0 verification**, followed by the environment's name, without saving.
+Help opened **https://help.nhcemeteries.org/user-guide.html** in a separate tab
+with the User Guide heading visible. Closing that tab retained the original
+application URL, selected G-015 record, People editor and exact unsaved text.
+Each temporary note was cleared and the editor canceled; no verification edit
+was saved. Local TEST refreshed its existing Auth0 authorization. Hosted TEST's
+existing signed-in session loaded the new release without another gateway code.
+These are desktop Chrome smoke results; the physical-phone offline/photo/reconnect
+acceptance check remains deferred.
+
+### Final release CI and deployment safeguards
+
+The [release PR CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50076205882)
+and separate [runtime/request-budget check](https://github.com/scpeterson/CemeteryMapping/actions/runs/50076205957)
+passed **all 13 PR checks**. Local focused Help/What's new coverage passed
+**20 Chromium tests**; lint, production build, unchanged bundle budgets, Jekyll,
+version/lockfile consistency and documentation validation also passed.
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50077406694)
+passed **all 12 checks on attempt 1**, with no failed or pending jobs. Its
+[Safari/iPhone job](https://github.com/scpeterson/CemeteryMapping/actions/runs/50077406694/job/154388772271)
+reported **73 passed in 3.6 minutes without retries or flaky results**.
+The runtime-budget workflow gates applicable PRs and does not automatically run
+on pushes to main. Tagging, GitHub Release publication and all deployments waited
+for the complete exact-merge CI result. The release-preparation
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50077404790)
+also succeeded.
+
+All **16 local configuration fingerprints** were unchanged. Hosted release checks
+verified **237 runtime files**, **zero API restarts**, non-root `node` operation,
+mode-**0600** runtime settings and account/media preservation. DEV's first launchd
+bootstrap returned an input/output error; retry started the service, and final
+health/authentication checks passed. Hosted recovery files are retained at
+`/srv/nhcemeteries/backups/20261217T144124Z-38eb860eaf33-1f82acad`.
+
+Use the retained environment releases or hosted recovery set for reviewed code/
+settings recovery. A Git tag is not a database rollback instruction. This rollout
+does not establish a new full data-parity audit, new operational-email delivery
+acceptance or completion of deferred MFA/physical-phone work. The earlier dated
+operational and recovery evidence retains its scope.
 
 ## December 17, 2026: PR #1027 merge, publication and final CI verified
 
