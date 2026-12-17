@@ -3,6 +3,28 @@
 
 # Release status and deployment checks
 
+## December 17, 2026: PostgreSQL 18.7 verified; Node 26 evaluated
+
+Patched DEV, local TEST and hosted TEST to **PostgreSQL 18.7**, retaining their
+existing volumes and **PostGIS/topology 3.7.0 / TIGER SQL 3.6.4**. The candidate
+image includes **GEOS 3.15.1**. Logical backups, isolated restore verification,
+14 GIN-index rebuilds per active database, valid-index checks, geometry/TIGER
+smokes, API health/authentication and signed-in record/map/photo checks passed.
+Application code remains **0.5.0 / `25f4d2a`** with deployed **Node 24.24.0**.
+No migration, data/media refresh or MFA change ran.
+
+Per-environment data preservation passed. A separate cross-environment audit
+found **82 of 83 business tables matching DEV** (22,353 rows per environment);
+one pre-existing inspection differs in three date/edit fields in both TESTs.
+It was retained rather than silently overwritten. Full data parity is not claimed.
+
+Isolated **Node 26.15.0** evaluation passed clean installation (with the expected
+Node-24 engine warning), lint, **985 unit tests**, production/bundle checks,
+**21 Chromium tests** and production-like Linux API/Sharp/PostgreSQL/spatial
+smokes. Node 26 promotion still needs a separate engine/types/image/CI/runtime
+change and full release verification. **MFA remains deferred.** See the
+[patch, recovery, parity exception and compatibility evidence](hosted-test.md#december-17-2026-postgresql-187-patch-and-node-26-compatibility-evaluation).
+
 ## December 17, 2026: PR #1035 merge, publication and final CI verified
 
 [PR #1035](https://github.com/scpeterson/CemeteryMapping/pull/1035) merged as

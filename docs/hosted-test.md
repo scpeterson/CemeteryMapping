@@ -110,6 +110,126 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 17, 2026: PostgreSQL 18.7 patch and Node 26 compatibility evaluation
+
+Applied PostgreSQL **18.6 → 18.7** to **DEV, local TEST and hosted TEST** using
+their existing PostgreSQL 18 volumes. The application remains **0.5.0 /
+`25f4d2a`**, with its existing build times and deployed **Node 24.24.0** runtime.
+No Liquibase migrations, database release tags, major-version upgrade,
+extension-version upgrade or business-data/media refresh ran. **MFA remains
+deferred**; authentication policies and credentials were not changed.
+
+### Database image and recovery safeguards
+
+The maintained image is now **cemeterymapping-postgis:18.7-3.7-tiger3.6.4**.
+Its final upstream stage is pinned to:
+
+`postgis/postgis:18-3.7@sha256:7ef5be7f9886f2e5d47862ab9beb1f69e773e72d0148efaf77354784ed532142`
+
+The original pinned SQL-only TIGER stage is retained. The running candidate
+reports **PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)**, **PostGIS/topology 3.7.0**
+and **TIGER SQL 3.6.4**. The upstream image also advances **GEOS 3.15.0 →
+3.15.1**; PROJ remains **9.9.0**. No PostgreSQL 19 image or new live data volume
+was introduced.
+
+Before replacement, created host-local custom-format logical dumps of every
+non-template database and globals/role recovery files: **2 DEV databases,
+7 local TEST databases and 4 hosted TEST databases** (including each default
+`postgres` database). Every archive passed `pg_restore --list` and received a
+SHA-256 inventory. Retained private container/configuration inventories, original
+source settings and PostgreSQL 18.6 recovery images; no old recovery copies or
+volumes were pruned. Private artifacts remain in:
+
+- Local: `db/backups/20261217-postgres187/` in the main application checkout.
+- Hosted: `/srv/nhcemeteries/maintenance/20261217-postgres187/`.
+
+Recovery directories are mode **0700**, with sensitive dumps/globals and
+inventories mode **0600**. Hosted database contents stayed on the hosted server.
+The existing verified offsite daily backup was healthy at roughly **20 hours**
+old during verification; this operation did not claim a new full offsite readback.
+These are full logical archives, not PostgreSQL incremental physical backups.
+
+All **seven local TEST archives** restored successfully into a separate,
+network-isolated PostgreSQL 18.7 rehearsal volume with no published ports or live
+workers. That rehearsal exercised the candidate before DEV/hosted replacement.
+Application writes were paused during the switches. Existing database volume
+names, loopback port bindings and environment-specific users/settings were
+preserved; APIs/runtimes resumed after verification.
+
+### Index review and preservation results
+
+Reviewed [PostgreSQL 18.7's release notes](https://www.postgresql.org/docs/release/18.7/),
+including the index-repair and extension-compatibility caveats. Rebuilt **14
+public-schema GIN indexes in each active application database** as a precaution.
+The targeted repair selection also covers `gist_trgm_ops` and unconstrained
+`bpchar` indexes; neither additional class required repair in these databases.
+Final checks found **zero invalid/unready indexes**. Existing index definitions
+were retained.
+
+| Environment | Data/preservation verification                                                                                                                       | Application checks                                                                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| DEV         | Both databases' public-table row hashes, column schema, index definitions and extension versions matched direct before/after fingerprints.           | Health 200, anonymous identity 401; signed-in 784 results, G-15 details/map and photo loaded.                                      |
+| Local TEST  | All seven databases' public-table row hashes matched their pre-patch logical archives restored in isolation; active PostGIS/TIGER versions retained. | Health 200, anonymous identity 401; signed-in 784 results and G-15 details/map/photo loaded after existing app consent refresh.    |
+| Hosted TEST | All four databases' public-table row hashes, column schema, index definitions and extension versions matched direct before/after fingerprints.       | Health 200, anonymous identity 401; fresh Cloudflare code/application session, 784 results, G-15 map/photo and name search passed. |
+
+Local TEST's initial fingerprint helper had a parsing error and its command batch
+continued into container replacement. The original volume and archives were
+confirmed intact; subsequent verification used the isolated restore rather than
+claiming a completed direct pre-patch metadata snapshot. Fresh restores produced
+some equivalent index-expression deparsing differences, and historical rehearsal
+extensions installed current defaults. These were isolated-copy metadata
+changes, not evidence of changed live rows. DEV and hosted TEST used the corrected
+helper and direct before/after comparisons.
+
+All three active databases passed synthetic **GEOS buffer validity** and legacy
+**TIGER address parsing** checks after patching. The application release metadata
+remained unchanged. No application record save, notification or access-policy
+change was part of browser verification.
+
+### Separate pre-existing data-parity finding
+
+The maintained EWKB-normalized business audit compared **83 tables / 22,353
+rows** in each environment. **82 tables match DEV exactly**. One
+`monument_inspections` row differs in both TEST environments in **inspected_at,
+updated_at and manually_edited**. Column hashes isolated those fields without
+exporting hosted inspection contents. Per-environment preservation checks show
+this difference predates the patch; no automatic reconciliation or overwrite ran.
+DEV remains the source of truth for a separately reviewed data refresh. Do not
+interpret this patch verification as complete cross-environment data parity or a
+new full media-inventory audit.
+
+### Node 26 evaluation, after PostgreSQL verification
+
+Evaluated **Node 26.15.0** in the isolated maintenance checkout and a separate
+production-like container. The deployed runtime and source engine requirement
+remain on Node 24. A clean install reported the expected **EBADENGINE** warning
+because `package.json` requires **>=24.24.0 <25**; no engine override or dependency
+version change was committed to suppress it.
+
+- Clean locked dependency installation, ESLint and **985 unit tests** passed.
+  The unit suite includes both ExcelJS importers' workbook compatibility checks.
+- TypeScript/production build and bundle checks passed; adjusted core was
+  **706.69 / 707 KiB**, with thresholds unchanged.
+- **21 Chromium header/Help/What's new tests** passed, including responsive,
+  new-tab and keyboard behavior. This was not a new full Safari/iPhone run.
+- The production-like Linux image used official Node **26.15.0 bookworm-slim**,
+  digest **4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f**.
+  Non-root/read-only API startup, PostgreSQL driver connectivity, native Sharp
+  PNG generation, geometry operations and map/search/export HTTP 200 reads
+  passed. A restricted-role spatial insert was rolled back and absence verified.
+- The candidate shared only the network-isolated restored database's namespace;
+  no host ports, live credentials, email or Access synchronization were enabled.
+  Authentication-disabled mode was confined to this inaccessible test stack.
+  Both evaluation containers were stopped afterward; the private rehearsal
+  volume and recovery archives were retained.
+
+**Assessment:** Node 26 is a viable candidate for a separate controlled upgrade,
+not yet a supported deployed runtime. Promotion must review the package/lockfile
+engine range, Node types, runtime image digest, CI/benchmark/browser-container
+Node versions and local launch-service executable, then pass full CI and
+signed-in Auth0/Cloudflare/media/importer checks. This evaluation did not migrate
+TypeScript 7, enable MFA, or resolve cloudflared's separate Go findings.
+
 ## December 17, 2026: PR #1035 merge, publication and final CI verified
 
 [PR #1035](https://github.com/scpeterson/CemeteryMapping/pull/1035) merged at

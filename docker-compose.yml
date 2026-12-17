@@ -1,7 +1,7 @@
 services:
   db:
-    # PostgreSQL 18.6 / PostGIS 3.7.0 with pinned SQL-only legacy TIGER compatibility.
-    image: cemeterymapping-postgis:18-3.7-tiger3.6.4
+    # PostgreSQL 18.7 / PostGIS 3.7.0 with pinned SQL-only legacy TIGER compatibility.
+    image: cemeterymapping-postgis:18.7-3.7-tiger3.6.4
     build:
       context: ./deploy/database
     pull_policy: build
