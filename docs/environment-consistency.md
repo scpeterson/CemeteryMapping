@@ -10,6 +10,21 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
+## PostgreSQL patch verification: December 17, 2026
+
+DEV and both TEST environments now run **PostgreSQL 18.7**, with the existing
+PostGIS/topology **3.7.0** and TIGER SQL **3.6.4** extension versions. Application
+code remains **0.5.0 / `25f4d2a`** and deployed Node remains **24.24.0**. API and
+signed-in record/map/photo checks passed; database volumes, private settings and
+recovery copies were preserved. Node 26 was evaluated only in isolation.
+
+The separate business-data comparison found **83 tables / 22,353 rows** in each
+environment, with **82 tables matching DEV exactly**. One inspection's date/edit
+fields already differed in both TESTs; patch preservation checks passed and no
+refresh or overwrite ran. Exact data parity therefore remains a separate
+follow-up. See the [patch and compatibility evidence](hosted-test.md#december-17-2026-postgresql-187-patch-and-node-26-compatibility-evaluation).
+**MFA remains deferred.**
+
 ## Current deployment scope: December 17, 2026
 
 All three environments run **0.5.0 / `6a059492`** from PR #1031. Version/SHA/build
