@@ -3,6 +3,24 @@
 
 # Release status and deployment checks
 
+## December 17, 2026: version selector deployed to DEV and both TEST environments
+
+[PR #1031](https://github.com/scpeterson/CemeteryMapping/pull/1031) merged as
+**`6a05949250f2aeec9032520f62bdca013d1da759`** after all **12 PR checks** passed.
+DEV, local TEST and hosted TEST are healthy on **0.5.0 / `6a059492`**. The
+annotated `v0.5.0` tag remains at the original release commit `38eb860e`.
+
+Signed-in Chrome verification confirmed dated release options, changing
+historical notes and reopening on the installed version. All four releases were
+selected and checked in both TEST environments; all three views showed 784
+results. Seven focused Chromium tests and 985 local unit tests passed.
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50085377937)
+passed **all 12 checks on attempt 1**, including **73 Safari/iPhone tests in
+3.8 minutes without retries or flaky results**. Both TEST deployments waited for
+that result. Hosted runtime/account/media preservation checks passed; no schema
+or business-data/media refresh ran. No new full parity audit is claimed.
+See the [build times, verification and recovery record](hosted-test.md#december-17-2026-version-selector-deployed-to-dev-and-both-test-environments).
+
 ## December 17, 2026: version 0.5.0 released and deployed to DEV and both TEST environments
 
 [PR #1029](https://github.com/scpeterson/CemeteryMapping/pull/1029) merged as

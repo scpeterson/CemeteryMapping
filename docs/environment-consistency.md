@@ -12,7 +12,18 @@ does not mean copying entire databases over another environment.
 
 ## Current deployment scope: December 17, 2026
 
-All three environments run **0.5.0 / `38eb860e`**, the annotated **`v0.5.0`**
+All three environments run **0.5.0 / `6a059492`** from PR #1031. Version/SHA/build
+and health checks passed, with signed-in dated release selection and changing
+historical notes verified in both TEST environments and smoke-checked in DEV.
+All three views showed **784 results**. Both TEST deployments waited for all 12
+exact-merge CI checks; Safari/iPhone passed 73 tests without retries. Hosted
+runtime/account/media preservation checks passed. No migration or data/media
+refresh ran; these checks do not establish a new complete business-data parity
+audit. See the [deployment and verification record](hosted-test.md#december-17-2026-version-selector-deployed-to-dev-and-both-test-environments).
+
+## Earlier tagged release deployment: December 17, 2026
+
+At the tagged-release verification, all three environments ran **0.5.0 / `38eb860e`**, the annotated **`v0.5.0`**
 release from PR #1029. Schema **529** was already present in DEV and both TEST
 databases. Version/SHA/build and health checks, installed release notes, record
 selection/status labels and signed-in Help/new-tab/draft checks passed everywhere.

@@ -9,14 +9,14 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-17-2026-version-050-released-and-deployed-to-dev-and-both-test-environments)
+[current release-status summary](release-status.md#december-17-2026-version-selector-deployed-to-dev-and-both-test-environments)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `38eb860e`**, migration **529**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `6a059492`**, migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 17 version 0.5.0 release deployment](#december-17-2026-version-050-released-and-deployed-to-dev-and-both-test-environments)
+[December 17 version-selector deployment](#december-17-2026-version-selector-deployed-to-dev-and-both-test-environments)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -109,6 +109,66 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 17, 2026: version selector deployed to DEV and both TEST environments
+
+[PR #1031](https://github.com/scpeterson/CemeteryMapping/pull/1031) merged at
+**10:13:02 a.m. Eastern (15:13:02 UTC)** as
+**`6a05949250f2aeec9032520f62bdca013d1da759`**, after all **12 PR checks** passed
+on the corrected head. CI initially caught a release-notes unit test expecting
+the old array format; the PR updated it to validate each release's date and
+notes. All **985 unit tests** then passed locally and the corrected PR CI passed.
+The application version remains **0.5.0**; this deployment advances beyond the
+unchanged annotated `v0.5.0` tag at `38eb860e`.
+
+| Environment | Build time (UTC)           | Verification                                                                                                 |
+| ----------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| DEV         | `2026-12-17T15:13:13.434Z` | Healthy; exact merge SHA/build; anonymous identity 401; signed-in selector checks passed.                    |
+| Local TEST  | `2026-12-17T15:18:32.609Z` | Healthy immutable snapshot; exact merge SHA/build; anonymous identity 401; signed-in selector checks passed. |
+| Hosted TEST | `2026-12-17T15:18:31Z`     | Guarded explicit-SHA deployment; final health/integrity and signed-in selector checks passed.                |
+
+### Version-selector verification
+
+Signed-in Chrome checks passed in all three environments. The dialog defaults
+to **v0.5.0 - 12/17/2026** and its six notes. The selector offers these releases,
+newest first, with dates matching the changelog:
+
+- **v0.5.0 - 12/17/2026**: six current-release notes.
+- **v0.4.0 - 12/01/2026**: four deed, ownership, policy and burial/inscription notes.
+- **v0.3.0 - 11/18/2026**: illegibility, stacked graves and automatic marker IDs.
+- **v0.2.5 - 11/10/2026**: unreadable monument inscription report.
+
+In both TEST environments, each option was selected and its matching notes
+verified. Closing and reopening reset the selector to v0.5.0 and restored its
+six notes. DEV verification checked the dates/options, historical v0.4.0 and
+v0.2.5 notes, and the reopening reset. All three signed-in views showed **784
+results**. These checks did not save application records or send notifications.
+Seven focused Chromium tests also passed, covering all roles, historical
+selection, unknown installed versions, reopening, 320-pixel layout and keyboard
+focus/escape behavior.
+
+### Version-selector CI and deployment safeguards
+
+The exact-merge [post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50085377937)
+passed **all 12 checks on attempt 1**. Safari/iPhone passed **73 tests in 3.8
+minutes without retries or flaky results**. Both TEST deployments waited for
+this final success; DEV was deployed after the passing pre-merge checks.
+
+DEV's first launchd bootstrap returned an input/output error; retrying start
+succeeded and final health matched the prepared release. Local TEST started
+successfully after its snapshot build. Hosted validation, candidate startup,
+Auth0/database health, private environment mode **0600**, non-root **node** API,
+**237 runtime files**, **zero API restarts**, and account/media preservation
+checks passed. The database and tunnel stayed running during API/web replacement.
+Hosted recovery material is retained at:
+
+`/srv/nhcemeteries/backups/20261217T151831Z-6a05949250f2-1970e0bd`
+
+No dependency update, schema change, migration or business-data/media refresh
+was part of this rollout. Schema **529** remains the required baseline. This is
+application deployment/smoke evidence, not a new complete data-parity audit.
+Physical-phone offline/photo/reconnect acceptance and deferred MFA work remain
+open. The earlier tagged release evidence and links are preserved below.
 
 ## December 17, 2026: version 0.5.0 released and deployed to DEV and both TEST environments
 
