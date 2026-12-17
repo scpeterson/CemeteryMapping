@@ -59,3 +59,14 @@ retries. See the [deployment evidence and verification limits](../hosted-test.md
 - [nginx advisories](https://nginx.org/en/security_advisories.html)
 - [cloudflared 2026.12.0](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.0)
 - [Connector upgrade procedure](../hosted-test.md#updating-the-cloudflared-connector)
+
+## December 17 maintenance follow-up
+
+Applied 15 Ubuntu package updates without a required reboot and advanced the
+hosted cloudflared connector to **2026.12.1**, pinned by multi-platform digest.
+A temporary replica covered primary replacement; four ready primary connections
+and public/signed-in application smoke checks passed after cleanup. MFA remains
+deferred. The vendor binary still uses Go 1.27.4 and upstream retains six
+standard-library advisory exceptions pending Go 1.27.5; track the next release
+rather than claiming all dependency findings resolved. See the
+[dated maintenance evidence and rollback material](../hosted-test.md#december-17-2026-ubuntu-maintenance-and-cloudflared-2026121).

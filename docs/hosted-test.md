@@ -110,6 +110,92 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 17, 2026: Ubuntu maintenance and cloudflared 2026.12.1
+
+Authorized host maintenance completed on hosted TEST. The application remains
+**0.5.0 / `25f4d2a95e1d62b485125c63d556dc80cb224ae9`**, built
+**`2026-12-17T15:30:20Z`**. DEV/local TEST application deployments are unchanged.
+**MFA remains deferred**; this operation did not change Access policies,
+application users, token permissions or authentication configuration.
+
+### Ubuntu update results
+
+Refreshed Ubuntu 24.04 package metadata and applied all **15 available package
+updates**, preserving existing configuration. The security-origin update was
+**libgstreamer1.0-0: 1.24.2-1ubuntu0.2 → 1.24.2-1ubuntu0.3**. The other updates
+covered the GnuPG package family (**2.4.4-2ubuntu17.6 → 2.4.4-2ubuntu17.7**),
+landscape-common (**24.02-0ubuntu5.7 → 26.02.2-0ubuntu1~24.04.1**) and tmux
+(**3.4-1ubuntu0.2 → 3.4-1ubuntu0.3**).
+
+Final package-cache checks showed **zero remaining updates**, **no reboot
+required**, and **zero failed systemd units**. The running kernel remains
+**6.8.0-155-generic**. No major Ubuntu upgrade or package autoremove ran.
+Before maintenance, the verified offsite daily backup was about **12.4 hours**
+old with no warning/critical condition. It remained healthy afterward at about
+**12.5 hours**; this status check did not perform a new full offsite readback.
+
+Private package inventories, apt configuration recovery copies, upgrade logs,
+container inventory and original Compose file are retained under:
+
+`/srv/nhcemeteries/maintenance/20261217-security` (directory mode **0700**).
+
+Existing local recovery copies and offsite backups were retained.
+
+### Connector review, upgrade and remaining upstream findings
+
+Reviewed the [18 upstream commits](https://github.com/cloudflare/cloudflared/compare/2026.12.0...2026.12.1)
+and the [official Docker update procedure](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/update-cloudflared/).
+The [2026.12.1 release](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.1)
+updates the QUIC implementation, tunnel bootstrap/CA handling, retry and
+cancellation behavior, Distroless runtime images, and `x/crypto`/`x/net`
+dependencies. The upstream dependency fix raises `x/net` to **v0.64.0**.
+No origin certificate verification was disabled and no new feature flags were
+manually enabled.
+
+The official multi-platform image is pinned in Compose and on the host:
+
+`cloudflare/cloudflared:2026.12.1@sha256:f982e967f083fdb1c6da08954f21e839e117c269f914ec84bfb364f944788cc7`
+
+A temporary replica reached **four ready connections** before replacing the
+2026.12.0 primary. The replacement primary then reached **four ready
+connections**, and the public request-access page returned **HTTP 200**. Only
+then was the disposable replica stopped and removed. Primary-only readiness
+still reported four connections and the public page remained HTTP 200.
+Token-file ownership/mode stayed **65532:65532 / 0400**; metrics remained on
+loopback. API/web/database container identities were unchanged. The previous
+image and original Compose file remain available for rollback; preserve a ready
+replica while recovering a failed primary. Same-host replicas cover connector
+replacement, not host failure, and long-lived connections may reconnect.
+
+**Remaining upstream follow-up:** the installed binary reports **Go 1.27.4**.
+Upstream's [dependency-fix commit](https://github.com/cloudflare/cloudflared/commit/ecafefe385e764c94cc408ee00be7d94a2d2edca)
+retains six standard-library advisory exceptions pending Go **1.27.5**:
+**GO-2026-7037, GO-2026-7038, GO-2026-7039, GO-2026-7049, GO-2026-7051 and
+GO-2026-7052**. This upgrade does not claim those findings resolved or establish
+their exploitability in this deployment. Recheck the next vendor release's Go
+build and advisory coverage; do not remove TLS/authentication controls or
+substitute an unreviewed custom binary to suppress findings.
+
+### Post-maintenance verification
+
+- Origin **/api/health: HTTP 200**, exact application SHA/build unchanged;
+  anonymous **/api/me: HTTP 401**.
+- Signed-in Chrome reloaded through hosted TEST and displayed **784 records**.
+  G-15 opened with its recorded burial/pre-need statuses, map features and marker
+  photo rendered. This reused the existing login; it was not a fresh MFA or
+  deactivation/reactivation exercise.
+- Public **/request-access: HTTP 200** after temporary-replica removal; no access
+  request, invitation or notification was submitted during verification.
+- Connector metrics confirmed **2026.12.1**, **Go 1.27.4** and **four connections**.
+  No temporary upgrade container remained. Final system/backup checks passed.
+- Local deployment regression checks passed: **5 Node tests** and **55 Python
+  tests run, with 1 expected skip**. These are local checks, not final PR CI.
+
+No schema migration, business-data/media refresh or new full parity audit ran.
+MFA and physical-phone acceptance remain deferred. The source pin and this dated
+record are prepared together for review so future deployments retain the new
+connector image.
+
 ## December 17, 2026: version selector deployed to DEV and both TEST environments
 
 [PR #1031](https://github.com/scpeterson/CemeteryMapping/pull/1031) merged at
@@ -2546,7 +2632,7 @@ The `nhcemeteries-test` connector runs in Docker on the TEST host. Updating a
 Mac installation does not update this container. Docker updates require pulling
 and recreating the container, as described in
 [Cloudflare's update guide](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/update-cloudflared/).
-The Compose file pins cloudflared 2026.12.0 by digest, retaining the
+The Compose file pins cloudflared 2026.12.1 by digest, retaining the
 [eMudhra certificate security update](https://blog.cloudflare.com/emudhra-certificate-compromise/).
 
 For future upgrades, review and update the pinned image first. On the TEST host,
@@ -2559,7 +2645,7 @@ the token or put it in arguments:
 docker compose --profile tunnel pull tunnel
 docker run -d --name nhcemeteries-test-tunnel-upgrade --restart unless-stopped \
   --network host -v "$PWD/tunnel-token:/run/secrets/tunnel-token:ro" \
-  cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254 \
+  cloudflare/cloudflared:2026.12.1@sha256:f982e967f083fdb1c6da08954f21e839e117c269f914ec84bfb364f944788cc7 \
   tunnel --no-autoupdate --metrics 127.0.0.1:20246 run \
   --token-file /run/secrets/tunnel-token
 curl -fsS http://127.0.0.1:20246/ready

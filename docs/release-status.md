@@ -3,6 +3,21 @@
 
 # Release status and deployment checks
 
+## December 17, 2026: hosted security maintenance verified
+
+Applied all **15 Ubuntu updates**, including the GStreamer security update.
+Final checks showed zero remaining package updates, no required reboot and no
+failed services. Updated hosted TEST's connector from **2026.12.0 to
+2026.12.1**, using a ready temporary replica and an immutable image digest.
+The new primary retained four connections after replica cleanup. API health,
+anonymous authorization denial, public access-request page and signed-in
+records/map/photo smoke checks passed. Application code remains **0.5.0 /
+`25f4d2a`**; data, media and recovery material were retained.
+
+MFA remains deferred. The vendor binary still uses Go 1.27.4, with six upstream
+standard-library advisory exceptions pending Go 1.27.5; these remain an explicit
+follow-up. See the [maintenance, recovery and verification record](hosted-test.md#december-17-2026-ubuntu-maintenance-and-cloudflared-2026121).
+
 ## December 17, 2026: version selector deployed to DEV and both TEST environments
 
 [PR #1031](https://github.com/scpeterson/CemeteryMapping/pull/1031) merged as
