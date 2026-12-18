@@ -21,7 +21,7 @@ Start here when you want to run the application locally with demo data. After th
 Install these before running the project:
 
 - **Git**: downloads the project source code.
-- **Node.js 24.24.0 or a newer 24.x patch**: runs the frontend, API, and project scripts. Node includes `npm`.
+- **Node.js 26.15.0 or a newer 26.x patch**: runs the frontend, API, and project scripts. Node includes `npm`.
 - **Docker Desktop**: runs the local PostgreSQL/PostGIS database and Liquibase migration container.
 - **Ruby 3.4.1 and Bundler 2.6.2**: only needed to build the documentation site locally.
 - **GDAL/OGR**: only needed when importing Esri File Geodatabases.
@@ -33,7 +33,7 @@ For a first demo run, the required tools are Git, Node.js/npm, and Docker Deskto
 Recommended install options:
 
 - Install **Git** from Apple's command line tools or from [git-scm.com](https://git-scm.com/).
-- Install **Node.js 24** from [nodejs.org](https://nodejs.org/) or with a version manager such as `nvm`. The repository includes `.nvmrc`; run `nvm install` and `nvm use` from the project directory to select the reviewed patch.
+- Install **Node.js 26** from [nodejs.org](https://nodejs.org/) or with a version manager such as `nvm`. The repository includes `.nvmrc`; run `nvm install` and `nvm use` from the project directory to select the reviewed patch.
 - Install **Docker Desktop for Mac** from Docker.
 - Install **Ruby 3.4.1** with a Ruby version manager such as `rbenv`, `asdf`, or `mise` if you need to build docs.
 - Install **GDAL** with Homebrew when you need geodatabase imports:
@@ -49,7 +49,7 @@ Open the project in Terminal. If you use zsh, which is the default shell on mode
 Recommended install options:
 
 - Install **Git for Windows** from [git-scm.com](https://git-scm.com/).
-- Install **Node.js 24** from [nodejs.org](https://nodejs.org/).
+- Install **Node.js 26** from [nodejs.org](https://nodejs.org/).
 - Install **Docker Desktop for Windows** and enable the WSL 2 backend when prompted.
 - Install **Windows Terminal** from the Microsoft Store if it is not already installed.
 - Use **PowerShell** or **Windows Terminal** for basic local demo commands.
@@ -246,7 +246,6 @@ instead: DEV uses browser/API ports **5173/3001**, and local TEST uses
 or load demo data into an operational database. The managed runner requires a
 private Auth0 profile; its setup and recovery commands are in that guide.
 
-
 ## Confirm The Demo Works
 
 In the browser:
@@ -392,7 +391,6 @@ After the local demo works:
 2. Read [Auth0 Test Tenant Setup](auth0-test-tenant.md) if you need real sign-in behavior.
 3. Read [Rebuild Guide](rebuild.md) if you need full validation, rollback testing, or CI-style rebuild confidence.
 4. Read [Data Source Register](data-sources.md) before importing real data.
-
 
 ## Passageways and real map layout
 

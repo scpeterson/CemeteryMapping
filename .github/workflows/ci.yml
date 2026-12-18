@@ -30,7 +30,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26.15.0
       - id: paths
         env:
           CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
@@ -46,7 +46,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.0
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Check changed maintained files
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26.15.0
           cache: npm
       - run: npm ci
       - run: npm run lint
@@ -94,7 +94,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26.15.0
           cache: npm
       - run: npm ci
       - uses: ./.github/actions/test-database
@@ -139,7 +139,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.0
           cache: npm
       - run: npm ci
       - name: Verify pinned Playwright container
@@ -176,7 +176,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.0
           cache: npm
       - run: npm ci
       - name: Verify pinned Playwright container
@@ -201,7 +201,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24.24.0
+          node-version: 26.15.0
           cache: npm
       - run: npm ci
       - uses: ./.github/actions/test-database
@@ -277,7 +277,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26.15.0
       - name: Require all applicable checks to pass
         env:
           CI_RESULTS: ${{ toJSON(needs) }}
