@@ -110,6 +110,31 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 18, 2026: PR #1037 merge, publication and final CI verified
+
+[PR #1037](https://github.com/scpeterson/CemeteryMapping/pull/1037) merged on
+**December 17 at 6:53:57 p.m. Eastern (23:53:57 UTC)** as
+**`4375c19f55d1069a9decb3fd18e7ab96b7530ce6`**, after all **12 PR checks** passed.
+It records the PostgreSQL 18.7 patch across DEV and both TEST environments and
+the isolated Node 26 compatibility evaluation. CI also verified the updated
+PostgreSQL image-tag and server-version startup assertions.
+
+The exact-merge [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50187359176)
+succeeded. Public HTTPS readback confirmed **HTTP 200** and current PostgreSQL
+18.7/Node 26 evaluation content on [Hosted TEST](hosted-test.md),
+[release status](release-status.md) and [environment consistency](environment-consistency.md).
+The consistency guide retains the recorded **82-of-83-table match** and the
+pre-existing inspection exception; this is not a claim of full data parity.
+
+The exact-merge [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50187361340)
+passed **all 12 checks on attempt 1**, with no failed or pending checks.
+**Safari/iPhone passed 73 tests in 2.7 minutes without retries or flaky results.**
+
+This merge/publication verification did not redeploy application code, promote
+Node 26, refresh data/media or change authentication policies. The recorded
+application remains **0.5.0 / `25f4d2a`** with **Node 24.24.0** and patched
+**PostgreSQL 18.7** in DEV and both TEST environments. **MFA remains deferred.**
+
 ## December 17, 2026: PostgreSQL 18.7 patch and Node 26 compatibility evaluation
 
 Applied PostgreSQL **18.6 → 18.7** to **DEV, local TEST and hosted TEST** using

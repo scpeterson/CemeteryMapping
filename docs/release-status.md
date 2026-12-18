@@ -3,6 +3,24 @@
 
 # Release status and deployment checks
 
+## December 18, 2026: PR #1037 merge, publication and final CI verified
+
+[PR #1037](https://github.com/scpeterson/CemeteryMapping/pull/1037) merged on
+**December 17 at 6:53:57 p.m. Eastern (23:53:57 UTC)** as **`4375c19f`** after all
+**12 PR checks** passed. Its exact-merge
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50187359176)
+succeeded; public HTTPS readback confirmed **HTTP 200** and updated maintenance
+content on Hosted TEST, release status and environment consistency.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50187361340)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 2.7
+minutes without retries or flaky results**; no failed or pending checks remained.
+See the [merge, publication and CI record](hosted-test.md#december-18-2026-pr-1037-merge-publication-and-final-ci-verified).
+
+No application redeployment, Node 26 promotion, data refresh or authentication
+change ran for this verification. The documented PostgreSQL patch and existing
+inspection parity exception remain as recorded below. **MFA remains deferred.**
+
 ## December 17, 2026: PostgreSQL 18.7 verified; Node 26 evaluated
 
 Patched DEV, local TEST and hosted TEST to **PostgreSQL 18.7**, retaining their
