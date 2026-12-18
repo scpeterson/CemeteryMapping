@@ -3,6 +3,20 @@
 
 # Release status and deployment checks
 
+## December 18, 2026: Chromium report-test race corrected
+
+PR #1046's [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50344399381)
+failed one Chromium report test: the assertion checked captured request data
+before its asynchronous handler ran. Safari/iPhone passed 73 tests without
+retries, but the overall run failed.
+
+A deterministic fixture gate reproduces the race at desktop and mobile widths.
+The assertion now waits for the exact report parameters. Both widths passed ten
+repetitions each (**20 tests**, retries disabled), retaining all existing report
+and layout assertions. Lint passed; full CI is required before merge. This is a
+test correction, with no live deployment or data/authentication changes.
+**MFA remains deferred.** See the [failure analysis and verification](hosted-test.md#december-18-2026-chromium-report-request-synchronization).
+
 ## December 18, 2026: PR #1045 merge, publication and final CI verified
 
 [PR #1045](https://github.com/scpeterson/CemeteryMapping/pull/1045) merged at

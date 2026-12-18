@@ -111,6 +111,26 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 18, 2026: Chromium report request synchronization
+
+PR #1046's [post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50344399381)
+failed its desktop unreadable-inscriptions report test in fixture shard 3. The
+immediate assertion read `requests[0]` before the asynchronous route handler
+recorded the request. Safari/iPhone independently passed **73 tests in 3.7
+minutes without retries or flaky results**; the overall run was not green.
+
+The regression fixture now holds request capture until the Run click completes,
+then releases it. This reproduced the original assertion failure at both
+**1280px and 390px** without an arbitrary sleep. The corrected assertion polls
+for the exact expected report parameters; report results, previous-visit
+evidence, filtering, role scope, mobile layout and print checks remain intact.
+
+Under Node **26.15.0**, both widths passed **ten repetitions each: 20 tests in
+26.5 seconds, with test retries disabled**. Repository lint passed. Full CI is
+required before merging this test correction. No application behavior, live
+deployment, data/media or authentication policy changes are part of this fix.
+**MFA remains deferred.**
+
 ## December 18, 2026: PR #1045 merge, publication and final CI verified
 
 [PR #1045](https://github.com/scpeterson/CemeteryMapping/pull/1045) merged at
