@@ -3,6 +3,23 @@
 
 # Release status and deployment checks
 
+## December 18, 2026: Node 26 deployed to DEV and both TEST environments
+
+[PR #1044](https://github.com/scpeterson/CemeteryMapping/pull/1044) merged as
+**`4de9082a`** after all **13 PR checks** passed. Its
+[final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50338660970)
+passed **all 12 checks on attempt 1**; **73 Safari/iPhone tests passed in 3.1
+minutes without retries or flaky results**.
+
+Deployed **0.5.0 / `4de9082a` / Node 26.15.0** to DEV first, verified it, then
+deployed and verified local TEST and hosted TEST. Health/authentication,
+signed-in records/maps/photos, Overview status labels and Help new-tab checks
+passed in all three; each showed 784 results. Importer compatibility and native
+image-processing checks passed. Private local settings and hosted accounts/media
+were preserved, with rollback artifacts retained. No schema or data/media refresh
+ran; the prior inspection parity exception remains open. **MFA remains deferred.**
+See [build times, CI, verification scope and recovery evidence](hosted-test.md#december-18-2026-node-26-deployed-to-dev-and-both-test-environments).
+
 ## December 18, 2026: PR #1042 merge, publication and final CI verified
 
 [PR #1042](https://github.com/scpeterson/CemeteryMapping/pull/1042) merged at

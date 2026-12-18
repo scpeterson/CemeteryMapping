@@ -9,14 +9,15 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-17-2026-version-selector-deployed-to-dev-and-both-test-environments)
+[current release-status summary](release-status.md#december-18-2026-node-26-deployed-to-dev-and-both-test-environments)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `6a059492`**, migration **529**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `4de9082a`**, Node **26.15.0**,
+migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 17 version-selector deployment](#december-17-2026-version-selector-deployed-to-dev-and-both-test-environments)
+[December 18 Node 26 deployment](#december-18-2026-node-26-deployed-to-dev-and-both-test-environments)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -109,6 +110,57 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 18, 2026: Node 26 deployed to DEV and both TEST environments
+
+[PR #1044](https://github.com/scpeterson/CemeteryMapping/pull/1044) merged as
+**`4de9082ac5f3953953262b9121e3bd6517970cd2`** after all **13 PR checks** passed,
+including runtime measurement/request budgets. The exact-merge
+[final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50338660970)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 3.1
+minutes without retries or flaky results**. Deployment waited for that result.
+
+All three environments run **0.5.0 / `4de9082a` / Node 26.15.0**:
+
+| Environment | Build time (UTC)           | Verification                                   |
+| ----------- | -------------------------- | ---------------------------------------------- |
+| DEV         | `2026-12-18T16:35:47.187Z` | Verified first, before either TEST deployment  |
+| Local TEST  | `2026-12-18T16:36:46.711Z` | Rebuilt preview and regenerated launch service |
+| Hosted TEST | `2026-12-18T16:36:54Z`     | Candidate verified before API/web cutover      |
+
+Health, expected revision/build metadata, anonymous identity denial and signed-in
+Chrome checks passed in all three. Each showed **784 results**, G-015 Overview
+burial/pre-need status labels, map imagery, thumbnail and full-size photo. Help
+opened `https://help.nhcemeteries.org/user-guide.html` in a separate tab, retaining
+the selected record on return. The hosted full-size photo initially showed its
+loading state, then completed successfully. No cemetery records were saved.
+Local TEST refreshed the existing, previously approved Auth0 application session;
+no broader permissions or MFA changes were introduced.
+
+The actual DEV and local TEST API/frontend/supervisor process paths point to
+Node **26.15.0**; hosted `node --version` reports **v26.15.0**. Native Sharp PNG
+roundtrips passed locally and in the hosted Linux API. Both XLSX importer suites
+passed **20 tests** in each deployed local checkout; the full **985-test** unit
+suite, including importer compatibility, also passed under Node 26 in Linux CI.
+ExcelJS is intentionally an operator/development dependency, absent from the
+production-only hosted API image; a direct import probe confirmed that omission,
+so no dependency was added to the service solely for the probe. This is not a
+claim that production cemetery imports were executed.
+
+Local private configuration hashes matched before/after. Previous source,
+release metadata, launch-service files and the known PostgreSQL patch were
+retained under ignored `db/backups/20261218-node26/dev` and `test`; Node 24 remains
+installed for rollback. Hosted release tooling validated backups, **237 runtime
+files**, protected settings, account/media preservation and **zero API restarts**.
+Hosted recovery files remain at
+`/srv/nhcemeteries/backups/20261218T163654Z-4de9082ac5f3-2e0670f7`.
+The database and tunnel remained running during API/web replacement.
+
+PostgreSQL remains **18.7**, with the existing migration baseline (531 recorded
+changelog entries, through migration 529). No schema migration, database tag,
+data/media refresh or new full parity audit ran. The previously recorded
+inspection parity exception remains a separate follow-up. Existing recovery
+copies were retained. **MFA remains deferred.**
 
 ## December 18, 2026: Node 26 runtime upgrade procedure
 
