@@ -6,7 +6,6 @@
 For the proposed system-of-record transition, source-based entry/review procedure
 and operational gates, see the [Operational Readiness Plan](operational-readiness-plan.md).
 
-
 [Documentation Home](index.md)
 
 This guide captures practical workflows for people maintaining Cemetery Mapping day to day. It complements the architecture and database reference docs by focusing on what to click, what to run, what to verify, and what not to change accidentally.
@@ -116,13 +115,13 @@ close the form, reload the gravesite and review the current records before retry
 
 Select a gravesite, open `People`, and edit the burial record. Keep structured name fields separate from the exact inscription stored on the marker.
 
-| Field | When to use it |
-| --- | --- |
-| `Prefix / Title` | A title before the name, such as `Rev.`, `Reverend`, or `Dr.`. |
-| `First name`, `Last name`, `Maiden name` | The supported biographical name components; do not put titles in the first-name field. |
-| `Suffix / Credentials` | Text after the name, such as `Jr.`, `M.D.`, or `Ph.D.`. This replaces the former Title / Credentials label. |
-| `Given name status` | Choose `Recorded` when a first name is present; `Unknown / not recorded` when it is missing; `No given name` only with affirmative evidence that the person was never named. A blank inscription alone does not establish that. |
-| `Display name` | An optional description such as `Infant son of George & Bertie Steele`. It replaces the assembled name in displays, search results, and reports, while retaining the structured fields and marker inscription. |
+| Field                                    | When to use it                                                                                                                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Prefix / Title`                         | A title before the name, such as `Rev.`, `Reverend`, or `Dr.`.                                                                                                                                                                  |
+| `First name`, `Last name`, `Maiden name` | The supported biographical name components; do not put titles in the first-name field.                                                                                                                                          |
+| `Suffix / Credentials`                   | Text after the name, such as `Jr.`, `M.D.`, or `Ph.D.`. This replaces the former Title / Credentials label.                                                                                                                     |
+| `Given name status`                      | Choose `Recorded` when a first name is present; `Unknown / not recorded` when it is missing; `No given name` only with affirmative evidence that the person was never named. A blank inscription alone does not establish that. |
+| `Display name`                           | An optional description such as `Infant son of George & Bertie Steele`. It replaces the assembled name in displays, search results, and reports, while retaining the structured fields and marker inscription.                  |
 
 For example, prefix `Rev.`, first name `John`, last name `Smith`, and suffix `Ph.D.` display as `Rev. John Smith Ph.D.` when Display name is empty. Clear Display name to return to the assembled name. For a confirmed unnamed infant, leave First name blank, choose `No given name`, and add a source-supported description if useful. Without a display-name override, the name includes a `No given name` label.
 
@@ -134,15 +133,15 @@ Preserve the precision of known dates: a year such as `1929` should remain a yea
 
 A failed load is not evidence that a record, photo, or report is absent. Read the message and use the relevant retry control. Copy any unsaved values you need before signing out, reloading, or leaving the page; most drafts are not saved across browser sessions; inspections offer browser-local recovery.
 
-| Situation | Recovery |
-| --- | --- |
-| Editing choices fail to load | Select `Retry editing options`. Dependent selections and saves remain disabled until their options load. |
-| A photo fails to load | Select `Retry photo`. Follow sign-in or permission guidance if shown; retrying cannot grant missing access. |
-| Reports fail to load or run | Use `Retry loading reports` for the catalog, or run the report again. Previously retained results are labeled as stale; do not treat them as the latest successful run. |
-| Death-place search or verification fails | Use `Retry place search` or `Retry place verification`. Locally stored verified places and other burial fields remain available when the external service is unavailable. |
-| A connection, session, permission, or upload error appears | Restore connectivity, sign in again, request the appropriate access, or reduce the upload size as directed. Correct the cause before retrying. |
-| Saved control points cannot be read | Select `Retry loading control points` before editing. The application protects unreadable stored data from replacement. A storage-write warning means changes may not survive a reload. |
-| An unexpected server error includes `Reference: …` | Record the reference ID, time, action, and affected record and give them to an administrator. See [error references](database-auditing.md#unexpected-error-references) for log correlation. |
+| Situation                                                  | Recovery                                                                                                                                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Editing choices fail to load                               | Select `Retry editing options`. Dependent selections and saves remain disabled until their options load.                                                                                    |
+| A photo fails to load                                      | Select `Retry photo`. Follow sign-in or permission guidance if shown; retrying cannot grant missing access.                                                                                 |
+| Reports fail to load or run                                | Use `Retry loading reports` for the catalog, or run the report again. Previously retained results are labeled as stale; do not treat them as the latest successful run.                     |
+| Death-place search or verification fails                   | Use `Retry place search` or `Retry place verification`. Locally stored verified places and other burial fields remain available when the external service is unavailable.                   |
+| A connection, session, permission, or upload error appears | Restore connectivity, sign in again, request the appropriate access, or reduce the upload size as directed. Correct the cause before retrying.                                              |
+| Saved control points cannot be read                        | Select `Retry loading control points` before editing. The application protects unreadable stored data from replacement. A storage-write warning means changes may not survive a reload.     |
+| An unexpected server error includes `Reference: …`         | Record the reference ID, time, action, and affected record and give them to an administrator. See [error references](database-auditing.md#unexpected-error-references) for log correlation. |
 
 For stale gravesite edits, follow the reconciliation steps below rather than repeatedly retrying the same save.
 
@@ -234,7 +233,7 @@ counts distinct monuments.
   mixed with surviving letters/numbers, such as `Name [illegible] 1880` or
   `Name [-] 1880`. Text-derived extent is an inference for review, not a rewrite.
 - **Extent unknown:** a bare unreadable fragment such as `[-]` or `[illegible
-  lines]` without an explicit extent assessment or surviving text. Do not guess
+lines]` without an explicit extent assessment or surviving text. Do not guess
   that an unknown extent is full or partial. Blank surfaces and empty unassessed
   readings are not current illegibility matches.
 
@@ -384,7 +383,6 @@ and map instance stay open, with map position, selection, cemetery scope and
 status filters preserved. Failed saves leave the map unchanged. If a background
 map request fails, the existing map remains and the data API error is shown;
 the successfully saved deed is not submitted again automatically.
-
 
 Avoid renaming a lookup value to mean something unrelated. Add a new value when the meaning changes, then deactivate the old one after records are reviewed.
 
@@ -655,7 +653,6 @@ ordinary text edits do not automatically archive the previous value. Under
 separate from the latest inspection summary. Use Edit inspection for a dated
 observation, and Edit face records to manage those stored records.
 
-
 A stone with writing on both sides uses `Front` and `Back` faces. There is no separate Back of stone field. Migration 490 moves existing back descriptions verbatim into Back face inscriptions and labels the former sole Unspecified face Front. The matching field inspection receives these face readings; NHG and other visits retain their own evidence. Existing photo links and face IDs are preserved. For future observations, add or edit the Back face in the selected inspection, then label its photos with `Photo face` as appropriate.
 
 ### Photo Collection
@@ -664,12 +661,12 @@ Open **Photo gallery (N)** on a marker, or **Open photo gallery** from an inspec
 
 Photo mutation permissions follow the role in the monument's cemetery:
 
-| Action | Reader | Power user | Cemetery admin | System admin |
-| --- | --- | --- | --- | --- |
-| Upload to monument library without an inspection | No | Yes | Yes | Yes |
-| Upload/link/change face or timing/unlink for maintenance | No | Yes | Yes | Yes |
-| Upload/link/change face/unlink for an inspection | No | No | Yes | Yes |
-| Delete the photo asset itself | No | No | Yes | Yes |
+| Action                                                   | Reader | Power user | Cemetery admin | System admin |
+| -------------------------------------------------------- | ------ | ---------- | -------------- | ------------ |
+| Upload to monument library without an inspection         | No     | Yes        | Yes            | Yes          |
+| Upload/link/change face or timing/unlink for maintenance | No     | Yes        | Yes            | Yes          |
+| Upload/link/change face/unlink for an inspection         | No     | No         | Yes            | Yes          |
+| Delete the photo asset itself                            | No     | No         | Yes            | Yes          |
 
 Non-system admins need the corresponding edit/admin membership in that cemetery;
 a higher role in another cemetery does not grant it here. Readers can browse
@@ -682,7 +679,6 @@ marker photos** or **Photos without a record** under **Photo record**, then
 **Upload new photos**. These destinations require monument-edit permission and
 do not create an inspection association. Choose a maintenance record when the
 photos document that work; ask an administrator to associate inspection evidence.
-
 
 1. Choose **Photo record** to see all marker photos, a particular inspection, a maintenance action, or photos without an inspection/maintenance record. Filter by face or maintenance timing when useful. A photo appears once, with labels for every associated record and its own face/timing for that record.
 2. To add existing photos, select the destination record, then **Choose existing photos**. The gallery temporarily shows every marker photo so you can choose **Link to this record**. Choose **Photo face** and, for maintenance, **Maintenance timing**, then **Save photo link**. **Edit photo link** restores that record's saved metadata. **Cancel photo changes** leaves saved links unchanged.
@@ -698,20 +694,25 @@ The gallery uses authenticated thumbnails and loads originals only when opened. 
 
 ### Field media intake and retention
 
-Keep camera originals that have not yet been reviewed under the repository-local `field-media-inbox/` directory. Git ignores this directory because field photographs and Apple Live Photo companions are large operational evidence, not source code. Do not leave loose HEIC, JPEG, or MOV files at the repository root and do not use `uploads/media` as an intake folder; that directory contains application-managed copies whose filenames correspond to database records.
+Store original field photographs and their companion videos outside Git in **Dropbox → Cemetery Field Photography**. On the operator's Mac, the folder is `~/Dropbox/Cemetery Field Photography/`. Use one folder per monument and a subfolder for each capture date, following `<monument>/<YYYY-MM-DD>/`. Use the date the photograph was taken, even if you archive it later.
 
-For an Apple Live Photo pair, upload the HEIC still through the selected monument's photo upload form. The current upload API accepts JPEG, PNG, WebP, HEIC, and HEIF still images; it does not accept MOV video companions. Retain the paired MOV file in the intake directory until it has been copied to the cemetery's durable evidence archive, then remove the local intake copy only after verifying that archive. Importing the HEIC does not preserve the MOV automatically.
+The following originals were verified in Dropbox on December 18, 2026. Paths are relative to the archive folder.
 
-Use this intake checklist:
+| Folder                       | Original files                                                   | Evidence                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `Janet McKibben/2026-08-28/` | `IMG_6211.HEIC`, `IMG_6211.mov`, `IMG_6212.HEIC`, `IMG_6212.mov` | Marker and built-in vase (migrations 373 and 376)                                         |
+| `Weitzel/2026-10-13/`        | `IMG_6597.HEIC`, `IMG_6598.HEIC`, `IMG_6599.HEIC`                | [Estimated monument location](adr/0098-add-weitzel-estimated-monument.md) (migration 458) |
 
-1. Copy the original files into `field-media-inbox/`, preserving their camera filenames so HEIC/MOV pairs remain recognizable.
-2. Identify the cemetery record shown in each still image before uploading it.
-3. Upload the still image through the application and confirm it appears on the intended gravesite or marker.
-4. Record any useful capture date or field notes during upload.
-5. Copy unsupported companions and any originals requiring long-term retention to durable evidence storage.
-6. Delete local intake copies only after both the application link and durable archive have been verified.
+#### Processing new field photographs
 
-The intake directory is deliberately excluded from Git and database backups. Include both `MEDIA_UPLOAD_DIR` and the separate durable evidence archive in operational backup planning.
+1. **Stage the originals.** Copy unmodified files into the Git-ignored `field-media-inbox/` for review. Preserve camera filenames, capture times, GPS metadata and both parts of each Apple Live Photo. Keep edits separate. Keep loose media out of the repository root and out of `uploads/media`, where the application manages files linked to database records.
+2. **Identify the monument.** Confirm the cemetery and record before filing or uploading. If the identification is uncertain, keep the files for review. Use the cemetery and record ID to distinguish monuments with similar names.
+3. **Archive every original.** Copy the stills and matching MOV files together into the monument's dated Dropbox folder. If a filename already exists, compare SHA-256 checksums. Preserve distinct files in separate subfolders without overwriting either pair. Keep access restricted because originals can contain precise GPS coordinates.
+4. **Upload the stills.** Use the selected monument's photo form, record the capture date and relevant field notes, and verify the photo appears on the intended record. The application accepts JPEG, PNG, WebP, HEIC and HEIF. Uploading a still does not save its MOV companion.
+5. **Verify before cleanup.** Compare the file count and filenames with the intake batch. On macOS, run `shasum -a 256 "intake-file" "archive-file"` with the two actual paths for each file and confirm the hashes match. Check that Dropbox reports every file uploaded with no pending sync or errors. If any check fails, retain the intake copies until resolved.
+6. **Clear only the verified batch** from `field-media-inbox/` after confirming both the application links for the stills and Dropbox sync for all originals, including videos. Leave the Dropbox originals in place.
+
+Git and database backups exclude the intake directory. Include both `MEDIA_UPLOAD_DIR` and the separate Dropbox archive in backup planning. Dropbox sync alone does not protect against a deletion that syncs across devices.
 
 ### Recovering Interrupted Media Uploads
 
@@ -904,12 +905,12 @@ Before running imports or promotions, apply migrations in that environment first
 
 Use this workflow to move application changes, schema changes, and reviewed data changes through `DEV`, `TEST`, `STAGE`, and `PROD`. The environments form a ladder:
 
-| Environment | Purpose | Promotion Gate |
-| --- | --- | --- |
-| DEV | Local implementation and exploratory data work. | Developer verification is complete and the branch is ready for PR. |
-| TEST | Automated CI and repeatable test database validation. | PR checks pass against a rebuilt TEST database. |
-| STAGE | Production-like rehearsal with copied configuration shape and representative data. | Maintainer approves the release after smoke testing and migration rehearsal. |
-| PROD | Live cemetery records and field/photo workflows. | Stage has passed, backups are current, and a rollback plan exists. |
+| Environment | Purpose                                                                            | Promotion Gate                                                               |
+| ----------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| DEV         | Local implementation and exploratory data work.                                    | Developer verification is complete and the branch is ready for PR.           |
+| TEST        | Automated CI and repeatable test database validation.                              | PR checks pass against a rebuilt TEST database.                              |
+| STAGE       | Production-like rehearsal with copied configuration shape and representative data. | Maintainer approves the release after smoke testing and migration rehearsal. |
+| PROD        | Live cemetery records and field/photo workflows.                                   | Stage has passed, backups are current, and a rollback plan exists.           |
 
 Do not skip environments for schema, permission, import, or data-repair changes. A documentation-only or styling-only change may not need database promotion, but it should still pass CI before merge.
 
@@ -1420,7 +1421,6 @@ Verify:
 
 Do not load OCR readings directly into production burial or headstone fields. The OCR data remains staged evidence until reviewed.
 
-
 ### Cemetery scope and navigation
 
 System administrators open all cemeteries by default, or their preferred cemetery if one is configured. Non-admin users open their preferred assigned cemetery, falling back to an assigned cemetery when no preference is recorded. Accounts with several memberships can switch cemeteries in the header. System administrators can also choose **All cemeteries**. Switching checks unsaved changes and clears the selected record; the fit button fits the selected cemetery. An account with no memberships shows an empty scope and a message to contact an administrator.
@@ -1430,7 +1430,6 @@ Every non-admin account requires at least one membership. Admin users can add se
 Search accepts names, owners (when permitted), dates, gravesites, and lots. Use the status chips for a combination of statuses, **Show one status** for a single status, and **Reset filters** to restore all statuses. Resetting status filters preserves the search text and cemetery selection.
 
 Detail tabs wrap so that **Maintenance** and **Location** remain visible. Expand **Map legend** for the map symbols and status colors; collapse it to free map space. On phones, Search, Map, and Details share the space below the header, with record panels scrolling within that space.
-
 
 ### Inspection and maintenance photo history
 
@@ -1485,13 +1484,13 @@ Saving records the inspection first and then uploads/links its selected photos. 
 
 A marker opened directly under **Details**, or through a gravesite's **Monuments** tab, uses five sections:
 
-| Section | Use it for |
-| --- | --- |
-| Inspections | Dated condition assessments, visit readings and supporting photo links; earlier undated condition information is labeled separately. |
-| Photos | Open the shared gallery and filter by record, face or maintenance timing. |
-| Maintenance | Read marker work records or expand Add maintenance record. New work stays linked to this marker. |
-| Marker information | Physical attributes, face records, features and relationships. |
-| Sources & review | NHG inclusion/evidence, verification, confidence, source conflicts and review notes. |
+| Section            | Use it for                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Inspections        | Dated condition assessments, visit readings and supporting photo links; earlier undated condition information is labeled separately. |
+| Photos             | Open the shared gallery and filter by record, face or maintenance timing.                                                            |
+| Maintenance        | Read marker work records or expand Add maintenance record. New work stays linked to this marker.                                     |
+| Marker information | Physical attributes, face records, features and relationships.                                                                       |
+| Sources & review   | NHG inclusion/evidence, verification, confidence, source conflicts and review notes.                                                 |
 
 Use Jump to section below the marker ID to jump to a heading. Moving between sections keeps inspection edits and pending photos intact. Each section has its own edit action; Save or Cancel returns you to that section. Marker work appears under that marker's Maintenance section; the gravesite Maintenance tab continues to show gravesite work.
 
@@ -1507,7 +1506,6 @@ Authorized users can launch common tasks directly:
 - **Edit marker information** opens the physical-information editor. Save or Cancel returns to Marker information in Details.
 
 Opening an action saves nothing by itself. Reader accounts retain the summary and history link; other actions follow existing permissions. If editing options fail to load, **Retry editing options** restores the dependent actions when possible; photos remain available independently.
-
 
 While editing an inspection face, **Photos for this face** shows its already-linked photos beside photos selected for the draft. Open any photo for a full-size view; closing the viewer keeps the draft intact. **Remove selected photo** removes a draft choice. **Manage photo link** opens the shared gallery filtered to the saved inspection and face, where **Edit photo link** reassigns a face and **Unlink from this record** removes only that inspection link. Gallery changes save separately and refresh inline photos/counts when the gallery closes; draft readings, notes and pending files remain intact. New file selections upload only when you save the inspection.
 
@@ -1531,7 +1529,6 @@ During required-information corrections, use **Next missing item** to move direc
 
 Use **Previous missing item** to move backward through outstanding required visit fields and face labels. It skips resolved items and wraps to the last outstanding issue when none remain before the current position. Previous and Next share the remaining count and preserve your draft. With one issue left, either action focuses it; when all are complete, both disappear and Return to review remains.
 
-
 ### Inspection correction panel and display preferences
 
 The sticky correction panel names the current issue and its position among remaining items. Previous/Next missing item skip resolved issues and wrap at either end. Return to review focuses the required-information summary. These actions retain draft fields, readings and pending photos; saving is still explicit.
@@ -1549,7 +1546,6 @@ Use Jump to section beneath the marker ID to reach Inspections, Photos, Maintena
 ### Resume an unfinished inspection
 
 Return to the marker and choose **Resume draft**. Visit details, face readings/designs, the active face, and photo notes return. Reselect each named photo file under its face, or remove that selection before saving. If the inspection was already saved but photos failed, resume the remaining photo queue without creating another inspection. **Discard saved draft** asks for confirmation. Recovery belongs to the current browser and account; it is not a replacement for saving the record. If browser storage is unavailable, the editor reports that recovery is unavailable and remains usable.
-
 
 ## Passageway gravesites and deeds
 
