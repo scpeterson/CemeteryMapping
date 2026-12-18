@@ -12,7 +12,8 @@ That repository merge did not redeploy the application. The
 [current release-status summary](release-status.md#december-18-2026-node-26-deployed-to-dev-and-both-test-environments)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `6a059492`**, migration **529**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `4de9082a`**, Node **26.15.0**,
+migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
