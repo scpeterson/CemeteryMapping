@@ -3,6 +3,107 @@
 
 # Release status and deployment checks
 
+## December 18, 2026: PR #1049 merge, publication and final CI verified
+
+[PR #1049](https://github.com/scpeterson/CemeteryMapping/pull/1049) merged at
+**12:47:16 p.m. Eastern (17:47:16 UTC)** as **`afd5b013`** after all applicable
+PR checks passed. Its exact-merge
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50353219654)
+succeeded; HTTPS readback confirmed **HTTP 200**, the new PR #1048 record,
+anchor, merge revision and evidence links on Hosted TEST and release status.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50353223014)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 3.0
+minutes without retries or flaky results**; no failed or pending checks remained.
+See the [merge, publication and CI record](hosted-test.md#december-18-2026-pr-1049-merge-publication-and-final-ci-verified).
+
+No application deployment, data/media refresh or authentication change ran for
+this verification. **MFA remains deferred.**
+
+## December 18, 2026: PR #1048 merge, publication and final CI verified
+
+[PR #1048](https://github.com/scpeterson/CemeteryMapping/pull/1048) merged at
+**12:38:14 p.m. Eastern (17:38:14 UTC)** as **`d95f1803`** after all applicable
+PR checks passed. Its exact-merge
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50351554175)
+succeeded; HTTPS readback confirmed **HTTP 200**, the new PR #1047 record,
+anchor, merge revision and evidence links on Hosted TEST and release status.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50351556792)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 2.8
+minutes without retries or flaky results**; no failed or pending checks remained.
+See the [merge, publication and CI record](hosted-test.md#december-18-2026-pr-1048-merge-publication-and-final-ci-verified).
+
+No application deployment, data/media refresh or authentication change ran for
+this verification. **MFA remains deferred.**
+
+## December 18, 2026: PR #1047 merge, publication and final CI verified
+
+[PR #1047](https://github.com/scpeterson/CemeteryMapping/pull/1047) merged at
+**12:28:09 p.m. Eastern (17:28:09 UTC)** as **`05169609`** after all **12 PR
+checks** passed. Its exact-merge
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50349657867)
+succeeded; HTTPS readback confirmed **HTTP 200**, new anchors and published
+report-test failure analysis/regression evidence on Hosted TEST and release status.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50349659858)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 2.8
+minutes without retries or flaky results**. Chromium shard 3 passed **101 tests**,
+including both corrected desktop/mobile report scenarios. No failed or pending
+checks remained. See the [merge, publication and CI record](hosted-test.md#december-18-2026-pr-1047-merge-publication-and-final-ci-verified).
+
+No live deployment, data/media refresh or authentication change ran for this
+verification. **MFA remains deferred.**
+
+## December 18, 2026: Chromium report-test race corrected
+
+PR #1046's [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50344399381)
+failed one Chromium report test: the assertion checked captured request data
+before its asynchronous handler ran. Safari/iPhone passed 73 tests without
+retries, but the overall run failed.
+
+A deterministic fixture gate reproduces the race at desktop and mobile widths.
+The assertion now waits for the exact report parameters. Both widths passed ten
+repetitions each (**20 tests**, retries disabled), retaining all existing report
+and layout assertions. Lint and subsequent full PR/post-merge CI passed. This is a
+test correction, with no live deployment or data/authentication changes.
+**MFA remains deferred.** See the [failure analysis and verification](hosted-test.md#december-18-2026-chromium-report-request-synchronization).
+
+## December 18, 2026: PR #1045 merge, publication and final CI verified
+
+[PR #1045](https://github.com/scpeterson/CemeteryMapping/pull/1045) merged at
+**11:45:34 a.m. Eastern (16:45:34 UTC)** as **`417eef8e`** after all applicable
+PR checks passed. Its exact-merge
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50341598694)
+succeeded; HTTPS readback confirmed **HTTP 200**, current Node 26 rollout content,
+build times, anchors and evidence links across Hosted TEST, release status and
+environment consistency.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50341601289)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 3.7
+minutes without retries or flaky results**; no failed or pending checks remained.
+See the [merge, publication and CI record](hosted-test.md#december-18-2026-pr-1045-merge-publication-and-final-ci-verified).
+
+No application deployment, data/media refresh or authentication change ran for
+this verification. **MFA remains deferred.**
+
+## December 18, 2026: Node 26 deployed to DEV and both TEST environments
+
+[PR #1044](https://github.com/scpeterson/CemeteryMapping/pull/1044) merged as
+**`4de9082a`** after all **13 PR checks** passed. Its
+[final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50338660970)
+passed **all 12 checks on attempt 1**; **73 Safari/iPhone tests passed in 3.1
+minutes without retries or flaky results**.
+
+Deployed **0.5.0 / `4de9082a` / Node 26.15.0** to DEV first, verified it, then
+deployed and verified local TEST and hosted TEST. Health/authentication,
+signed-in records/maps/photos, Overview status labels and Help new-tab checks
+passed in all three; each showed 784 results. Importer compatibility and native
+image-processing checks passed. Private local settings and hosted accounts/media
+were preserved, with rollback artifacts retained. No schema or data/media refresh
+ran; the prior inspection parity exception remains open. **MFA remains deferred.**
+See [build times, CI, verification scope and recovery evidence](hosted-test.md#december-18-2026-node-26-deployed-to-dev-and-both-test-environments).
+
 ## December 18, 2026: PR #1042 merge, publication and final CI verified
 
 [PR #1042](https://github.com/scpeterson/CemeteryMapping/pull/1042) merged at
