@@ -3,6 +3,23 @@
 
 # Release status and deployment checks
 
+## December 18, 2026: PR #1049 merge, publication and final CI verified
+
+[PR #1049](https://github.com/scpeterson/CemeteryMapping/pull/1049) merged at
+**12:47:16 p.m. Eastern (17:47:16 UTC)** as **`afd5b013`** after all applicable
+PR checks passed. Its exact-merge
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50353219654)
+succeeded; HTTPS readback confirmed **HTTP 200**, the new PR #1048 record,
+anchor, merge revision and evidence links on Hosted TEST and release status.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50353223014)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 3.0
+minutes without retries or flaky results**; no failed or pending checks remained.
+See the [merge, publication and CI record](hosted-test.md#december-18-2026-pr-1049-merge-publication-and-final-ci-verified).
+
+No application deployment, data/media refresh or authentication change ran for
+this verification. **MFA remains deferred.**
+
 ## December 18, 2026: PR #1048 merge, publication and final CI verified
 
 [PR #1048](https://github.com/scpeterson/CemeteryMapping/pull/1048) merged at

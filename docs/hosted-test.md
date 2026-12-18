@@ -111,6 +111,31 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 18, 2026: PR #1049 merge, publication and final CI verified
+
+[PR #1049](https://github.com/scpeterson/CemeteryMapping/pull/1049) merged at
+**12:47:16 p.m. Eastern (17:47:16 UTC)** as
+**`afd5b013cefb6c4293c3b9281cca3b7510dd354e`** after all applicable PR checks
+passed. This documentation-only PR records PR #1048's merge, publication and
+final CI evidence; application tests were correctly skipped in its PR checks.
+
+The exact-merge [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50353219654)
+succeeded. Public HTTPS readback confirmed **HTTP 200**, the new PR #1048 record
+and anchor, merge revision, publication/CI evidence links and explicit MFA
+deferral on [Hosted TEST](hosted-test.md#december-18-2026-pr-1048-merge-publication-and-final-ci-verified)
+and [release status](release-status.md#december-18-2026-pr-1048-merge-publication-and-final-ci-verified).
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50353223014)
+ran the full suite and passed **all 12 checks on attempt 1**, with no failed or
+pending checks. **Safari/iPhone passed 73 tests in 3.0 minutes without retries
+or flaky results.**
+
+This documentation/publication verification did not deploy application code,
+refresh data/media or change authentication policies. DEV and both TEST
+environments retain the previously verified **0.5.0 / `4de9082a` / Node 26.15.0**
+release. The existing inspection parity exception remains open.
+**MFA remains deferred.**
+
 ## December 18, 2026: PR #1048 merge, publication and final CI verified
 
 [PR #1048](https://github.com/scpeterson/CemeteryMapping/pull/1048) merged at
