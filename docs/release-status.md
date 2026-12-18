@@ -3,6 +3,24 @@
 
 # Release status and deployment checks
 
+## December 18, 2026: PR #1045 merge, publication and final CI verified
+
+[PR #1045](https://github.com/scpeterson/CemeteryMapping/pull/1045) merged at
+**11:45:34 a.m. Eastern (16:45:34 UTC)** as **`417eef8e`** after all applicable
+PR checks passed. Its exact-merge
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50341598694)
+succeeded; HTTPS readback confirmed **HTTP 200**, current Node 26 rollout content,
+build times, anchors and evidence links across Hosted TEST, release status and
+environment consistency.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50341601289)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 3.7
+minutes without retries or flaky results**; no failed or pending checks remained.
+See the [merge, publication and CI record](hosted-test.md#december-18-2026-pr-1045-merge-publication-and-final-ci-verified).
+
+No application deployment, data/media refresh or authentication change ran for
+this verification. **MFA remains deferred.**
+
 ## December 18, 2026: Node 26 deployed to DEV and both TEST environments
 
 [PR #1044](https://github.com/scpeterson/CemeteryMapping/pull/1044) merged as
