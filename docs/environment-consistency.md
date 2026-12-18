@@ -10,11 +10,21 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
+## Current runtime deployment: December 18, 2026
+
+DEV, local TEST and hosted TEST run **0.5.0 / `4de9082a` / Node 26.15.0** from
+PR #1044. DEV verification preceded both TEST deployments. Health, revision/build
+metadata, anonymous denial and signed-in records/maps/photos/Help checks passed
+in all three. Private local settings and hosted accounts/media were preserved;
+PostgreSQL remains **18.7**. No data/media refresh or new full parity audit ran;
+the inspection exception recorded below remains open. **MFA remains deferred.**
+See [deployment and verification evidence](hosted-test.md#december-18-2026-node-26-deployed-to-dev-and-both-test-environments).
+
 ## PostgreSQL patch verification: December 17, 2026
 
-DEV and both TEST environments now run **PostgreSQL 18.7**, with the existing
+At that verification, DEV and both TEST environments ran **PostgreSQL 18.7**, with the existing
 PostGIS/topology **3.7.0** and TIGER SQL **3.6.4** extension versions. Application
-code remains **0.5.0 / `25f4d2a`** and deployed Node remains **24.24.0**. API and
+code was **0.5.0 / `25f4d2a`** and deployed Node was **24.24.0**. API and
 signed-in record/map/photo checks passed; database volumes, private settings and
 recovery copies were preserved. Node 26 was evaluated only in isolation.
 
@@ -106,7 +116,7 @@ older business-data parity counts; future edits can introduce new drift.
 ## Managed local services
 
 Use Node **26.15.0** (`.nvmrc`) and lockfile-installed dependencies. Both local
-databases use `cemeterymapping-postgis:18-3.7-tiger3.6.4`, built from digest-pinned
+databases use `cemeterymapping-postgis:18.7-3.7-tiger3.6.4`, built from digest-pinned
 bases. Preserve existing named volumes when recreating containers; never use
 `down -v`. See [PostgreSQL recovery](postgresql-18-upgrade.md).
 
