@@ -110,6 +110,28 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 18, 2026: Node 26 runtime upgrade procedure
+
+The supported runtime is **Node 26.15.0 or a newer 26.x patch**; `.nvmrc`, CI,
+benchmark jobs and the digest-pinned hosted API image select **26.15.0**.
+Node type definitions and browser preflight checks use the same supported major.
+See the [official LTS security release](https://nodejs.org/en/blog/release/v26.15.0).
+
+Require full PR and exact-merge CI before rollout. Deploy DEV first, reinstall
+lockfile dependencies under Node 26, rebuild the managed release and restart its
+launch service using the Node 26 executable. Verify health, anonymous denial,
+signed-in records/maps/photos, Help and import-tool compatibility before local
+TEST and hosted TEST. Rebuild local TEST and its launch service under Node 26;
+use the maintained hosted release tool to rebuild the pinned API image while
+preserving runtime secrets, database volumes, accounts and media.
+
+Retain each previous release and Node 24 executable/image for rollback. Restore
+its source, lockfile dependencies, release metadata and launch-service executable
+(or the previous hosted API image), then repeat health/authentication checks.
+No schema migration or data refresh is required. Deployment results must be
+recorded after rollout; this procedure alone does not claim completed deployment.
+**MFA remains deferred.**
+
 ## December 18, 2026: PR #1042 merge, publication and final CI verified
 
 [PR #1042](https://github.com/scpeterson/CemeteryMapping/pull/1042) merged at

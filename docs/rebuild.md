@@ -15,7 +15,7 @@ Existing PostgreSQL 17 environments must follow the [PostgreSQL 18 upgrade guide
 
 Install:
 
-- Node.js 24.24.0 from `.nvmrc` for local development
+- Node.js 26.15.0 from `.nvmrc` for local development
 - npm
 - Ruby 3.4.1
 - Bundler 2.6.2
@@ -301,7 +301,7 @@ every main push still runs application validation. The required
 `Lint, build, and test` aggregate remains the hosted deployment gate. See
 [ADR 0181](adr/0181-parallel-ci.md) for classification, caches, isolation and recovery.
 Fixture Chromium shards and Safari/iPhone run in the same version-and-digest-pinned
-Playwright Noble container with Node 24.24.0 and baked browser dependencies.
+Playwright Noble container with Node 26.15.0 and baked browser dependencies.
 Preflight rejects package/image drift. Keep the three image references in
 `.github/workflows/ci.yml` and the fourth in
 `.github/workflows/runtime-benchmarks.yml` aligned with the Playwright lockfile

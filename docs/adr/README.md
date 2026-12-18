@@ -29,6 +29,8 @@ Use [the current map guide](../map-layout-and-passageways.md) for later accepted
 
 ## Index
 
+- [ADR 0235: Adopt Node 26 LTS](0235-node26-runtime.md)
+
 - [ADR 0234: Application Help opens the User Guide](0234-application-user-guide-help.md)
 
 - [ADR 0233: Documentation guides by audience](0233-documentation-audience-guides.md)
@@ -290,7 +292,7 @@ Core versions in the merged source as of 2026-11-23 (running deployments may lag
 
 | Component                           | Version                                     | Source                                                             |
 | ----------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
-| Node.js in CI                       | 24                                          | `.github/workflows/ci.yml`                                         |
+| Node.js in CI                       | 26.15.0                                     | `.github/workflows/ci.yml`                                         |
 | React                               | 19.3.1                                      | `package-lock.json`                                                |
 | React DOM                           | 19.3.1                                      | `package-lock.json`                                                |
 | Auth0 React SDK                     | 2.30.0                                      | `package-lock.json`                                                |

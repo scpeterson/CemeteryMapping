@@ -105,7 +105,7 @@ older business-data parity counts; future edits can introduce new drift.
 
 ## Managed local services
 
-Use Node **24.24.0** (`.nvmrc`) and lockfile-installed dependencies. Both local
+Use Node **26.15.0** (`.nvmrc`) and lockfile-installed dependencies. Both local
 databases use `cemeterymapping-postgis:18-3.7-tiger3.6.4`, built from digest-pinned
 bases. Preserve existing named volumes when recreating containers; never use
 `down -v`. See [PostgreSQL recovery](postgresql-18-upgrade.md).
