@@ -122,11 +122,11 @@ minutes without retries or flaky results**. Deployment waited for that result.
 
 All three environments run **0.5.0 / `4de9082a` / Node 26.15.0**:
 
-| Environment | Build time (UTC) | Verification |
-| --- | --- | --- |
-| DEV | `2026-12-18T16:35:47.187Z` | Verified first, before either TEST deployment |
-| Local TEST | `2026-12-18T16:36:46.711Z` | Rebuilt preview and regenerated launch service |
-| Hosted TEST | `2026-12-18T16:36:54Z` | Candidate verified before API/web cutover |
+| Environment | Build time (UTC)           | Verification                                   |
+| ----------- | -------------------------- | ---------------------------------------------- |
+| DEV         | `2026-12-18T16:35:47.187Z` | Verified first, before either TEST deployment  |
+| Local TEST  | `2026-12-18T16:36:46.711Z` | Rebuilt preview and regenerated launch service |
+| Hosted TEST | `2026-12-18T16:36:54Z`     | Candidate verified before API/web cutover      |
 
 Health, expected revision/build metadata, anonymous identity denial and signed-in
 Chrome checks passed in all three. Each showed **784 results**, G-015 Overview
