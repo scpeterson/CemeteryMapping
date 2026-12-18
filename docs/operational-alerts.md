@@ -196,8 +196,9 @@ References: [Cloudflare REST API](https://developers.cloudflare.com/email-servic
 ## December 14 follow-up: external monitoring and credential deadlines
 
 An external DigitalOcean HTTPS Uptime check targets the already-public
-`https://test.nhcemeteries.org/request-access` page from four regions. It is
-independent of the Droplet's on-host monitor and exercises public DNS, TLS,
+`https://test.nhcemeteries.org/request-access` page every 60 seconds from
+**USA East and USA West only**. The check is independent of the Droplet's
+on-host monitor and exercises public DNS, TLS,
 Cloudflare Tunnel and frontend availability. It does not prove database health,
 protected API availability or successful login; the on-host checks cover those
 separate layers. No protected path is made public for monitoring. The first
