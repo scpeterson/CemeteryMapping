@@ -1256,7 +1256,13 @@ the approved $1 cap; this is an estimate, not a verified invoice amount.
 ### External monitoring, access lifecycle and credential maintenance
 
 One included DigitalOcean HTTPS Uptime check monitors the existing public
-`/request-access` page every 60 seconds from four regions; all four were up.
+`/request-access` page every 60 seconds from **USA East and USA West only**.
+All four original regions were up at initial verification. On December 18,
+2026, we removed Europe and Asia East to focus alerts on US availability.
+DigitalOcean confirmed both US regions were up after the change. The
+60-second interval, 10-second timeout and five-minute alert threshold
+remained unchanged.
+
 The operator verified the administrator, backup and retained owner security
 contacts, leaving billing unchanged. The operational rule uses probe success
 below 1 for five minutes, with four-hour unresolved reminders. A labelled

@@ -27,13 +27,13 @@ or private logs. No application UI notification preferences are added.
 
 ## Conditions and delivery behaviour
 
-| Condition | Threshold / behaviour |
-| --- | --- |
-| Backup command failed | The backup wrapper records the exit code. A monitor-recording failure never masks the original backup exit code. |
-| Offsite daily backup missing/stale | Missing/invalid verification or older than 26 hours. This checks recorded verification freshness, not a new restore. |
-| Disk pressure | Warning below 15 GiB free; critical below 10 GiB. |
-| Cloudflare sync unhealthy | Queue/error/target mismatch or last periodic success older than ten minutes; alert after ten minutes of observed persistence. |
-| Probe could not complete | A generic critical monitor-check condition; private exception text is excluded. |
+| Condition                          | Threshold / behaviour                                                                                                         |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Backup command failed              | The backup wrapper records the exit code. A monitor-recording failure never masks the original backup exit code.              |
+| Offsite daily backup missing/stale | Missing/invalid verification or older than 26 hours. This checks recorded verification freshness, not a new restore.          |
+| Disk pressure                      | Warning below 15 GiB free; critical below 10 GiB.                                                                             |
+| Cloudflare sync unhealthy          | Queue/error/target mismatch or last periodic success older than ten minutes; alert after ten minutes of observed persistence. |
+| Probe could not complete           | A generic critical monitor-check condition; private exception text is excluded.                                               |
 
 One combined email goes to the configured primary and backup recipients on a
 condition/severity change, recovery, or a daily reminder while an incident
@@ -80,8 +80,7 @@ external monitoring and replacement-host recovery remain separate readiness work
    before token expiry, and an expired or IP-mismatched token prevents sending.
    Repeat delivery verification after any rotation or server IP change.
 
-DigitalOcean blocks standard outbound SMTP ports, including Cloudflare SMTP's
-465. Use the HTTPS REST endpoint, not SMTP, on this Droplet. The monitor fixes the
+DigitalOcean blocks standard outbound SMTP ports, including Cloudflare SMTP's 465. Use the HTTPS REST endpoint, not SMTP, on this Droplet. The monitor fixes the
 API host/path, verifies TLS, refuses redirects and limits response size. No
 Cloudflare SDK or extra Python dependency is required.
 
@@ -99,6 +98,7 @@ Cloudflare SDK or extra Python dependency is required.
 
    Retain the existing backup-retention executable, credentials and daily backup
    schedule. Do not add a second daily backup or run retention/pruning as a test.
+
 2. If no configuration exists, install `deploy/test/alerts.env.example` as
    root-owned mode **0600** `/etc/nhcemeteries-alerts.env`. Preserve existing entries
    when editing. Create it without overwriting an existing file:
@@ -133,6 +133,7 @@ Cloudflare SDK or extra Python dependency is required.
 
    Config/secrets must be private regular files owned by root; symlinks are
    rejected. Inspect permissions only, never print secret contents.
+
 4. Run the read-only check before enabling delivery:
 
    ```sh
@@ -141,6 +142,7 @@ Cloudflare SDK or extra Python dependency is required.
 
    Review each reported condition privately. A successful check does not prove
    email delivery, a full restore, or current recipient access.
+
 5. Set `ALERTS_ENABLED=true` using the secure editor, keeping the monitor cron
    uninstalled/commented. Run a bounded delivery test:
 
@@ -151,6 +153,7 @@ Cloudflare SDK or extra Python dependency is required.
    Confirm receipt in **both** recipient inboxes, including spam filtering. The
    command reports provider acceptance and immediate/queued recipient counts. Do not declare activation successful
    without receipt evidence and a backup recipient who can act on alerts.
+
 6. Use `send-test --scenario backup-failed`, `backup-stale`, `disk`,
    `cloudflare-sync` and `recovery` one at a time for clearly labeled synthetic
    condition emails. Confirm both recipients receive the expected labels. These
@@ -192,12 +195,12 @@ References: [Cloudflare REST API](https://developers.cloudflare.com/email-servic
 [verified destinations and pricing](https://developers.cloudflare.com/email-service/platform/pricing/),
 [DigitalOcean SMTP restrictions](https://docs.digitalocean.com/support/why-is-smtp-blocked/).
 
-
 ## December 14 follow-up: external monitoring and credential deadlines
 
 An external DigitalOcean HTTPS Uptime check targets the already-public
-`https://test.nhcemeteries.org/request-access` page from four regions. It is
-independent of the Droplet's on-host monitor and exercises public DNS, TLS,
+`https://test.nhcemeteries.org/request-access` page every 60 seconds from
+**USA East and USA West only**. The check is independent of the Droplet's
+on-host monitor and exercises public DNS, TLS,
 Cloudflare Tunnel and frontend availability. It does not prove database health,
 protected API availability or successful login; the on-host checks cover those
 separate layers. No protected path is made public for monitoring. The first
@@ -226,7 +229,6 @@ The December 14 normal daily backup completed at 03:38 UTC with exit code zero
 and matching fresh offsite verification; the operational probe reported no
 conditions. This closes the previously pending scheduled outcome-file check.
 
-
 ## Independent DigitalOcean outage-alert acceptance
 
 The external Uptime rule is separate from the on-host Cloudflare email monitor.
@@ -247,7 +249,6 @@ Restore the normal name, metric, threshold, evaluation period and channel after
 the bounded test, read them back, and verify the synthetic condition is no longer
 active. Leave the application available throughout; do not create a real outage
 or broaden gateway access as part of email verification.
-
 
 December 14 acceptance passed: a fresh uniquely labeled DigitalOcean firing
 instance with value 1 / threshold `> 0` reached both recipients through the same
