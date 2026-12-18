@@ -111,6 +111,35 @@ The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
 
+## December 18, 2026: PR #1047 merge, publication and final CI verified
+
+[PR #1047](https://github.com/scpeterson/CemeteryMapping/pull/1047) merged at
+**12:28:09 p.m. Eastern (17:28:09 UTC)** as
+**`0516960973bb2facf0b7b46b124c7ef52a903c7f`** after all **12 PR checks** passed.
+It corrects the asynchronous request-capture assertion behind PR #1046's
+Chromium report-test failure, with deterministic desktop/mobile regression
+coverage and the original report-content assertions retained.
+
+The exact-merge [Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50349657867)
+succeeded. Public HTTPS readback confirmed **HTTP 200**, the new anchors and
+published failure-analysis/regression evidence on
+[Hosted TEST](hosted-test.md#december-18-2026-chromium-report-request-synchronization)
+and [release status](release-status.md#december-18-2026-chromium-report-test-race-corrected).
+The record includes the original race, deterministic reproduction and **20 local
+runs with test retries disabled**.
+
+The exact-merge [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50349659858)
+passed **all 12 checks on attempt 1**, with no failed or pending checks.
+**Safari/iPhone passed 73 tests in 2.8 minutes without retries or flaky results.**
+The previously failing Chromium shard 3 passed **all 101 tests in 4.1 minutes**;
+both corrected report scenarios passed at **1280px and 390px**.
+
+This test/documentation correction and publication verification did not deploy
+application code, refresh data/media or change authentication policies. DEV and
+both TEST environments retain the previously verified **0.5.0 / `4de9082a` /
+Node 26.15.0** release. The inspection parity exception remains open.
+**MFA remains deferred.**
+
 ## December 18, 2026: Chromium report request synchronization
 
 PR #1046's [post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50344399381)
@@ -126,8 +155,9 @@ for the exact expected report parameters; report results, previous-visit
 evidence, filtering, role scope, mobile layout and print checks remain intact.
 
 Under Node **26.15.0**, both widths passed **ten repetitions each: 20 tests in
-26.5 seconds, with test retries disabled**. Repository lint passed. Full CI is
-required before merging this test correction. No application behavior, live
+26.5 seconds, with test retries disabled**. Repository lint passed. The subsequent
+[merge and full CI verification](#december-18-2026-pr-1047-merge-publication-and-final-ci-verified)
+completed successfully. No application behavior, live
 deployment, data/media or authentication policy changes are part of this fix.
 **MFA remains deferred.**
 

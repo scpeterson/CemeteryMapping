@@ -3,6 +3,24 @@
 
 # Release status and deployment checks
 
+## December 18, 2026: PR #1047 merge, publication and final CI verified
+
+[PR #1047](https://github.com/scpeterson/CemeteryMapping/pull/1047) merged at
+**12:28:09 p.m. Eastern (17:28:09 UTC)** as **`05169609`** after all **12 PR
+checks** passed. Its exact-merge
+[Pages publication](https://github.com/scpeterson/CemeteryMapping/actions/runs/50349657867)
+succeeded; HTTPS readback confirmed **HTTP 200**, new anchors and published
+report-test failure analysis/regression evidence on Hosted TEST and release status.
+
+The [final post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50349659858)
+passed **all 12 checks on attempt 1**. **Safari/iPhone passed 73 tests in 2.8
+minutes without retries or flaky results**. Chromium shard 3 passed **101 tests**,
+including both corrected desktop/mobile report scenarios. No failed or pending
+checks remained. See the [merge, publication and CI record](hosted-test.md#december-18-2026-pr-1047-merge-publication-and-final-ci-verified).
+
+No live deployment, data/media refresh or authentication change ran for this
+verification. **MFA remains deferred.**
+
 ## December 18, 2026: Chromium report-test race corrected
 
 PR #1046's [final CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50344399381)
@@ -13,7 +31,7 @@ retries, but the overall run failed.
 A deterministic fixture gate reproduces the race at desktop and mobile widths.
 The assertion now waits for the exact report parameters. Both widths passed ten
 repetitions each (**20 tests**, retries disabled), retaining all existing report
-and layout assertions. Lint passed; full CI is required before merge. This is a
+and layout assertions. Lint and subsequent full PR/post-merge CI passed. This is a
 test correction, with no live deployment or data/authentication changes.
 **MFA remains deferred.** See the [failure analysis and verification](hosted-test.md#december-18-2026-chromium-report-request-synchronization).
 
