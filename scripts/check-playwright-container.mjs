@@ -19,8 +19,9 @@ export function verifyPlaywrightContainer(metadata, lockedVersion, installedVers
 }
 
 export function verifyNodeVersion(version) {
-  if (!/^26\.\d+\.\d+$/.test(version ?? "") || Number(version.split(".")[1]) < 15) {
-    throw new Error("The browser job requires Node >=26.15.0 <27.");
+  const [, minor, patch] = (version ?? "").split(".").map(Number);
+  if (!/^26\.\d+\.\d+$/.test(version ?? "") || minor < 15 || (minor === 15 && patch < 1)) {
+    throw new Error("The browser job requires Node >=26.15.1 <27.");
   }
 }
 

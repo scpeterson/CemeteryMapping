@@ -30,9 +30,9 @@ test("container preflight rejects missing metadata, package drift and a differen
 });
 
 test("container preflight enforces the repository Node minimum and major", () => {
-  for (const version of ["26.15.0", "26.15.1", "26.16.0"])
+  for (const version of ["26.15.1", "26.16.0"])
     assert.doesNotThrow(() => verifyNodeVersion(version));
-  for (const version of ["26.14.9", "24.24.0", "25.0.0", "27.0.0", "", undefined]) {
+  for (const version of ["26.15.0", "26.14.9", "24.24.0", "25.0.0", "27.0.0", "", undefined]) {
     assert.throws(() => verifyNodeVersion(version), /requires Node/);
   }
 });

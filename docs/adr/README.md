@@ -292,7 +292,7 @@ Core versions in the merged source as of 2026-11-23 (running deployments may lag
 
 | Component                           | Version                                     | Source                                                             |
 | ----------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
-| Node.js in CI                       | 26.15.0                                     | `.github/workflows/ci.yml`                                         |
+| Node.js in CI                       | 26.15.1                                     | `.github/workflows/ci.yml`                                         |
 | React                               | 19.3.1                                      | `package-lock.json`                                                |
 | React DOM                           | 19.3.1                                      | `package-lock.json`                                                |
 | Auth0 React SDK                     | 2.30.0                                      | `package-lock.json`                                                |
