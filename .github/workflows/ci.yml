@@ -125,7 +125,7 @@ jobs:
     if: needs.changes.outputs.application == 'true'
     runs-on: ubuntu-24.04
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --init --ipc=host
     env:
       BROWSER_SUITE: fixture
@@ -167,7 +167,7 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       # Keep tag/digest aligned with package-lock.json; preflight rejects drift.
-      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --init
     env:
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -196,7 +196,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       BROWSER_SUITE: database
-      PLAYWRIGHT_CI_IMAGE: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      PLAYWRIGHT_CI_IMAGE: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
