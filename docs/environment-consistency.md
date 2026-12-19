@@ -10,15 +10,16 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
-## Current runtime deployment: December 18, 2026
+## Current runtime deployment: December 19, 2026
 
-DEV, local TEST and hosted TEST run **0.5.0 / `099d5484` / Node 26.15.1** from
-PR #1053. DEV verification preceded both TEST deployments. Health, revision/build
-metadata, anonymous denial and signed-in records/maps/photos/Help checks passed
-in all three. Private local settings and hosted accounts/media were preserved;
+DEV, local TEST and hosted TEST run **0.5.0 / `5a8a01ab` / Node 26.15.1** from
+PR #1055. The lockfile matched all three environments. Health, build metadata,
+anonymous identity denial and image processing passed. Signed-in checks
+passed in DEV, local TEST and hosted TEST.
+Private local settings and hosted accounts and media were preserved.
 PostgreSQL remains **18.7**. No data/media refresh or new full parity audit ran;
 the inspection exception recorded below remains open. **MFA remains deferred.**
-See [deployment and verification evidence](hosted-test.md#december-18-2026-node-26151-security-patch).
+See [deployment and verification evidence](hosted-test.md#december-19-2026-npm-dependency-rollout).
 
 ## PostgreSQL patch verification: December 17, 2026
 
