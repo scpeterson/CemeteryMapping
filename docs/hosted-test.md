@@ -9,15 +9,15 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-19-2026-npm-dependency-rollout)
+[current release-status summary](release-status.md#december-19-2026-playwright-1661-rollout)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `5a8a01ab`**, Node **26.15.1**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `5197e03c`**, Node **26.15.1**,
 migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 19 dependency rollout](#december-19-2026-npm-dependency-rollout)
+[December 19 Playwright rollout](#december-19-2026-playwright-1661-rollout)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -110,6 +110,46 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 19, 2026: Playwright 1.66.1 rollout
+
+[PR #1057](https://github.com/scpeterson/CemeteryMapping/pull/1057) upgraded
+`@playwright/test`, `playwright` and `playwright-core` to **1.66.1**.
+DEV, local TEST and hosted TEST run **0.5.0 / `5197e03c` / Node 26.15.1**.
+All 12 applicable PR checks and all 11 applicable
+[post-merge CI jobs](https://github.com/scpeterson/CemeteryMapping/actions/runs/50504773658)
+passed. The workflows skipped documentation validation for the code change.
+
+The fixture, WebKit, database browser and runtime benchmark jobs share
+`mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199`.
+The consistency test compares the benchmark pin with the CI pins and lockfile.
+Post-merge CI reported 435 fixture tests, one built offline test, eight
+database browser tests and 73 WebKit tests passing.
+
+A clean installation passed the audit, lint, contract checks, production build,
+985 server and script tests and 60 deployment tests. Local WebKit passed 73
+tests. The first preview invocation omitted `FIELD_BUILD=1`, so the vault test
+tried to load source modules from compiled assets. With the documented flag,
+all 64 applicable preview tests passed. The source-only vault test passed
+separately on the isolated development server.
+
+| Environment | Build time (UTC)           | Browser verification                       |
+| ----------- | -------------------------- | ------------------------------------------ |
+| DEV         | `2026-12-19T15:31:51.300Z` | Chromium, Firefox and WebKit launched      |
+| Local TEST  | `2026-12-19T15:32:32.053Z` | Chromium, Firefox and WebKit launched      |
+| Hosted TEST | `2026-12-19T15:33:15Z`     | Signed-in Chrome through Cloudflare Access |
+
+The local checkouts used Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2.
+The hosted build used the same lockfile. The production API image omits
+Playwright and its browsers. All three environments passed health, anonymous
+identity denial and Sharp checks. Signed-in Chrome showed 784 results, zoomed
+to G-001, loaded the original photo and retained the selection after Help
+opened in a separate tab. Both local checkouts passed 20 importer tests each.
+
+Private settings, accounts and media were preserved. Hosted TEST verified
+237 runtime files and reported zero API restarts. No schema or data refresh ran.
+Local recovery copies are in `db/backups/20261219-playwright1661/` and hosted
+recovery files in `/srv/nhcemeteries/backups/20261219T153315Z-5197e03c0dbb-94a3c76e`.
 
 ## December 19, 2026: npm dependency rollout
 
