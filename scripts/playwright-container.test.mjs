@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { verifyPlaywrightContainer, verifyNodeVersion } from "./check-playwright-container.mjs";
 
-const version = "1.66.0";
+const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"));
+const version = lock.packages["node_modules/@playwright/test"].version;
 const differentVersion = "0.0.0";
 const metadata = {
   driverVersion: version,
@@ -39,7 +40,10 @@ test("container preflight enforces the repository Node minimum and major", () =>
 
 test("all browser jobs share the immutable image matching the lockfile", () => {
   const workflow = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
-  const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"));
+  const benchmarks = readFileSync(
+    new URL("../.github/workflows/runtime-benchmarks.yml", import.meta.url),
+    "utf8",
+  );
   const images =
     workflow.match(/mcr\.microsoft\.com\/playwright:v[\w.-]+@sha256:[a-f0-9]{64}/gu) ?? [];
   assert.equal(
@@ -48,10 +52,10 @@ test("all browser jobs share the immutable image matching the lockfile", () => {
     "fixture, WebKit and database browser phases must all pin an image",
   );
   assert.equal(new Set(images).size, 1, "browser jobs must use the same tag and digest");
-  assert.ok(
-    images[0].startsWith(
-      `mcr.microsoft.com/playwright:v${lock.packages["node_modules/@playwright/test"].version}-noble@sha256:`,
-    ),
+  assert.ok(images[0].startsWith(`${metadata.dockerImageName}@sha256:`));
+  assert.deepEqual(
+    benchmarks.match(/mcr\.microsoft\.com\/playwright:v[\w.-]+@sha256:[a-f0-9]{64}/gu),
+    [images[0]],
   );
   assert.ok(
     !workflow.includes("playwright install --with-deps"),
