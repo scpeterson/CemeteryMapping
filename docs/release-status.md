@@ -3,6 +3,16 @@
 
 # Release status and deployment checks
 
+## December 18, 2026: Node 26.15.1 security patch
+
+[PR #1053](https://github.com/scpeterson/CemeteryMapping/pull/1053) deployed
+**0.5.0 / `099d5484` / Node 26.15.1** to DEV, local TEST and hosted TEST.
+All 13 PR checks and all 12 post-merge jobs passed, including a retry after a
+download timeout. Health, signed-in records, map selection, original photos
+and Help passed in all three environments. No database migration or data
+refresh ran. **MFA remains deferred.** See the
+[rollout and recovery record](hosted-test.md#december-18-2026-node-26151-security-patch).
+
 ## December 18, 2026: PR #1049 merge, publication and final CI verified
 
 [PR #1049](https://github.com/scpeterson/CemeteryMapping/pull/1049) merged at

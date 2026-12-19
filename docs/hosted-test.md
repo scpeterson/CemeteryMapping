@@ -9,15 +9,15 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-18-2026-node-26-deployed-to-dev-and-both-test-environments)
+[current release-status summary](release-status.md#december-18-2026-node-26151-security-patch)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `4de9082a`**, Node **26.15.0**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `099d5484`**, Node **26.15.1**,
 migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 18 Node 26 deployment](#december-18-2026-node-26-deployed-to-dev-and-both-test-environments)
+[December 18 Node 26 deployment](#december-18-2026-node-26151-security-patch)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -110,6 +110,39 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 18, 2026: Node 26.15.1 security patch
+
+[PR #1053](https://github.com/scpeterson/CemeteryMapping/pull/1053) merged as
+`099d5484054538f60260dc75f5bdcf93048f5106` after all 13 checks passed.
+[Post-merge CI](https://github.com/scpeterson/CemeteryMapping/actions/runs/50395648282)
+passed all 12 jobs after retrying a TLS timeout downloading checksum-pinned
+restic. Local verification passed 985 server and script tests, five release
+tests and 55 Python deployment tests, including encrypted backup recovery.
+
+| Environment | Build time (UTC)           | Runtime verification                                                        |
+| ----------- | -------------------------- | --------------------------------------------------------------------------- |
+| DEV         | `2026-12-18T21:59:13.556Z` | Supervisor, API and Vite on 26.15.1                                         |
+| Local TEST  | `2026-12-18T22:08:31.703Z` | Supervisor, API and rebuilt preview on 26.15.1                              |
+| Hosted TEST | `2026-12-18T22:10:06Z`     | API container on 26.15.1, 237 files verified, zero restarts at verification |
+
+DEV passed before local TEST, then hosted TEST. All three returned healthy
+build metadata and HTTP 401 for anonymous identity requests. Signed-in Chrome
+showed 784 results, zoomed to G-001, opened the original photo and retained
+the record after opening Help in a new tab. Sharp PNG checks passed in each
+environment. Both local checkouts passed 20 importer tests each.
+
+Local settings hashes matched. The first hosted attempt stopped before cutover
+because a restrictive local umask prevented Liquibase reading the packaged
+changelog. Retrying with standard source permissions passed validation while
+retaining private staging. The release verified account and media preservation.
+Public HTTPS returned 200 on `/request-access`. No schema or data refresh ran.
+
+Local recovery copies are under `db/backups/20261218-node26151/` in the main
+checkout. Hosted recovery files are under
+`/srv/nhcemeteries/backups/20261218T221006Z-099d54840545-93ef8f39`.
+The previous runtime predates the security fix. Limit rollback to emergency
+recovery and restore a patched runtime promptly.
 
 ## December 18, 2026: PR #1049 merge, publication and final CI verified
 
@@ -290,10 +323,10 @@ copies were retained. **MFA remains deferred.**
 
 ## December 18, 2026: Node 26 runtime upgrade procedure
 
-The supported runtime is **Node 26.15.0 or a newer 26.x patch**; `.nvmrc`, CI,
-benchmark jobs and the digest-pinned hosted API image select **26.15.0**.
+The supported runtime is **Node 26.15.1 or a newer 26.x patch**; `.nvmrc`, CI,
+benchmark jobs and the digest-pinned hosted API image select **26.15.1**.
 Node type definitions and browser preflight checks use the same supported major.
-See the [official LTS security release](https://nodejs.org/en/blog/release/v26.15.0).
+See the [Node.js security advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability).
 
 Require full PR and exact-merge CI before rollout. Deploy DEV first, reinstall
 lockfile dependencies under Node 26, rebuild the managed release and restart its
@@ -303,7 +336,7 @@ TEST and hosted TEST. Rebuild local TEST and its launch service under Node 26;
 use the maintained hosted release tool to rebuild the pinned API image while
 preserving runtime secrets, database volumes, accounts and media.
 
-Retain each previous release and Node 24 executable/image for rollback. Restore
+Retain each previous release and its runtime executable/image for rollback. Restore
 its source, lockfile dependencies, release metadata and launch-service executable
 (or the previous hosted API image), then repeat health/authentication checks.
 No schema migration or data refresh is required. Deployment results must be
