@@ -12,13 +12,13 @@ does not mean copying entire databases over another environment.
 
 ## Current runtime deployment: December 18, 2026
 
-DEV, local TEST and hosted TEST run **0.5.0 / `4de9082a` / Node 26.15.0** from
-PR #1044. DEV verification preceded both TEST deployments. Health, revision/build
+DEV, local TEST and hosted TEST run **0.5.0 / `099d5484` / Node 26.15.1** from
+PR #1053. DEV verification preceded both TEST deployments. Health, revision/build
 metadata, anonymous denial and signed-in records/maps/photos/Help checks passed
 in all three. Private local settings and hosted accounts/media were preserved;
 PostgreSQL remains **18.7**. No data/media refresh or new full parity audit ran;
 the inspection exception recorded below remains open. **MFA remains deferred.**
-See [deployment and verification evidence](hosted-test.md#december-18-2026-node-26-deployed-to-dev-and-both-test-environments).
+See [deployment and verification evidence](hosted-test.md#december-18-2026-node-26151-security-patch).
 
 ## PostgreSQL patch verification: December 17, 2026
 
