@@ -3,6 +3,18 @@
 
 # Release status and deployment checks
 
+## December 19, 2026: Playwright 1.66.1 rollout
+
+[PR #1057](https://github.com/scpeterson/CemeteryMapping/pull/1057) upgraded
+`@playwright/test`, `playwright` and `playwright-core` to **1.66.1**.
+DEV, local TEST and hosted TEST run **0.5.0 / `5197e03c` / Node 26.15.1**.
+All 12 applicable PR checks and all 11 applicable
+[post-merge CI jobs](https://github.com/scpeterson/CemeteryMapping/actions/runs/50504773658)
+passed. The workflows skipped documentation validation for the code change.
+
+Signed-in checks passed in all three environments. See the
+[verification and recovery record](hosted-test.md#december-19-2026-playwright-1661-rollout).
+
 ## December 19, 2026: npm dependency rollout
 
 [PR #1055](https://github.com/scpeterson/CemeteryMapping/pull/1055) updated
