@@ -3,6 +3,18 @@
 
 # Release status and deployment checks
 
+## December 19, 2026: npm dependency rollout
+
+[PR #1055](https://github.com/scpeterson/CemeteryMapping/pull/1055) updated
+Vite to **8.4.4**, Lucide React to **1.94.0**, typescript-eslint to **8.76.0**
+and @types/react to **19.3.4**. DEV, local TEST and hosted TEST run
+**0.5.0 / `5a8a01ab` / Node 26.15.1**. All 12 applicable PR checks and 11
+applicable [post-merge CI jobs](https://github.com/scpeterson/CemeteryMapping/actions/runs/50501483985)
+passed. Both workflows skipped the documentation job for this package-only change.
+
+Signed-in checks passed in all three environments.
+See the [rollout and recovery record](hosted-test.md#december-19-2026-npm-dependency-rollout).
+
 ## December 18, 2026: Node 26.15.1 security patch
 
 [PR #1053](https://github.com/scpeterson/CemeteryMapping/pull/1053) deployed

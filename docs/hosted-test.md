@@ -9,15 +9,15 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-18-2026-node-26151-security-patch)
+[current release-status summary](release-status.md#december-19-2026-npm-dependency-rollout)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `099d5484`**, Node **26.15.1**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `5a8a01ab`**, Node **26.15.1**,
 migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 18 Node 26 deployment](#december-18-2026-node-26151-security-patch)
+[December 19 dependency rollout](#december-19-2026-npm-dependency-rollout)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -110,6 +110,44 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 19, 2026: npm dependency rollout
+
+[PR #1055](https://github.com/scpeterson/CemeteryMapping/pull/1055) updated
+Vite to **8.4.4**, Lucide React to **1.94.0**, typescript-eslint to **8.76.0**
+and @types/react to **19.3.4**. DEV, local TEST and hosted TEST run
+**0.5.0 / `5a8a01ab` / Node 26.15.1**. All 12 applicable PR checks and 11
+applicable [post-merge CI jobs](https://github.com/scpeterson/CemeteryMapping/actions/runs/50501483985)
+passed. Both workflows skipped the documentation job for this package-only change.
+
+The clean install passed npm audit with zero findings, lint, contract checks,
+985 server and script tests, 60 deployment tests and the production build.
+Adjusted core size was 704.76 KiB gzip against a 707 KiB limit.
+
+| Environment | Build time (UTC)           | Verification                                           |
+| ----------- | -------------------------- | ------------------------------------------------------ |
+| DEV         | `2026-12-19T15:00:21.884Z` | Verified first with Vite 8.4.4                         |
+| Local TEST  | `2026-12-19T15:00:51.315Z` | Rebuilt preview and renewed the existing Auth0 session |
+| Hosted TEST | `2026-12-19T15:01:36Z`     | Verified 237 runtime files and 34 served JS/CSS assets |
+
+All environments passed health, anonymous identity denial and Sharp PNG
+checks. Both local installations passed 20 importer tests each and retained
+their private settings. Signed-in Chrome checks in all three environments
+showed 784 results. On hosted TEST, the version menu confirmed `5a8a01ab`.
+Selecting G-001 zoomed the map to a 16 ft scale and the original marker photo
+(`IMG_6738.jpeg`) opened. Help opened the User Guide in a separate tab.
+G-001 remained selected when the guide closed.
+
+The lockfile hash matched across the clean build, both local checkouts and
+the hosted API. Hosted TEST built the frontend with Vite 8.4.4. The production
+API image omits Vite and typescript-eslint and contains Lucide React and
+its React type peer. Public HTTPS returned 200. Account and media preservation
+passed, and no hosted container restarted unexpectedly. No schema migration
+or data refresh ran.
+
+Local rollback files are under `db/backups/20261219-four-deps/`.
+Hosted recovery files are under
+`/srv/nhcemeteries/backups/20261219T150136Z-5a8a01ab2bca-bab0e711`.
 
 ## December 18, 2026: Node 26.15.1 security patch
 
