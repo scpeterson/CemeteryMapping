@@ -9,15 +9,15 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-19-2026-playwright-1661-rollout)
+[current release-status summary](release-status.md#december-19-2026-auth0-react-2320-rollout)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `5197e03c`**, Node **26.15.1**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `63e34a6d`**, Node **26.15.1**,
 migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 19 Playwright rollout](#december-19-2026-playwright-1661-rollout)
+[December 19 Auth0 React rollout](#december-19-2026-auth0-react-2320-rollout)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -110,6 +110,37 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 19, 2026: Auth0 React 2.32.0 rollout
+
+[PR #1059](https://github.com/scpeterson/CemeteryMapping/pull/1059) deployed the
+published Auth0 React and SPA SDKs **2.32.0** with application **0.5.0** and
+Node **26.15.1**. The [release summary](release-status.md#december-19-2026-auth0-react-2320-rollout)
+records the CI results and production bundle measurements.
+
+| Environment | Build time (UTC)           | Verification        |
+| ----------- | -------------------------- | ------------------- |
+| DEV         | `2026-12-19T20:04:17.546Z` | Chromium and WebKit |
+| Local TEST  | `2026-12-19T20:04:25.427Z` | Chromium and WebKit |
+| Hosted TEST | `2026-12-19T20:10:18Z`     | Signed-in Chrome    |
+
+All three health checks matched `63e34a6d` and anonymous requests to `/api/me`
+returned HTTP 401. Local browser checks intercepted authorization requests,
+verified SDK version and redirect parameters, simulated cancellation and
+retried sign-in. They did not submit credentials. In hosted TEST, a hard reload
+restored the existing signed-in session. Chrome displayed 784 results, opened
+G-001 and loaded its original photograph.
+
+Local validation passed lint, contract checks, 985 server and script tests,
+60 deployment tests and seven browser authentication tests. Each local checkout
+also passed 64 importer tests. The hosted deployment verified 237 runtime files
+and reported zero API restarts. The served authentication asset matched the
+deployed file. Private settings, accounts and media were preserved. No schema
+changes or data refresh ran.
+
+The previous application revision was `5197e03c`. Local recovery files are in
+`db/backups/20261219-auth0-232-8569/`. Hosted recovery files are in
+`/srv/nhcemeteries/backups/20261219T201018Z-63e34a6df16e-d3cf4633`.
 
 ## December 19, 2026: Playwright 1.66.1 rollout
 

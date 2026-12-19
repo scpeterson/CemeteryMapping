@@ -3,6 +3,20 @@
 
 # Release status and deployment checks
 
+## December 19, 2026: Auth0 React 2.32.0 rollout
+
+[PR #1059](https://github.com/scpeterson/CemeteryMapping/pull/1059) upgraded
+Auth0 React and its SPA SDK from **2.31.0** to **2.32.0**. DEV, local TEST
+and hosted TEST run **0.5.0 / `63e34a6d` / Node 26.15.1**. All 12 applicable
+PR checks and all 11 applicable [post-merge CI jobs](https://github.com/scpeterson/CemeteryMapping/actions/runs/50533456011)
+passed. Both workflows skipped documentation validation for the code change.
+
+The production build with Auth0 enabled measured **67.92 KiB** for authentication
+and **709.03 KiB** for adjusted core JavaScript. The new gzip limits are
+**70 KiB** and **712 KiB**, respectively. Both remain enforced.
+See the [bundle policy](adr/0001-vite-react-typescript-frontend.md#auth0-bundle-budgets)
+and [verification and recovery record](hosted-test.md#december-19-2026-auth0-react-2320-rollout).
+
 ## December 19, 2026: Playwright 1.66.1 rollout
 
 [PR #1057](https://github.com/scpeterson/CemeteryMapping/pull/1057) upgraded
