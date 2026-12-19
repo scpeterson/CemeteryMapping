@@ -12,15 +12,20 @@ does not mean copying entire databases over another environment.
 
 ## Current runtime deployment: December 19, 2026
 
-DEV, local TEST and hosted TEST run **0.5.0 / `5197e03c` / Node 26.15.1** from
-PR #1057. The Playwright 1.66.1 lockfile matched all three environments.
-The browser jobs and benchmarks share the pinned 1.66.1 Noble image. Health, build metadata,
-anonymous identity denial and image processing passed. Signed-in checks
-passed in DEV, local TEST and hosted TEST.
+DEV, local TEST and hosted TEST run **0.5.0 / `63e34a6d` / Node 26.15.1** from
+[PR #1059](https://github.com/scpeterson/CemeteryMapping/pull/1059). All three
+use Auth0 React and the Auth0 SPA SDK **2.32.0**. CI installs the same lockfile
+and enforces gzip limits of **70 KiB** for authentication and **712 KiB** for
+adjusted core JavaScript. Browser jobs and benchmarks retain the Playwright
+1.66.1 Noble image.
+
+All three environments passed health and anonymous access checks. Local tests
+covered redirects, cancellation and retry. Hosted TEST restored a signed-in
+session and loaded protected records and a photograph.
 Private local settings and hosted accounts and media were preserved.
 PostgreSQL remains **18.7**. No data/media refresh or new full parity audit ran;
 the inspection exception recorded below remains open. **MFA remains deferred.**
-See [deployment and verification evidence](hosted-test.md#december-19-2026-playwright-1661-rollout).
+See [deployment and verification evidence](hosted-test.md#december-19-2026-auth0-react-2320-rollout).
 
 ## PostgreSQL patch verification: December 17, 2026
 
