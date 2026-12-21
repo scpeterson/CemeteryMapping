@@ -3,6 +3,35 @@
 
 # Release status and deployment checks
 
+## December 21, 2026: MapLibre GL JS 6.23.0 rollout
+
+[PR #1061](https://github.com/scpeterson/CemeteryMapping/pull/1061) upgraded
+MapLibre GL JS from **6.22.0** to **6.23.0**. DEV, local TEST and hosted TEST
+run **0.5.0 / `c8739182` / Node 26.15.1**. All 12 applicable PR checks and all
+11 applicable [post-merge CI jobs](https://github.com/scpeterson/CemeteryMapping/actions/runs/50812422744)
+passed. CI skipped documentation validation for the dependency change.
+
+The production build contains **40.52 KiB less gzipped JavaScript** (5.4%).
+Both builds used the same CI metadata and produced 31 JavaScript chunks.
+All measurements below are in KiB gzip.
+
+| Measure                           | 6.22.0 | 6.23.0 |
+| --------------------------------- | -----: | -----: |
+| Largest MapLibre vendor chunk     | 290.50 | 256.66 |
+| MapLibre vendor chunks and worker | 438.53 | 398.01 |
+| MapLibre growth credit            |  23.53 |   0.00 |
+| Adjusted core JavaScript          | 708.96 | 691.98 |
+| Total JavaScript                  | 750.28 | 709.76 |
+
+The previous build exceeded the historical 285 KiB vendor threshold by
+5.50 KiB and the 427 KiB combined threshold by 11.53 KiB. The new build
+falls below both. Under [ADR 0209](adr/0209-maplibre-growth-reporting.md),
+only map runtime growth above 415 KiB is deducted from core. The new build
+needs no credit and leaves **20.02 KiB** under the unchanged 712 KiB core
+limit. No bundle limits changed.
+
+See the [map verification and recovery record](hosted-test.md#december-21-2026-maplibre-gl-js-6230-rollout).
+
 ## December 19, 2026: Auth0 React 2.32.0 rollout
 
 [PR #1059](https://github.com/scpeterson/CemeteryMapping/pull/1059) upgraded

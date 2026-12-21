@@ -9,15 +9,15 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-19-2026-auth0-react-2320-rollout)
+[current release-status summary](release-status.md#december-21-2026-maplibre-gl-js-6230-rollout)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `63e34a6d`**, Node **26.15.1**,
+DEV, local TEST and hosted TEST now run **0.5.0 / `c8739182`**, Node **26.15.1**,
 migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 19 Auth0 React rollout](#december-19-2026-auth0-react-2320-rollout)
+[December 21 MapLibre rollout](#december-21-2026-maplibre-gl-js-6230-rollout)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -110,6 +110,43 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 21, 2026: MapLibre GL JS 6.23.0 rollout
+
+[PR #1061](https://github.com/scpeterson/CemeteryMapping/pull/1061) deployed
+MapLibre GL JS **6.23.0** at revision `c8739182`. The
+[release summary](release-status.md#december-21-2026-maplibre-gl-js-6230-rollout)
+compares production bundles and links to the CI results.
+
+| Environment | Build time (UTC)           | Map verification                                                    |
+| ----------- | -------------------------- | ------------------------------------------------------------------- |
+| DEV         | `2026-12-21T13:35:12.351Z` | Chromium loaded the development worker and rendered a test feature. |
+| Local TEST  | `2026-12-21T13:35:20.686Z` | Chromium rendered the same feature with the compiled worker.        |
+| Hosted TEST | `2026-12-21T13:41:19Z`     | Signed-in Chrome loaded 784 results across three cemeteries.        |
+
+Both local services reported MapLibre 6.23.0 and retained the selected test
+feature after zooming. In hosted TEST, selecting G-001 from the results zoomed
+to the grave. Aerial imagery, boundaries, markers and labels rendered. Clicking
+G-024 and then G-001 on the map opened the corresponding records. G-001 stayed
+selected when switching between Geographic and Diagram views and after opening
+and closing its original photograph. No records were edited.
+
+Local checks passed lint, contract checks, production and TEST builds, 985
+server and script tests, 60 deployment tests and 24 Chromium map and search
+tests. The compiled worker initialized in Chromium, Firefox and WebKit. The
+built field page reloaded offline. Two iPhone tests initially reported missing
+trace files during concurrent cleanup. All 73 WebKit tests passed when rerun
+with a dedicated output directory. Each local checkout passed 64 importer tests.
+
+All three services reported the expected revision and returned HTTP 401 for
+anonymous requests to `/api/me`. The four hosted map assets matched local TEST
+byte for byte. Hosted TEST verified 237 runtime files and reported zero API
+restarts. Private settings, accounts and media were preserved. No schema
+changes or data refresh ran.
+
+The previous runtime revision was `63e34a6d`. Local recovery files are in
+`db/backups/20261221-maplibre623-32390/`. Hosted recovery files are in
+`/srv/nhcemeteries/backups/20261221T134119Z-c87391824617-9d559295`.
 
 ## December 19, 2026: Auth0 React 2.32.0 rollout
 
