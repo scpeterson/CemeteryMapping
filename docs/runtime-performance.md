@@ -25,6 +25,17 @@ Each sample records data-query count, total round trips including transaction/co
 
 `db/backups/query-benchmarks/<run>/summary.json` contains measurements without SQL, parameters or response values. Private `benchmark.json` and `before.json` retain EXPLAIN ANALYZE plans and parameters, with directory/file permissions 0700/0600. Review artifacts before sharing. The default run does not update statistics; the existing optional `--refresh-statistics` flag explicitly runs ANALYZE and is unnecessary for this baseline.
 
+## MapLibre 6.23.0 recovery verification
+
+With source error handling enabled, the local Chromium benchmark measured the following median times for one status change. The application updater includes snapshot comparison and source error monitoring.
+
+| Map features | Full replacement | Application updater |
+| ------------ | ---------------: | ------------------: |
+| 1,000        |           5.2 ms |              3.2 ms |
+| 5,000        |          22.0 ms |             14.4 ms |
+
+These measurements cover successful updates in the Vite fixture. They do not measure recovery time or hosted performance. Separate browser tests forced worker failures to verify automatic replacement and manual retry.
+
 ## December 15, 2026 baseline
 
 The [raw measurement summary](performance/runtime-baseline-2026-12-15.json) records application revision `040e89a4`, Node 24.24.0, Playwright 1.66.0, and local macOS ARM64. Browser measurements used the development build, synthetic records and no throttling. Repository measurements used local DEV through its read-only API role. SQL plans and private record values are not published.

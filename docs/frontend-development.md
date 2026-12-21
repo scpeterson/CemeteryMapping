@@ -216,6 +216,14 @@ Source-update effects depend on their geometry collections: boundaries, sections
 
 Run `tests/map-highlighting.spec.ts` to check real MapLibre source-update counts alongside selection and search behavior; it expects zero additional GeoJSON `setData` calls for those interactions.
 
+### Recovering from MapLibre source errors
+
+MapLibre GL JS 6.23.0 can emit a source `error` event and still resolve the worker update promise. In `geoJsonSourceUpdates.ts`, listen on the individual source during each write and unsubscribe in `finally`. Treat an error event or a rejected promise as a failure. Only advance the snapshot after a successful write.
+
+For graves, lots, and markers, a failed `updateData` triggers one full `setData` with the same collection. A failed full write invalidates the snapshot. The next attempt rebuilds the source even if its input matches the previous snapshot. Each source has its own queue. Only the current effect can change its warning, so an earlier save cannot override the result of a later cemetery switch.
+
+Run `node --test scripts/geojson-source-updates.test.mjs` to check snapshot invalidation, listener cleanup, rapid saves, and cemetery switching. The map regression suite includes `tests/map-source-updates.spec.ts`, which forces worker failures and checks the rendered grave status, selection, warning, and retry behavior. Both automatic and manual recovery must leave the original save as the only PATCH request.
+
 ## Validation
 
 To run mocked Chromium tests alongside WebKit or offline checks, use

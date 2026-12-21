@@ -145,6 +145,14 @@ A failed load is not evidence that a record, photo, or report is absent. Read th
 
 For stale gravesite edits, follow the reconciliation steps below rather than repeatedly retrying the same save.
 
+### When map records may be out of date
+
+If a map update fails after a save, the application automatically tries to redraw the affected layer from the records it has loaded. If the map says **Some map records may be out of date**, check the record details before relying on the map.
+
+Select **Retry gravesites**, **Retry lots**, or **Retry markers** for each affected layer. Retry redraws that layer without submitting another save. If the original save succeeded, you do not need to repeat it.
+
+The warning clears when all affected layers update successfully. If it persists, report the cemetery, affected layer, and record ID to an administrator. Switching to Diagram view only hides external layers and cannot correct stale record data.
+
 ### External Map Layers and Diagram View
 
 PASDA aerial imagery and Allegheny County parcel boundaries can fail independently of the cemetery records. A notice names the affected provider and offers a retry for that layer. Notices clear when the layer recovers.
