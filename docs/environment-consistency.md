@@ -10,22 +10,25 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
-## Current runtime deployment: December 19, 2026
+## Current runtime deployment: December 21, 2026
 
-DEV, local TEST and hosted TEST run **0.5.0 / `63e34a6d` / Node 26.15.1** from
-[PR #1059](https://github.com/scpeterson/CemeteryMapping/pull/1059). All three
-use Auth0 React and the Auth0 SPA SDK **2.32.0**. CI installs the same lockfile
-and enforces gzip limits of **70 KiB** for authentication and **712 KiB** for
-adjusted core JavaScript. Browser jobs and benchmarks retain the Playwright
-1.66.1 Noble image.
+DEV, local TEST and hosted TEST run **0.5.0 / `c8739182` / Node 26.15.1** from
+[PR #1061](https://github.com/scpeterson/CemeteryMapping/pull/1061). All three
+use **MapLibre GL JS 6.23.0** and retain Auth0 React and the Auth0 SPA SDK
+**2.32.0**. CI installs the same lockfile. Browser jobs and benchmarks retain
+the Playwright 1.66.1 Noble image.
 
-All three environments passed health and anonymous access checks. Local tests
-covered redirects, cancellation and retry. Hosted TEST restored a signed-in
-session and loaded protected records and a photograph.
+All three environments passed health and anonymous access checks. Both local
+services retained selection after zooming. The hosted map assets matched local
+TEST, and signed-in Chrome verified aerial imagery, gravesite selection,
+view switching and original photo access. The
+[production bundle comparison](release-status.md#december-21-2026-maplibre-gl-js-6230-rollout)
+shows a 40.52 KiB gzip reduction with unchanged bundle limits.
+
 Private local settings and hosted accounts and media were preserved.
 PostgreSQL remains **18.7**. No data/media refresh or new full parity audit ran;
 the inspection exception recorded below remains open. **MFA remains deferred.**
-See [deployment and verification evidence](hosted-test.md#december-19-2026-auth0-react-2320-rollout).
+See [deployment and verification evidence](hosted-test.md#december-21-2026-maplibre-gl-js-6230-rollout).
 
 ## PostgreSQL patch verification: December 17, 2026
 
