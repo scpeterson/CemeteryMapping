@@ -1,7 +1,17 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
+import { fixtureSuite, vite } from "./tests/fixtures/browserSuite.ts";
+
+const variant = process.env.DRAFT_PROFILE_VARIANT ?? "before";
+if (!/^[a-zA-Z0-9_-]+$/u.test(variant)) throw new Error("Invalid draft profile variant");
+const suite = fixtureSuite(
+  "draft-guard-profile",
+  5200,
+  vite(`preview --outDir node_modules/.tmp/draft-guard-profile/${variant}`),
+);
 export default defineConfig({
-  testDir: "./tests/performance", testMatch: "draft-guard.profile.ts", workers: 1, reporter: "list",
-  use: { baseURL: "http://127.0.0.1:5200" },
-  webServer: { command: `./node_modules/.bin/vite preview --outDir node_modules/.tmp/draft-guard-profile/${process.env.DRAFT_PROFILE_VARIANT ?? "before"} --host 127.0.0.1 --port 5200 --strictPort`, url: "http://127.0.0.1:5200/tests/draft-guard.html", reuseExistingServer: false },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  ...suite,
+  testDir: "./tests/performance",
+  testMatch: "draft-guard.profile.ts",
+  workers: 1,
+  webServer: { ...suite.webServer, url: `${suite.use.baseURL}/tests/draft-guard.html` },
 });

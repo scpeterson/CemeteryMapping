@@ -218,6 +218,23 @@ Run `tests/map-highlighting.spec.ts` to check real MapLibre source-update counts
 
 ## Validation
 
+To run mocked Chromium tests alongside WebKit or offline checks, use
+`BROWSER_SUITE=fixture APP_ENV=test npm run test:e2e`. Fixture servers use
+distinct ports and Vite caches under `node_modules/.vite-playwright/<suite>`.
+Unmocked API requests go to a closed loopback port. The offline and workflow
+smoke suites build into `.runtime/field-offline/dist` and
+`.runtime/workflow-smoke/dist`, respectively.
+
+Playwright clears its output directory at startup. Keep the suite defaults
+under `test-results/` (including `fixture`, `fixture-1` through `fixture-4`,
+`webkit` and `database`). Avoid overriding the output with the parent directory
+or running two copies of the same suite at once. Run the default suite and
+`BROWSER_SUITE=database` separately because they share a real API and database.
+
+Failed tests retain screenshots and traces without automatic retries. Open a
+trace with `npx playwright show-trace <path-to-trace.zip>`. The map benchmark
+also keeps traces for successful runs.
+
 Prepare a migrated, seeded TEST database using the [rebuild guide](rebuild.md), then run the checks appropriate to the change:
 
 ```bash

@@ -1,6 +1,13 @@
 import { defineConfig } from "@playwright/test";
-import inspectionRegressions from "./playwright.inspection-regressions.config";
+import { fixtureSuite } from "./tests/fixtures/browserSuite.ts";
 
-export default defineConfig(inspectionRegressions, {
-  testMatch: ["record-options.spec.ts", "marker-sections.spec.ts", "marker-faces.spec.ts", "maintenance-tasks.spec.ts", "offline-fieldwork.spec.ts"],
+export default defineConfig({
+  ...fixtureSuite("record-options-regressions", 5204),
+  testMatch: [
+    "record-options.spec.ts",
+    "marker-sections.spec.ts",
+    "marker-faces.spec.ts",
+    "maintenance-tasks.spec.ts",
+    "offline-fieldwork.spec.ts",
+  ],
 });

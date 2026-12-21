@@ -27,12 +27,12 @@ changes only the guard source, not the harness or React production build mode.
 
 Median trial results (milliseconds):
 
-| Workload | Guard serializations per 104 keys, before → after | Input-commit p95, before → after | Serialization total during typing, before → after |
-| --- | ---: | ---: | ---: |
-| Small record | 208 → 0 | 0.1 → 0.1 | 0.6 → 0 |
-| Eight-face record | 208 → 0 | 0.1 → 0.1 | 1.7 → 0 |
-| Maximum-face record stress case | 208 → 0 | 1.0 → 0.1 | 62.5 → 0 |
-| Maximum-face inspection stress case | 104 → 0 | 0.5 → 0.1 | 30.9 → 0 |
+| Workload                            | Guard serializations per 104 keys, before → after | Input-commit p95, before → after | Serialization total during typing, before → after |
+| ----------------------------------- | ------------------------------------------------: | -------------------------------: | ------------------------------------------------: |
+| Small record                        |                                           208 → 0 |                        0.1 → 0.1 |                                           0.6 → 0 |
+| Eight-face record                   |                                           208 → 0 |                        0.1 → 0.1 |                                           1.7 → 0 |
+| Maximum-face record stress case     |                                           208 → 0 |                        1.0 → 0.1 |                                          62.5 → 0 |
+| Maximum-face inspection stress case |                                           104 → 0 |                        0.5 → 0.1 |                                          30.9 → 0 |
 
 The previous guard also serialized twice per unrelated render for populated
 baselines, or once for null inspection baselines. The new guard performs no
@@ -87,7 +87,7 @@ DRAFT_PROFILE_VARIANT=after npx playwright test --config playwright.draft-guard-
 ```
 
 Results are written under `node_modules/.tmp/draft-guard-profile/`. The isolated
-production preview uses port 5200; behavior regressions use port 5199. Neither
+production preview uses port 5200 and behavior regressions use port 5205. Neither
 requires a database. Profile harnesses and instrumentation are test-only and are
 not included in the application's production entry points. Existing bundle
 limits, including the 701 KiB charged-core cap from ADR 0205, remain unchanged.
