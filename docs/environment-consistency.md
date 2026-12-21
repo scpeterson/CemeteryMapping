@@ -377,10 +377,10 @@ version parity applies to the three active application databases.
 Built-browser fixture smoke checks can be repeated without touching live data:
 
 ```bash
-FIELD_BUILD=1 npx playwright test --config playwright.environment-smoke.config.ts
+npx playwright test --config playwright.environment-smoke.config.ts
 ```
 
-This starts an isolated preview on port 5198, builds into
+This starts an isolated preview on port 5208, builds into
 `.runtime/workflow-smoke/dist`, and directs any unmocked API request to a closed
 loopback port. It includes real browser offline/reload/service-worker behavior,
 photo upload/readback/retry fixtures and reader restrictions. It does not replace

@@ -1,2 +1,16 @@
-import {defineConfig,devices} from '@playwright/test';
-export default defineConfig({testDir:'./tests',testMatch:'offline-fieldwork.spec.ts',grep:/prepared built/,workers:1,use:{baseURL:'http://127.0.0.1:5189',trace:'retain-on-failure'},projects:[{name:'chromium',use:{...devices['Desktop Chrome']}}],webServer:{command:'npm run build:test && npx vite preview --host 127.0.0.1 --port 5189 --strictPort',url:'http://127.0.0.1:5189',reuseExistingServer:false},timeout:60000});
+import { defineConfig } from "@playwright/test";
+import { builtFixtureSuite } from "./tests/fixtures/browserSuite.ts";
+
+process.env.FIELD_BUILD = "1";
+const suite = builtFixtureSuite("field-offline", 5189);
+export default defineConfig({
+  ...suite,
+  webServer: {
+    ...suite.webServer,
+    command: `./node_modules/.bin/tsc -b && ${suite.webServer.command}`,
+  },
+  testMatch: "offline-fieldwork.spec.ts",
+  grep: /prepared built/,
+  workers: 1,
+  timeout: 60000,
+});

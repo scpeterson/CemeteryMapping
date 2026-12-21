@@ -6,6 +6,8 @@ on:
     paths:
       - "benchmarks/**"
       - "playwright.map-benchmark.config.ts"
+      - "tests/fixtures/browserSuite.ts"
+      - "tests/fixtures/playwrightVite.ts"
       - "scripts/query-meter.test.mjs"
       - "scripts/lib/query-meter.mjs"
       - "package-lock.json"
