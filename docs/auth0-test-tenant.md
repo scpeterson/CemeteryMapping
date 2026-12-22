@@ -170,6 +170,10 @@ VITE_AUTH0_AUDIENCE=https://cemetery-mapping.test/api
 VITE_AUTH0_SCOPE=read:cemetery write:cemetery read:deeds write:deeds
 ```
 
+The map and field collection share these settings. Supply a bare tenant hostname without a scheme, port, or path. Use the SPA client ID and the API identifier for the same environment. Neither value may contain whitespace. Omitting `VITE_AUTH0_SCOPE` uses the four permissions shown above.
+
+Set `VITE_AUTH_MODE=auth0` to require all three tenant settings locally. With the mode unset, DEV and TEST can run without sign-in when the domain, client ID, and audience are all absent. Partial settings are invalid. STAGE and PROD also reject missing settings when the mode is unset. The explicit `disabled` mode is for isolated tests. The API has its own `AUTH_MODE` setting.
+
 Vite reads `.env.test.local` when running:
 
 ```bash
@@ -365,6 +369,14 @@ cd /Users/yourname/Dev/CemeteryMapping
 npm run dev:web:test
 ```
 
+### Sign-in fails before the map opens
+
+- **Sign-in settings are incomplete or invalid.** Check the mode, domain, client ID, and audience. A malformed hostname can also stop Vite when it generates browser security headers. Restart the local server after correcting the settings. For a deployed frontend, rebuild with the corrected values.
+- **Unable to start the session.** Select **Try again**. If the problem continues, open the site in a supported browser and report the environment and displayed message to the administrator.
+- **Access was denied.** Use an approved account or contact the administrator. For a timeout or network error, check connectivity before trying again.
+
+If sign-out cannot be confirmed, try signing out again before leaving the device. For field synchronization issues, see [Recovering field sign-in](operator-workflows.md#recovering-field-sign-in).
+
 ### UI Shows `API unavailable: Cemetery API returned 401`
 
 Meaning: the API did not receive a valid Auth0 bearer token.
@@ -464,13 +476,13 @@ Fix:
 
 ### Status Code Summary
 
-| Status or Message | Meaning | Usual Fix |
-| --- | --- | --- |
-| `401` from API | Missing or invalid bearer token | Check sign-in, frontend env, audience, and Vite restart |
-| `403` from API | Token valid, local app authorization failed | Add/fix `app_users` row, role, or `is_active` |
-| `Callback URL mismatch` | Auth0 callback URL config missing exact origin | Add `http://127.0.0.1:5173` to callback/logout/web origins |
-| `Service not found` | Auth0 API identifier does not exist or does not match audience | Create/fix API identifier |
-| `Client is not authorized to access resource server` | SPA is not authorized to request API tokens | Authorize SPA for the API and scopes |
+| Status or Message                                    | Meaning                                                        | Usual Fix                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| `401` from API                                       | Missing or invalid bearer token                                | Check sign-in, frontend env, audience, and Vite restart    |
+| `403` from API                                       | Token valid, local app authorization failed                    | Add/fix `app_users` row, role, or `is_active`              |
+| `Callback URL mismatch`                              | Auth0 callback URL config missing exact origin                 | Add `http://127.0.0.1:5173` to callback/logout/web origins |
+| `Service not found`                                  | Auth0 API identifier does not exist or does not match audience | Create/fix API identifier                                  |
+| `Client is not authorized to access resource server` | SPA is not authorized to request API tokens                    | Authorize SPA for the API and scopes                       |
 
 ## Sources
 

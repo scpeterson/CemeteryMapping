@@ -1,6 +1,21 @@
+export function isAuth0Hostname(domain) {
+  return (
+    typeof domain === "string" &&
+    domain.length <= 253 &&
+    /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/iu.test(domain) &&
+    domain
+      .split(".")
+      .every((label) => label.length <= 63 && !label.startsWith("-") && !label.endsWith("-"))
+  );
+}
+
 // Enforce reviewed resource restrictions, with Vite refresh allowances in development.
-export function browserSecurityHeaders({ auth0Domain = "", development = false, httpsOnly = false } = {}) {
-  if (auth0Domain && !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/iu.test(auth0Domain)) {
+export function browserSecurityHeaders({
+  auth0Domain = "",
+  development = false,
+  httpsOnly = false,
+} = {}) {
+  if (auth0Domain && !isAuth0Hostname(auth0Domain)) {
     throw new Error("Browser security headers require a bare Auth0 hostname.");
   }
   const identity = auth0Domain ? [`https://${auth0Domain}`] : [];

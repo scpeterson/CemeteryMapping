@@ -1599,6 +1599,16 @@ checking its unsynchronized action count. Current server permissions always appl
 For deployment, receipt retention, storage limits and rollback considerations, see
 [ADR 0199](adr/0199-offline-field-collection.md).
 
+### Recovering field sign-in
+
+A failed sign-in leaves saved fieldwork on this device. You can keep working in
+the unlocked workspace. Save edits locally before reconnecting. Keep the same
+browser and avoid clearing site data or deleting the workspace.
+
+1. Once online, select **Connect for downloads and synchronization**. If the session could not start, select **Retry sign-in**. If the settings are invalid, contact your administrator.
+2. Choose **Sign in to synchronize** if prompted. If the browser blocks the window, allow pop-ups for this site and try again. Use the account that prepared the workspace.
+3. Select **Connect to cemetery records** to verify access. Then choose **Synchronize saved work** and check the status of each pending action.
+
 ## Guided cemetery onboarding and imports
 
 Open **Administration → Onboarding**. A system administrator can create a cemetery
