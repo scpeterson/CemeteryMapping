@@ -113,7 +113,7 @@ export function CreateGraveSpaceForm({
           Close
         </button>
       </header>
-      <form className="create-gravesite-form" onSubmit={submit}>
+      <form className="create-gravesite-form" onSubmit={(event) => void submit(event)}>
         {canChooseCemetery ? (
           <label>
             Cemetery

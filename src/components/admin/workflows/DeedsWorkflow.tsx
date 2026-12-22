@@ -57,14 +57,14 @@ export function DeedsWorkflow({ model }: { model: AdminWorkflows }) {
       setDeedCaseForm={setDeedCaseForm}
       selectedDeedCase={selectedDeedCase}
       savingDeedCaseKey={savingDeedCaseKey}
-      saveDeedCase={saveDeedCase}
+      saveDeedCase={(event) => void saveDeedCase(event)}
       startNewDeedAction={startNewDeedAction}
       selectedDeedActionId={selectedDeedActionId}
       selectDeedAction={selectDeedAction}
       deedActionForm={deedActionForm}
       setDeedActionForm={setDeedActionForm}
       savingDeedActionKey={savingDeedActionKey}
-      saveDeedAction={saveDeedAction}
+      saveDeedAction={(event) => void saveDeedAction(event)}
       deedReviewFilters={deedReviewFilters}
       updateDeedReviewFilter={updateDeedReviewFilter}
       deedRegistryReview={deedRegistryReview}

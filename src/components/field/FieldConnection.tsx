@@ -11,23 +11,22 @@ type Props = { onConnected: (user: CurrentUser) => Promise<void>; disabled?: boo
 function ConnectButton({ onConnected, disabled }: Props) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+
+  async function connect() {
+    setBusy(true);
+    setError("");
+    try {
+      await onConnected(await fetchCurrentUser());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to verify this account.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
-      <button
-        type="button"
-        disabled={busy || disabled}
-        onClick={async () => {
-          setBusy(true);
-          setError("");
-          try {
-            await onConnected(await fetchCurrentUser());
-          } catch (e) {
-            setError(e instanceof Error ? e.message : "Unable to verify this account.");
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
+      <button type="button" disabled={busy || disabled} onClick={() => void connect()}>
         {busy ? "Checking access…" : "Connect to cemetery records"}
       </button>
       {error && <Notice tone="error">{error}</Notice>}
@@ -60,7 +59,7 @@ function AuthenticatedConnection(props: Props) {
           {message || signInMessage(error)} Saved fieldwork remains on this device.
         </Notice>
       )}
-      <button type="button" disabled={props.disabled || opening} onClick={signIn}>
+      <button type="button" disabled={props.disabled || opening} onClick={() => void signIn()}>
         {opening ? "Waiting for sign-in…" : "Sign in to synchronize"}
       </button>
     </>

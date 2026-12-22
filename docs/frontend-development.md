@@ -271,6 +271,26 @@ Run `npm run lint:assertions` for a read-only report of potentially redundant
 type assertions. Review each change manually and run `npm run build:test`
 afterward. Removing an assertion can change type inference and break the build.
 
+### Asynchronous callbacks
+
+Phase 4 cleared all 32 `@typescript-eslint/no-misused-promises` warnings
+across 23 application files. The rule still warns on new violations.
+
+When React or a browser API expects a callback that returns `void`, pass a
+synchronous function. For example, `onSubmit={(event) => void submit(event)}`
+calls an async form handler. Inside `submit`, call `event.preventDefault()`
+before the first `await`, catch failures and show the user how to recover.
+Use `finally` to reset any busy state. The `void` operator alone does not
+handle a rejected promise.
+
+`TaskReminderLink` uses one synchronous callback for the initial refresh,
+the focus listener and the one-minute timer. Cleanup removes that same listener
+and clears the timer. The regression in `tests/maintenance-tasks.spec.ts`
+verifies that a failed refresh clears the count and the next focus restores
+it without an uncaught page error.
+
+### Browser tests
+
 To run mocked Chromium tests alongside WebKit or offline checks, use
 `BROWSER_SUITE=fixture APP_ENV=test npm run test:e2e`. Fixture servers use
 distinct ports and Vite caches under `node_modules/.vite-playwright/<suite>`.

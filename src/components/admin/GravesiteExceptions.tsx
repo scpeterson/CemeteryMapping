@@ -64,7 +64,7 @@ export function ExceptionForm({
   }
 
   return (
-    <form aria-label={title} onSubmit={submit}>
+    <form aria-label={title} onSubmit={(event) => void submit(event)}>
       <fieldset
         className="gravesite-policy-card"
         disabled={busy || (rule === "burial" && !plot.capacityEnforced)}
@@ -183,7 +183,7 @@ export function GravesiteExceptionsPanel({ cemeteryId }: { cemeteryId: string })
     <details>
       <summary>Gravesite exceptions</summary>
       <p>Use the approved deed or written decision.</p>
-      <form className="gravesite-policy-form" onSubmit={search}>
+      <form className="gravesite-policy-form" onSubmit={(event) => void search(event)}>
         <label className="ui-field">
           Gravesite ID <input name="plotId" placeholder="G-72" required maxLength={50} />
         </label>

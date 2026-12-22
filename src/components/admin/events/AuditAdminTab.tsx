@@ -166,7 +166,7 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
         <h3>Audit Log</h3>
       </div>
 
-      <form className="audit-retention-panel" onSubmit={savePolicy}>
+      <form className="audit-retention-panel" onSubmit={(event) => void savePolicy(event)}>
         <div className="audit-retention-heading">
           <div>
             <h4>Audit Retention</h4>

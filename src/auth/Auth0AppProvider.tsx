@@ -44,7 +44,7 @@ export function AuthenticatedShell({ children }: Auth0AppProviderProps) {
       <main className="auth-screen auth-screen-error" role="alert">
         <h1>Unable to sign in</h1>
         <p>{loginError || signInMessage(error)}</p>
-        <button type="button" onClick={signIn}>
+        <button type="button" onClick={() => void signIn()}>
           Try again
         </button>
       </main>
@@ -56,7 +56,7 @@ export function AuthenticatedShell({ children }: Auth0AppProviderProps) {
       <main className="auth-screen">
         <h1>Cemetery Mapping</h1>
         <p>Sign in with an approved account to access cemetery records.</p>
-        <button type="button" onClick={signIn}>
+        <button type="button" onClick={() => void signIn()}>
           Sign in
         </button>
         <p>
@@ -71,7 +71,7 @@ export function AuthenticatedShell({ children }: Auth0AppProviderProps) {
       value={{
         accountId: user?.sub,
         identity: user?.email ?? user?.name ?? "Signed in",
-        signOut,
+        signOut: () => void signOut(),
       }}
     >
       {logoutFailed && (

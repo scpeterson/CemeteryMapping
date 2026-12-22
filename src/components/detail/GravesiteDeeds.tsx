@@ -263,7 +263,7 @@ export default function GravesiteDeeds({
         />
       )}
       {canUpload && (
-        <form className="gravesite-policy-form" onSubmit={upload}>
+        <form className="gravesite-policy-form" onSubmit={(event) => void upload(event)}>
           <label className="ui-field">
             Deed PDF{" "}
             <input type="file" accept=".pdf,application/pdf" name="deed" required disabled={busy} />

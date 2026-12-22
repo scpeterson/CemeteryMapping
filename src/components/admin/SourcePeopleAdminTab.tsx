@@ -3,7 +3,7 @@ import type {
   SourcePersonRecordConfidence,
   SourcePersonRecordSourceCode,
   SourcePersonRecordStatus,
-  SourcePersonRecordType
+  SourcePersonRecordType,
 } from "../../types";
 import {
   defaultSourcePersonFilters,
@@ -15,11 +15,32 @@ import {
   sourcePersonStatusLabels,
   sourcePersonStatusOptions,
   sourcePersonTypeLabels,
-  sourcePersonTypeOptions
+  sourcePersonTypeOptions,
 } from "../admin/adminWorkflowConfig";
 import { useSourcePeopleAdministration } from "../admin/useSourcePeopleAdministration";
 
-type Props = Pick<ReturnType<typeof useSourcePeopleAdministration>, "applySourcePersonFilters" | "sourcePersonFilters" | "updateSourcePersonFilter" | "sourcePersonReview" | "isLoadingSourcePersonRecords" | "setSourcePersonFilters" | "loadSourcePersonRecords" | "startNewSourcePersonRecord" | "nextUnresolvedSourcePersonRecord" | "goToNextUnresolvedSourcePersonRecord" | "selectedSourcePersonRecordId" | "focusedSourcePersonRecordId" | "startSourcePersonRecordEdit" | "saveSourcePersonRecord" | "selectedSourcePersonRecord" | "sourcePersonForm" | "updateSourcePersonForm" | "savingSourcePersonKey" | "softDeleteSourcePersonRecord">;
+type Props = Pick<
+  ReturnType<typeof useSourcePeopleAdministration>,
+  | "applySourcePersonFilters"
+  | "sourcePersonFilters"
+  | "updateSourcePersonFilter"
+  | "sourcePersonReview"
+  | "isLoadingSourcePersonRecords"
+  | "setSourcePersonFilters"
+  | "loadSourcePersonRecords"
+  | "startNewSourcePersonRecord"
+  | "nextUnresolvedSourcePersonRecord"
+  | "goToNextUnresolvedSourcePersonRecord"
+  | "selectedSourcePersonRecordId"
+  | "focusedSourcePersonRecordId"
+  | "startSourcePersonRecordEdit"
+  | "saveSourcePersonRecord"
+  | "selectedSourcePersonRecord"
+  | "sourcePersonForm"
+  | "updateSourcePersonForm"
+  | "savingSourcePersonKey"
+  | "softDeleteSourcePersonRecord"
+>;
 
 export function SourcePeopleAdminTab({
   applySourcePersonFilters,
@@ -40,7 +61,7 @@ export function SourcePeopleAdminTab({
   sourcePersonForm,
   updateSourcePersonForm,
   savingSourcePersonKey,
-  softDeleteSourcePersonRecord
+  softDeleteSourcePersonRecord,
 }: Props) {
   return (
     <>
@@ -138,17 +159,26 @@ export function SourcePeopleAdminTab({
           </div>
         </form>
 
-        {isLoadingSourcePersonRecords ? <div className="admin-message" role="status">Loading source-only people...</div> : null}
+        {isLoadingSourcePersonRecords ? (
+          <div className="admin-message" role="status">
+            Loading source-only people...
+          </div>
+        ) : null}
 
         <div className="review-workbench-toolbar" aria-label="Source-only person review queue">
           <div>
             <strong>Review queue</strong>
-            <span>{nextUnresolvedSourcePersonRecord ? "Jump to the next unmatched or candidate record in this filtered list." : "No unresolved source-only people are visible."}</span>
+            <span>
+              {nextUnresolvedSourcePersonRecord
+                ? "Jump to the next unmatched or candidate record in this filtered list."
+                : "No unresolved source-only people are visible."}
+            </span>
           </div>
           <button
             type="button"
             className="secondary-button"
-            data-discard-draft onClick={goToNextUnresolvedSourcePersonRecord}
+            data-discard-draft
+            onClick={goToNextUnresolvedSourcePersonRecord}
             disabled={!nextUnresolvedSourcePersonRecord || isLoadingSourcePersonRecords}
             title="Open the next visible source-only person that still needs matching or review."
           >
@@ -158,13 +188,18 @@ export function SourcePeopleAdminTab({
 
         <div className="source-person-workspace">
           <div className="source-person-list" role="table" aria-label="Source-only person records">
-            {sourcePersonReview.records.length === 0 && !isLoadingSourcePersonRecords ? <p className="record-editor-empty">No source-only person records match these filters.</p> : null}
+            {sourcePersonReview.records.length === 0 && !isLoadingSourcePersonRecords ? (
+              <p className="record-editor-empty">
+                No source-only person records match these filters.
+              </p>
+            ) : null}
             {sourcePersonReview.records.map((record) => (
               <article
                 id={`source-person-record-${record.id}`}
                 key={record.id}
-                className={`source-person-row confidence-${record.confidence} ${selectedSourcePersonRecordId === record.id ? "is-selected" : ""} ${focusedSourcePersonRecordId === record.id ? "is-review-target" : ""
-                  }`}
+                className={`source-person-row confidence-${record.confidence} ${selectedSourcePersonRecordId === record.id ? "is-selected" : ""} ${
+                  focusedSourcePersonRecordId === record.id ? "is-review-target" : ""
+                }`}
                 title={sourcePersonRecordTitle(record)}
               >
                 <header>
@@ -172,7 +207,12 @@ export function SourcePeopleAdminTab({
                     <strong>{record.fullName}</strong>
                     <small>{record.cemeteryName || "No cemetery"}</small>
                   </div>
-                  <button type="button" className="deed-entry-link-button" data-discard-draft onClick={() => startSourcePersonRecordEdit(record)}>
+                  <button
+                    type="button"
+                    className="deed-entry-link-button"
+                    data-discard-draft
+                    onClick={() => startSourcePersonRecordEdit(record)}
+                  >
                     Edit
                   </button>
                 </header>
@@ -195,7 +235,11 @@ export function SourcePeopleAdminTab({
                   </div>
                   <div>
                     <dt>Location</dt>
-                    <dd>{record.sourcePageNumber ? `Page ${record.sourcePageNumber}` : record.sourceLocationText || "No page"}</dd>
+                    <dd>
+                      {record.sourcePageNumber
+                        ? `Page ${record.sourcePageNumber}`
+                        : record.sourceLocationText || "No page"}
+                    </dd>
                   </div>
                 </dl>
                 <p className="deed-entry-remarks">{record.rawText}</p>
@@ -212,15 +256,26 @@ export function SourcePeopleAdminTab({
             ))}
           </div>
 
-          <form className="reading-entry-edit-form source-person-editor" onSubmit={saveSourcePersonRecord}>
+          <form
+            className="reading-entry-edit-form source-person-editor"
+            onSubmit={(event) => void saveSourcePersonRecord(event)}
+          >
             <div className="section-title">
               <BookOpenText size={16} aria-hidden="true" />
-              <h4>{selectedSourcePersonRecord ? `Edit ${selectedSourcePersonRecord.fullName}` : "New source-only person"}</h4>
+              <h4>
+                {selectedSourcePersonRecord
+                  ? `Edit ${selectedSourcePersonRecord.fullName}`
+                  : "New source-only person"}
+              </h4>
             </div>
             <div className="reading-edit-grid source-person-edit-grid">
               <label>
                 Cemetery
-                <select value={sourcePersonForm.cemeteryId} onChange={(event) => updateSourcePersonForm({ cemeteryId: event.target.value })} required>
+                <select
+                  value={sourcePersonForm.cemeteryId}
+                  onChange={(event) => updateSourcePersonForm({ cemeteryId: event.target.value })}
+                  required
+                >
                   <option value="">Select cemetery</option>
                   {sourcePersonReview.cemeteries.map((cemetery) => (
                     <option key={cemetery.id} value={cemetery.id}>
@@ -231,7 +286,14 @@ export function SourcePeopleAdminTab({
               </label>
               <label>
                 Source
-                <select value={sourcePersonForm.sourceCode} onChange={(event) => updateSourcePersonForm({ sourceCode: event.target.value as SourcePersonRecordSourceCode })}>
+                <select
+                  value={sourcePersonForm.sourceCode}
+                  onChange={(event) =>
+                    updateSourcePersonForm({
+                      sourceCode: event.target.value as SourcePersonRecordSourceCode,
+                    })
+                  }
+                >
                   {sourcePersonSourceOptions.map((sourceCode) => (
                     <option key={sourceCode} value={sourceCode}>
                       {sourcePersonSourceLabels[sourceCode]}
@@ -241,7 +303,14 @@ export function SourcePeopleAdminTab({
               </label>
               <label>
                 Record type
-                <select value={sourcePersonForm.recordType} onChange={(event) => updateSourcePersonForm({ recordType: event.target.value as SourcePersonRecordType })}>
+                <select
+                  value={sourcePersonForm.recordType}
+                  onChange={(event) =>
+                    updateSourcePersonForm({
+                      recordType: event.target.value as SourcePersonRecordType,
+                    })
+                  }
+                >
                   {sourcePersonTypeOptions.map((recordType) => (
                     <option key={recordType} value={recordType}>
                       {sourcePersonTypeLabels[recordType]}
@@ -251,7 +320,14 @@ export function SourcePeopleAdminTab({
               </label>
               <label>
                 Status
-                <select value={sourcePersonForm.status} onChange={(event) => updateSourcePersonForm({ status: event.target.value as SourcePersonRecordStatus })}>
+                <select
+                  value={sourcePersonForm.status}
+                  onChange={(event) =>
+                    updateSourcePersonForm({
+                      status: event.target.value as SourcePersonRecordStatus,
+                    })
+                  }
+                >
                   {sourcePersonStatusOptions.map((status) => (
                     <option key={status} value={status}>
                       {sourcePersonStatusLabels[status]}
@@ -261,7 +337,14 @@ export function SourcePeopleAdminTab({
               </label>
               <label>
                 Confidence
-                <select value={sourcePersonForm.confidence} onChange={(event) => updateSourcePersonForm({ confidence: event.target.value as SourcePersonRecordConfidence })}>
+                <select
+                  value={sourcePersonForm.confidence}
+                  onChange={(event) =>
+                    updateSourcePersonForm({
+                      confidence: event.target.value as SourcePersonRecordConfidence,
+                    })
+                  }
+                >
                   {sourcePersonConfidenceOptions.map((confidence) => (
                     <option key={confidence} value={confidence}>
                       {sourcePersonConfidenceLabels[confidence]}
@@ -275,95 +358,197 @@ export function SourcePeopleAdminTab({
                   type="number"
                   min="1"
                   value={sourcePersonForm.sourcePageNumber ?? ""}
-                  onChange={(event) => updateSourcePersonForm({ sourcePageNumber: event.target.value ? Number(event.target.value) : null })}
+                  onChange={(event) =>
+                    updateSourcePersonForm({
+                      sourcePageNumber: event.target.value ? Number(event.target.value) : null,
+                    })
+                  }
                 />
               </label>
               <label>
                 First name
-                <input value={sourcePersonForm.firstName} onChange={(event) => updateSourcePersonForm({ firstName: event.target.value })} />
+                <input
+                  value={sourcePersonForm.firstName}
+                  onChange={(event) => updateSourcePersonForm({ firstName: event.target.value })}
+                />
               </label>
               <label>
                 Middle name
-                <input value={sourcePersonForm.middleName} onChange={(event) => updateSourcePersonForm({ middleName: event.target.value })} />
+                <input
+                  value={sourcePersonForm.middleName}
+                  onChange={(event) => updateSourcePersonForm({ middleName: event.target.value })}
+                />
               </label>
               <label>
                 Last name
-                <input value={sourcePersonForm.lastName} onChange={(event) => updateSourcePersonForm({ lastName: event.target.value })} />
+                <input
+                  value={sourcePersonForm.lastName}
+                  onChange={(event) => updateSourcePersonForm({ lastName: event.target.value })}
+                />
               </label>
               <label>
                 Maiden name
-                <input value={sourcePersonForm.maidenName} onChange={(event) => updateSourcePersonForm({ maidenName: event.target.value })} />
+                <input
+                  value={sourcePersonForm.maidenName}
+                  onChange={(event) => updateSourcePersonForm({ maidenName: event.target.value })}
+                />
               </label>
               <label className="wide-field">
                 Full name
-                <input value={sourcePersonForm.fullName} onChange={(event) => updateSourcePersonForm({ fullName: event.target.value })} required />
+                <input
+                  value={sourcePersonForm.fullName}
+                  onChange={(event) => updateSourcePersonForm({ fullName: event.target.value })}
+                  required
+                />
               </label>
               <label>
                 Birth date
-                <input type="date" value={sourcePersonForm.birthDate ?? ""} onChange={(event) => updateSourcePersonForm({ birthDate: event.target.value })} />
+                <input
+                  type="date"
+                  value={sourcePersonForm.birthDate ?? ""}
+                  onChange={(event) => updateSourcePersonForm({ birthDate: event.target.value })}
+                />
               </label>
               <label>
                 Birth text
-                <input value={sourcePersonForm.birthDateText} onChange={(event) => updateSourcePersonForm({ birthDateText: event.target.value })} placeholder="1876 or Sept. 1876" />
+                <input
+                  value={sourcePersonForm.birthDateText}
+                  onChange={(event) =>
+                    updateSourcePersonForm({ birthDateText: event.target.value })
+                  }
+                  placeholder="1876 or Sept. 1876"
+                />
               </label>
               <label>
                 Death date
-                <input type="date" value={sourcePersonForm.deathDate ?? ""} onChange={(event) => updateSourcePersonForm({ deathDate: event.target.value })} />
+                <input
+                  type="date"
+                  value={sourcePersonForm.deathDate ?? ""}
+                  onChange={(event) => updateSourcePersonForm({ deathDate: event.target.value })}
+                />
               </label>
               <label>
                 Death text
-                <input value={sourcePersonForm.deathDateText} onChange={(event) => updateSourcePersonForm({ deathDateText: event.target.value })} placeholder="1876 or Sept. 1876" />
+                <input
+                  value={sourcePersonForm.deathDateText}
+                  onChange={(event) =>
+                    updateSourcePersonForm({ deathDateText: event.target.value })
+                  }
+                  placeholder="1876 or Sept. 1876"
+                />
               </label>
               <label>
                 Burial date
-                <input type="date" value={sourcePersonForm.burialDate ?? ""} onChange={(event) => updateSourcePersonForm({ burialDate: event.target.value })} />
+                <input
+                  type="date"
+                  value={sourcePersonForm.burialDate ?? ""}
+                  onChange={(event) => updateSourcePersonForm({ burialDate: event.target.value })}
+                />
               </label>
               <label>
                 Burial text
-                <input value={sourcePersonForm.burialDateText} onChange={(event) => updateSourcePersonForm({ burialDateText: event.target.value })} placeholder="1876 or Sept. 1876" />
+                <input
+                  value={sourcePersonForm.burialDateText}
+                  onChange={(event) =>
+                    updateSourcePersonForm({ burialDateText: event.target.value })
+                  }
+                  placeholder="1876 or Sept. 1876"
+                />
               </label>
               <label>
                 Funeral date
-                <input type="date" value={sourcePersonForm.funeralDate ?? ""} onChange={(event) => updateSourcePersonForm({ funeralDate: event.target.value })} />
+                <input
+                  type="date"
+                  value={sourcePersonForm.funeralDate ?? ""}
+                  onChange={(event) => updateSourcePersonForm({ funeralDate: event.target.value })}
+                />
               </label>
               <label>
                 Funeral text
-                <input value={sourcePersonForm.funeralDateText} onChange={(event) => updateSourcePersonForm({ funeralDateText: event.target.value })} placeholder="1876 or Sept. 1876" />
+                <input
+                  value={sourcePersonForm.funeralDateText}
+                  onChange={(event) =>
+                    updateSourcePersonForm({ funeralDateText: event.target.value })
+                  }
+                  placeholder="1876 or Sept. 1876"
+                />
               </label>
               <label>
                 Age text
-                <input value={sourcePersonForm.ageText} onChange={(event) => updateSourcePersonForm({ ageText: event.target.value })} />
+                <input
+                  value={sourcePersonForm.ageText}
+                  onChange={(event) => updateSourcePersonForm({ ageText: event.target.value })}
+                />
               </label>
               <label>
                 Source label
-                <input value={sourcePersonForm.sourceLabel} onChange={(event) => updateSourcePersonForm({ sourceLabel: event.target.value })} />
+                <input
+                  value={sourcePersonForm.sourceLabel}
+                  onChange={(event) => updateSourcePersonForm({ sourceLabel: event.target.value })}
+                />
               </label>
               <label className="wide-field">
                 Source location
-                <input value={sourcePersonForm.sourceLocationText} onChange={(event) => updateSourcePersonForm({ sourceLocationText: event.target.value })} />
+                <input
+                  value={sourcePersonForm.sourceLocationText}
+                  onChange={(event) =>
+                    updateSourcePersonForm({ sourceLocationText: event.target.value })
+                  }
+                />
               </label>
               <label className="wide-field">
                 Source name
-                <input value={sourcePersonForm.sourceName} onChange={(event) => updateSourcePersonForm({ sourceName: event.target.value })} required />
+                <input
+                  value={sourcePersonForm.sourceName}
+                  onChange={(event) => updateSourcePersonForm({ sourceName: event.target.value })}
+                  required
+                />
               </label>
               <label className="wide-field">
                 Raw source text
-                <textarea value={sourcePersonForm.rawText} onChange={(event) => updateSourcePersonForm({ rawText: event.target.value })} rows={4} required />
+                <textarea
+                  value={sourcePersonForm.rawText}
+                  onChange={(event) => updateSourcePersonForm({ rawText: event.target.value })}
+                  rows={4}
+                  required
+                />
               </label>
               <label className="wide-field">
                 Notes
-                <textarea value={sourcePersonForm.notes} onChange={(event) => updateSourcePersonForm({ notes: event.target.value })} rows={3} />
+                <textarea
+                  value={sourcePersonForm.notes}
+                  onChange={(event) => updateSourcePersonForm({ notes: event.target.value })}
+                  rows={3}
+                />
               </label>
               <label className="wide-field">
                 Change reason
-                <input value={sourcePersonForm.reason} onChange={(event) => updateSourcePersonForm({ reason: event.target.value })} required />
+                <input
+                  value={sourcePersonForm.reason}
+                  onChange={(event) => updateSourcePersonForm({ reason: event.target.value })}
+                  required
+                />
               </label>
             </div>
             <div className="admin-form-actions source-person-editor-actions">
-              <button type="submit" disabled={Boolean(savingSourcePersonKey) || !sourcePersonForm.cemeteryId || !sourcePersonForm.fullName.trim() || !sourcePersonForm.rawText.trim()}>
-                {savingSourcePersonKey === (selectedSourcePersonRecordId || "new") ? "Saving..." : "Save record"}
+              <button
+                type="submit"
+                disabled={
+                  Boolean(savingSourcePersonKey) ||
+                  !sourcePersonForm.cemeteryId ||
+                  !sourcePersonForm.fullName.trim() ||
+                  !sourcePersonForm.rawText.trim()
+                }
+              >
+                {savingSourcePersonKey === (selectedSourcePersonRecordId || "new")
+                  ? "Saving..."
+                  : "Save record"}
               </button>
-              <button type="button" className="secondary-button" onClick={startNewSourcePersonRecord}>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={startNewSourcePersonRecord}
+              >
                 Clear form
               </button>
               {selectedSourcePersonRecord ? (
@@ -373,7 +558,9 @@ export function SourcePeopleAdminTab({
                   disabled={Boolean(savingSourcePersonKey)}
                   onClick={() => void softDeleteSourcePersonRecord(selectedSourcePersonRecord)}
                 >
-                  {savingSourcePersonKey === `delete:${selectedSourcePersonRecord.id}` ? "Deleting..." : "Soft delete"}
+                  {savingSourcePersonKey === `delete:${selectedSourcePersonRecord.id}`
+                    ? "Deleting..."
+                    : "Soft delete"}
                 </button>
               ) : null}
             </div>

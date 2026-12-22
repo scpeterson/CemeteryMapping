@@ -58,7 +58,7 @@ export function DeedRegistryMappingEditor({
   return (
     <form
       className="deed-mapping-editor"
-      onSubmit={save}
+      onSubmit={(event) => void save(event)}
       aria-label={`Modern mapping for row ${entry.sourceRowNumber}`}
     >
       <label>

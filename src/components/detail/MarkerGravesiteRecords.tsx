@@ -234,7 +234,10 @@ export function MarkerGravesiteRelationshipManager({
         <p className="muted">No gravesites are associated with this marker.</p>
       ) : null}
       {canUpdate ? (
-        <form className="headstone-form marker-gravesite-form" onSubmit={submit}>
+        <form
+          className="headstone-form marker-gravesite-form"
+          onSubmit={(event) => void submit(event)}
+        >
           <RecordOptionSearch records={records} label="Search gravesites" />
           <label className="headstone-wide-field">
             Add gravesite

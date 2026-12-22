@@ -1051,6 +1051,19 @@ export function EditOwnershipRecord({
         onFinished={() => setInitial(undefined)}
       />
     );
+
+  async function openEditor() {
+    setLoading(true);
+    setError(undefined);
+    try {
+      setInitial(await fetchOwnershipEditor(eventId));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Unable to open ownership.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="ownership-action">
       <button
@@ -1058,17 +1071,7 @@ export function EditOwnershipRecord({
         className="icon-text-button"
         data-discard-draft
         disabled={loading}
-        onClick={async () => {
-          setLoading(true);
-          setError(undefined);
-          try {
-            setInitial(await fetchOwnershipEditor(eventId));
-          } catch (cause) {
-            setError(cause instanceof Error ? cause.message : "Unable to open ownership.");
-          } finally {
-            setLoading(false);
-          }
-        }}
+        onClick={() => void openEditor()}
       >
         <Pencil size={14} aria-hidden="true" />
         {loading ? "Loading ownership…" : "Edit ownership"}
