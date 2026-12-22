@@ -147,13 +147,18 @@ test("task creation keeps a stable request ID after a lost response and sends th
   await page.route("**/api/task-gravesites?**", (r) =>
     r.fulfill({ json: [{ id: choiceId, code: "TLC-GPS-0001", label: "A-0001" }] }),
   );
+  await page.route("**/api/field-markers?**", (r) =>
+    r.fulfill({ json: [{ id: choiceId, code: "HS-1", label: "Marker 1" }] }),
+  );
   let lost = true;
   const ids: string[] = [];
   await page.route("**/api/cemeteries/*/maintenance-tasks", (r) => {
     const body = r.request().postDataJSON();
     ids.push(body.operationId);
     expect(body).toMatchObject({
+      targetType: "gravesite",
       graveSpaceId: "TLC-GPS-0001",
+      headstoneId: "",
       assignedToId: actorId,
       dueDate: "2026-11-10",
       remindOn: "2026-11-08",
@@ -167,7 +172,15 @@ test("task creation keeps a stable request ID after a lost response and sends th
   await page.goto("/tasks/");
   await page.getByRole("combobox", { name: "Task cemetery", exact: true }).selectOption(cemeteryId);
   await page.getByRole("button", { name: "New maintenance task" }).click();
-  await page.getByRole("combobox", { name: "Task target", exact: true }).selectOption(choiceId);
+  const targetType = page.getByRole("combobox", { name: "Task target type" });
+  const target = page.getByRole("combobox", { name: "Task target", exact: true });
+  await expect(targetType).toHaveValue("gravesite");
+  await targetType.selectOption("headstone");
+  await target.selectOption({ label: "Marker 1" });
+  await targetType.selectOption("gravesite");
+  await expect(target.getByRole("option", { name: "A-0001" })).toBeAttached();
+  await expect(target).toHaveValue("");
+  await target.selectOption(choiceId);
   await page.getByRole("combobox", { name: "Maintenance issue" }).selectOption(choiceId);
   await page.getByRole("combobox", { name: "Task priority" }).selectOption(choiceId);
   await page.getByRole("combobox", { name: /^Assigned member/ }).selectOption(actorId);
