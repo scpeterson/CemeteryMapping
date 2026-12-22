@@ -40,8 +40,8 @@ export { setAccessTokenProvider } from "./apiClient";
 export async function fetchCemeteryData(attempts = 5, signal?: AbortSignal): Promise<CemeteryData> {
   const url = `${normalizeBaseUrl(apiBaseUrl)}/cemetery-map`;
   return retryTransient(
-    async () => {
-      const response = await authorizedFetch(url, { signal });
+    async (timeoutMs) => {
+      const response = await authorizedFetch(url, { signal, timeoutMs });
       return jsonResponse<CemeteryData>(response, "Cemetery API");
     },
     { attempts, signal },

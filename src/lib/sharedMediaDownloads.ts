@@ -1,4 +1,4 @@
-import { authorizedFetch, jsonResponse, subscribeAuthSession } from "../api/apiClient";
+import { downloadFile, subscribeAuthSession } from "../api/apiClient";
 
 type Download = {
   controller: AbortController;
@@ -17,11 +17,11 @@ type MediaDownloadOptions = {
 /** Shares only active consumers' downloads; the last release removes the entry. */
 export function createMediaDownloads({
   fetchBlob = async (source, signal) => {
-    const response = await authorizedFetch(source, { signal, cache: "no-store" });
-    if (!response.ok) await jsonResponse(response, "Photo download");
-    return response.blob();
+    const { blob } = await downloadFile(source, "Photo download", { signal, cache: "no-store" });
+    return blob;
   },
-  createUrl = (blob) => URL.createObjectURL(blob), revokeUrl = (url) => URL.revokeObjectURL(url),
+  createUrl = (blob) => URL.createObjectURL(blob),
+  revokeUrl = (url) => URL.revokeObjectURL(url),
 }: MediaDownloadOptions = {}) {
   const current = new Map<string, Download>();
   const active = new Set<Download>();
@@ -38,20 +38,28 @@ export function createMediaDownloads({
       let entry = current.get(source);
       if (!entry || fresh) {
         const controller = new AbortController();
-        const download: Download = { controller, users: 0, disposed: false, promise: Promise.resolve("") };
+        const download: Download = {
+          controller,
+          users: 0,
+          disposed: false,
+          promise: Promise.resolve(""),
+        };
         current.set(source, download);
         active.add(download);
-        download.promise = Promise.resolve().then(() => {
-          controller.signal.throwIfAborted();
-          return fetchBlob(source, controller.signal);
-        }).then((blob) => {
-          controller.signal.throwIfAborted();
-          download.url = createUrl(blob);
-          return download.url;
-        }).catch((error) => {
-          if (current.get(source) === download) current.delete(source);
-          throw error;
-        });
+        download.promise = Promise.resolve()
+          .then(() => {
+            controller.signal.throwIfAborted();
+            return fetchBlob(source, controller.signal);
+          })
+          .then((blob) => {
+            controller.signal.throwIfAborted();
+            download.url = createUrl(blob);
+            return download.url;
+          })
+          .catch((error) => {
+            if (current.get(source) === download) current.delete(source);
+            throw error;
+          });
         entry = download;
       }
       const acquired = entry;

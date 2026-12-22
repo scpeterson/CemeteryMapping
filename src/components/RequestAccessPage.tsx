@@ -3,7 +3,7 @@ import { Button } from "./ui/Button";
 import { Notice } from "./ui/Feedback";
 import { AccessRequestVerification } from "./AccessRequestVerification";
 import { appEnvironment, apiBaseUrl } from "../config/environment";
-import { jsonRequest, jsonResponse, normalizeBaseUrl } from "../api/apiClient";
+import { publicFetch, jsonRequest, jsonResponse, normalizeBaseUrl } from "../api/apiClient";
 
 export function RequestAccessPage() {
   const [form, setForm] = useState({
@@ -32,7 +32,7 @@ export function RequestAccessPage() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(
+      const response = await publicFetch(
         `${normalizeBaseUrl(apiBaseUrl)}/access-requests`,
         jsonRequest("POST", { ...form, turnstileToken: token }),
       );
