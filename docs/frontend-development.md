@@ -194,6 +194,23 @@ Preserve cascade order when moving rules. Check print output when changing repor
 
 `tests/auth-layout.spec.ts` runs the production shell with a controlled Auth0 context, so layout tests exercise the signed-in controls even when normal TEST authentication is disabled. Cover long identities, fallback labels, phone navigation, logout/canceled logout, and report print visibility. The application header is excluded from print output while reports remain printable. `tests/application-header.spec.ts` additionally covers header sizing, the phone menu, permissions, and dialogs launched while the map is hidden.
 
+### Auth0 initialization and recovery
+
+`resolveAuth0Config` in `src/config/auth0.ts` validates the [frontend settings](auth0-test-tenant.md#application-environment) and uses the same hostname check as the browser security headers. Keep the disabled and invalid states distinct. An invalid configuration blocks protected screens while leaving `/request-access` and the local `/field/` workspace available.
+
+`CemeteryAuthProvider` supplies both entry points with the same client, audience, scope, and current-origin callback. The main workspace uses redirect sign-in. Field collection uses a popup and limits the error boundary to the connection controls so a failed SDK startup leaves the editor mounted. `useCemeteryAuth` installs the token provider before child effects issue requests and clears it on cleanup or an identity change.
+
+Handle SDK startup exceptions, hook errors, and rejected sign-in actions separately. Map stable error codes to recovery instructions with `signInMessage`. Keep raw SDK messages and callback parameters out of the UI.
+
+Run these checks from the repository root. The recovery tests use the Auth0 SDK with fixture settings and intercept the authorization redirect. A live tenant sign-in still needs separate verification.
+
+```bash
+node --test scripts/frontend-auth.test.mjs
+APP_ENV=test BROWSER_SUITE=fixture npx playwright test tests/auth-startup.spec.ts tests/auth-recovery.spec.ts tests/offline-fieldwork.spec.ts
+npx playwright test --config playwright.webkit.config.ts tests/auth-recovery.spec.ts
+npx playwright test --config playwright.field-offline.config.ts
+```
+
 ## Protected Photos
 
 Use `src/hooks/useMediaUrl.ts` for protected media, as the gallery and marker reports do. It fetches same-API-origin `/media/` images through `authorizedFetch`, creates an object URL, aborts stale loads, and revokes the object URL on cleanup. Gallery downloads begin near the viewport, preview existing thumbnails, and load originals in a viewer only when opened. Protected downloads remain uncached; report photos remain eager for printing. External image URLs bypass the authenticated fetch. Do not use a plain `<img src="/media/...">` for protected assets or persist a temporary `blob:` URL as a share link.

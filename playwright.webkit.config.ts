@@ -8,6 +8,7 @@ export default defineConfig({
   ...fixtureSuite("webkit", 5196, vite("--mode test")),
   testMatch: [
     "security-headers.spec.ts",
+    "auth-recovery.spec.ts",
     "map-controls.spec.ts",
     "search-mobile.spec.ts",
     "map-highlighting.spec.ts",
@@ -24,6 +25,7 @@ export default defineConfig({
       name: "iphone",
       testMatch: [
         "security-headers.spec.ts",
+        "auth-recovery.spec.ts",
         "map-controls.spec.ts",
         "search-mobile.spec.ts",
         "photo-orientation.spec.ts",

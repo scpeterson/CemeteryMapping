@@ -1,27 +1,35 @@
-import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
-import { ReactNode, useLayoutEffect } from "react";
+import { type ReactNode, useState } from "react";
+import { CemeteryAuthProvider } from "./CemeteryAuthProvider";
+import { signInMessage } from "./authMessages";
+import { useCemeteryAuth } from "./useCemeteryAuth";
 import { SessionContext } from "./sessionContext";
 import { confirmDiscardChanges } from "../hooks/useDraftState";
-import { setAccessTokenProvider } from "../api/cemeteryApi";
-import { auth0Audience, auth0ClientId, auth0Domain, auth0Scope, isAuth0Enabled } from "../config/environment";
 
 type Auth0AppProviderProps = {
   children: ReactNode;
 };
 
 export function AuthenticatedShell({ children }: Auth0AppProviderProps) {
-  const { error, getAccessTokenSilently, isAuthenticated, isLoading, loginWithRedirect, logout, user } = useAuth0();
+  const { error, isAuthenticated, isLoading, loginWithRedirect, logout, user } = useCemeteryAuth();
+  const [loginError, setLoginError] = useState("");
+  const [logoutFailed, setLogoutFailed] = useState(false);
 
-  // Install authentication before descendant passive effects issue API requests.
-  useLayoutEffect(() => {
-    if (!isAuthenticated) {
-      setAccessTokenProvider(undefined);
-      return undefined;
+  async function signIn() {
+    try {
+      await loginWithRedirect();
+    } catch (reason) {
+      setLoginError(signInMessage(reason));
     }
+  }
 
-    setAccessTokenProvider(() => getAccessTokenSilently());
-    return () => setAccessTokenProvider(undefined);
-  }, [getAccessTokenSilently, isAuthenticated, user?.sub]);
+  async function signOut() {
+    if (!confirmDiscardChanges()) return;
+    try {
+      await logout({ logoutParams: { returnTo: window.location.origin } });
+    } catch {
+      setLogoutFailed(true);
+    }
+  }
 
   if (isLoading) {
     return (
@@ -31,12 +39,12 @@ export function AuthenticatedShell({ children }: Auth0AppProviderProps) {
     );
   }
 
-  if (error) {
+  if (error || (loginError && !isAuthenticated)) {
     return (
       <main className="auth-screen auth-screen-error" role="alert">
         <h1>Unable to sign in</h1>
-        <p>{error.message}</p>
-        <button type="button" onClick={() => void loginWithRedirect()}>
+        <p>{loginError || signInMessage(error)}</p>
+        <button type="button" onClick={signIn}>
           Try again
         </button>
       </main>
@@ -48,41 +56,38 @@ export function AuthenticatedShell({ children }: Auth0AppProviderProps) {
       <main className="auth-screen">
         <h1>Cemetery Mapping</h1>
         <p>Sign in with an approved account to access cemetery records.</p>
-        <button type="button" onClick={() => void loginWithRedirect()}>
+        <button type="button" onClick={signIn}>
           Sign in
         </button>
-        <p>Need an account? <a href="/request-access">Request access</a></p>
+        <p>
+          Need an account? <a href="/request-access">Request access</a>
+        </p>
       </main>
     );
   }
 
   return (
-    <SessionContext.Provider value={{
-      accountId: user?.sub,
-      identity: user?.email ?? user?.name ?? "Signed in",
-      signOut: () => {
-        if (confirmDiscardChanges()) void logout({ logoutParams: { returnTo: window.location.origin } });
-      },
-    }}>
+    <SessionContext.Provider
+      value={{
+        accountId: user?.sub,
+        identity: user?.email ?? user?.name ?? "Signed in",
+        signOut,
+      }}
+    >
+      {logoutFailed && (
+        <p role="alert">
+          Sign-out could not be confirmed. Try signing out again before leaving this device.
+        </p>
+      )}
       {children}
     </SessionContext.Provider>
   );
 }
 
 export function Auth0AppProvider({ children }: Auth0AppProviderProps) {
-  if (!isAuth0Enabled) return children;
-
   return (
-    <Auth0Provider
-      domain={auth0Domain}
-      clientId={auth0ClientId}
-      authorizationParams={{
-        audience: auth0Audience,
-        redirect_uri: window.location.origin,
-        scope: auth0Scope,
-      }}
-    >
+    <CemeteryAuthProvider>
       <AuthenticatedShell>{children}</AuthenticatedShell>
-    </Auth0Provider>
+    </CemeteryAuthProvider>
   );
 }
