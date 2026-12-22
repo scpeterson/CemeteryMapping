@@ -159,6 +159,26 @@ When a new Admin UI user is saved without an Auth0 user ID, the API searches Aut
 
 The Admin UI can also deactivate or reactivate existing application users. This updates only `app_users.is_active`; it does not delete the local mapping and does not delete or disable the Auth0 account.
 
+### Recovering from provisioning failures
+
+The Users and Cemetery Members workflows share a management client. Each token,
+lookup, creation and password reset request has a 10-second deadline that includes
+reading the response. Concurrent requests share token acquisition within one API
+process. A failed token request can be retried on the next operation.
+
+- If Auth0 is unavailable during lookup, wait and try again. Only an empty,
+  successful lookup allows creation.
+- If creation is unconfirmed, check the correct Auth0 tenant by email before
+  trying again. The account may exist even if the response was lost.
+- If the account was created but the invitation is unconfirmed, verify password
+  setup before notifying the user. Save again with the same email to finish the
+  local assignment. Finding an existing account does not resend an invitation.
+
+The API never automatically replays creation or invitation requests. Use the
+displayed reference ID to find the corresponding system event. Run
+`node --test server/auth0Management.test.mjs` to exercise the failure cases
+without contacting a tenant or sending mail.
+
 ## Application Environment
 
 For TEST-mode local frontend runs, use `.env.test.local`:

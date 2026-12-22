@@ -73,14 +73,16 @@ export async function authorizedFetch(url: string, init?: RequestInit) {
 
 async function responseErrorDetail(
   response: Response,
-): Promise<{ error?: string; referenceId?: string }> {
+): Promise<{ error?: string; referenceId?: string; code?: string }> {
   try {
     const body = (await response.clone().json()) as {
       error?: unknown;
+      code?: unknown;
       referenceId?: unknown;
     } | null;
     return {
       error: typeof body?.error === "string" ? body.error.trim() : undefined,
+      code: typeof body?.code === "string" ? body.code : undefined,
       referenceId:
         typeof body?.referenceId === "string" && /^[a-zA-Z0-9-]{1,80}$/u.test(body.referenceId)
           ? body.referenceId
@@ -88,6 +90,24 @@ async function responseErrorDetail(
     };
   } catch {
     return {};
+  }
+}
+
+// Never display upstream response text for server errors.
+function serverErrorMessage(code?: string) {
+  switch (code) {
+    case "auth0_timeout":
+      return "Auth0 timed out before account creation. Try again in a moment.";
+    case "auth0_unavailable":
+      return "Auth0 is temporarily unavailable. Try again later.";
+    case "auth0_invalid_response":
+      return "Auth0 could not verify the account. Contact a system administrator.";
+    case "auth0_creation_unconfirmed":
+      return "Auth0 account creation could not be confirmed. Check the account by email in Auth0 before trying again.";
+    case "auth0_invitation_unconfirmed":
+      return "The Auth0 account was created, but the invitation could not be confirmed. Check password setup with a system administrator, then save again using the same email.";
+    default:
+      return "Something went wrong on the server. Please try again. If this continues, contact an administrator.";
   }
 }
 
@@ -116,7 +136,7 @@ export async function jsonResponse<T>(
     };
     let message =
       response.status >= 500
-        ? "Something went wrong on the server. Please try again. If this continues, contact an administrator."
+        ? serverErrorMessage(detail.code)
         : messages[response.status] ||
           "The request could not be completed. Reload the page and try again.";
     if (detail.referenceId) message += ` Reference: ${detail.referenceId}.`;
