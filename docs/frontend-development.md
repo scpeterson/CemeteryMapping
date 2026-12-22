@@ -147,7 +147,7 @@ Gravesite updates additionally send the detail response's `version` as `expected
 
 ### Cemetery rules draft protection
 
-`CemeteryRules` maintains its own draft. The duplicate `beforeunload` listener was removed. One effect now depends on whether a draft exists, so typing keeps the same listener in place. A failed save leaves the draft and warning active. A successful save, confirmed discard, or unmount removes the listener. Both this effect and the shared draft guard retain `event.returnValue` alongside `preventDefault()` for legacy browser compatibility.
+`CemeteryRules` maintains its own draft and registers one `beforeunload` listener while a draft exists. Typing keeps the same listener in place. A failed save leaves the draft and warning active. A successful save, confirmed discard, or unmount removes the listener. Both the rules editor and the shared draft guard call `event.preventDefault()` to request the browser’s confirmation dialog.
 
 The [cemetery rules workflow](operator-workflows.md#editing-cemetery-rules) is covered by `tests/application-header.spec.ts`. The test dispatches a cancelable event and counts calls to `preventDefault()` to detect duplicate handlers without opening a native browser dialog. Run the focused check with
 
