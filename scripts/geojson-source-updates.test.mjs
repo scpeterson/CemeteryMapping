@@ -173,3 +173,65 @@ test("queued saves and a cemetery switch finish in order after a worker error", 
   assert.deepEqual(source.records(), switchTo.features);
   assert.equal(source.listenerCount(), 0);
 });
+
+test("replacement-only sources retry a resolved error once and always send full geometry", async () => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater("replace");
+  const data = collection([feature("p")]);
+  const full = source.setData;
+  source.setData = async () => {
+    source.setData = full;
+    source.calls.push("event");
+    source.fail();
+  };
+  await sync(source, data);
+  assert.deepEqual(source.records(), data.features);
+  await sync(source, data);
+  await sync(source, collection([]));
+  assert.deepEqual(source.calls, ["event", "full", "full", "full"]);
+  assert.deepEqual(source.records(), []);
+  assert.equal(source.listenerCount(), 0);
+});
+
+test("a rejected full write and failed retry leave the source available for a manual retry", async () => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater("replace");
+  const data = collection([feature("area")]);
+  const full = source.setData;
+  source.setData = async () => {
+    source.calls.push("failed");
+    throw new Error("worker unavailable");
+  };
+  await assert.rejects(sync(source, data), /worker unavailable/);
+  assert.equal(source.listenerCount(), 0);
+  source.setData = full;
+  await sync(source, data);
+  assert.deepEqual(source.calls, ["failed", "failed", "full"]);
+  assert.deepEqual(source.records(), data.features);
+});
+
+test("superseded or unmounted overlays skip stale retries and queued writes", async () => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater("replace");
+  const started = Promise.withResolvers(),
+    release = Promise.withResolvers();
+  const full = source.setData;
+  let active = true;
+  source.setData = async () => {
+    source.setData = full;
+    source.calls.push("started");
+    started.resolve();
+    await release.promise;
+    source.fail();
+  };
+  const stale = sync(source, collection([feature("old")]), () => active);
+  await started.promise;
+  const queued = sync(source, collection([feature("intermediate")]), () => active);
+  active = false;
+  const latest = sync(source, collection([feature("latest")]));
+  release.resolve();
+  await Promise.all([stale, queued, latest]);
+  assert.deepEqual(source.records(), [feature("latest")]);
+  assert.deepEqual(source.calls, ["started", "full"]);
+  assert.equal(source.listenerCount(), 0);
+});

@@ -147,9 +147,9 @@ For stale gravesite edits, follow the reconciliation steps below rather than rep
 
 ### When map records may be out of date
 
-If a map update fails after a save, the application automatically tries to redraw the affected layer from the records it has loaded. If the map says **Some map records may be out of date**, check the record details before relying on the map.
+If a map update fails after a save, the application automatically tries to redraw the affected layer from the records it has loaded. If the map says **Some map layers may be out of date**, check the record details before relying on the map.
 
-Select **Retry gravesites**, **Retry lots**, or **Retry markers** for each affected layer. Retry redraws that layer without submitting another save. If the original save succeeded, you do not need to repeat it.
+Select the retry button for each affected layer. Gravesites, lots, markers, boundaries, sections, and restricted areas can each be redrawn independently. **Retry measurement** redraws the measurement from your current points. You do not need to place the points again or repeat a successful save.
 
 The warning clears when all affected layers update successfully. If it persists, report the cemetery, affected layer, and record ID to an administrator. Switching to Diagram view only hides external layers and cannot correct stale record data.
 
