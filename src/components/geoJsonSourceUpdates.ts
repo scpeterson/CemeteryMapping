@@ -11,8 +11,12 @@ function snapshot(data: GeoJSON.FeatureCollection): Snapshot | undefined {
   return result;
 }
 
-function changes(previous: Snapshot, next: Snapshot, data: GeoJSON.FeatureCollection): GeoJSONSourceDiff {
-  const remove = [...previous.keys()].filter(id => !next.has(id));
+function changes(
+  previous: Snapshot,
+  next: Snapshot,
+  data: GeoJSON.FeatureCollection,
+): GeoJSONSourceDiff {
+  const remove = [...previous.keys()].filter((id) => !next.has(id));
   const add: GeoJSON.Feature[] = [];
   const update: NonNullable<GeoJSONSourceDiff["update"]> = [];
   for (const feature of data.features) {
@@ -23,21 +27,45 @@ function changes(previous: Snapshot, next: Snapshot, data: GeoJSON.FeatureCollec
       update.push({
         id,
         newGeometry: feature.geometry!,
-        removeProperties: Object.keys(JSON.parse(old).properties ?? {}).filter(key => !Object.hasOwn(feature.properties ?? {}, key)),
-        addOrUpdateProperties: Object.entries(feature.properties ?? {}).map(([key, value]) => ({ key, value })),
+        removeProperties: Object.keys(JSON.parse(old).properties ?? {}).filter(
+          (key) => !Object.hasOwn(feature.properties ?? {}, key),
+        ),
+        addOrUpdateProperties: Object.entries(feature.properties ?? {}).map(([key, value]) => ({
+          key,
+          value,
+        })),
       });
     }
   }
   return { remove, add, update };
 }
 
+type Source = Pick<GeoJSONSource, "setData" | "updateData" | "on">;
+
+// A MapLibre worker failure can emit a source error and still resolve the
+// update promise. Watch only this source, for the duration of this attempt.
+async function applyUpdate(source: Source, write: () => Promise<void>) {
+  let failure: Error | undefined;
+  const subscription = source.on("error", (event) => {
+    failure = new Error(event.error.message, { cause: event.error });
+  });
+  try {
+    await write();
+    if (failure) throw failure;
+  } finally {
+    subscription.unsubscribe();
+  }
+}
+
 /** Serialize updates per source so rapid saves and cemetery switches cannot apply stale diffs. */
 export function createGeoJsonSourceUpdater() {
-  type Source = Pick<GeoJSONSource, "setData" | "updateData">;
   const states = new WeakMap<Source, { previous?: Snapshot; tail: Promise<void> }>();
   return (source: Source, data: GeoJSON.FeatureCollection): Promise<void> => {
     let state = states.get(source);
-    if (!state) { state = { tail: Promise.resolve() }; states.set(source, state); }
+    if (!state) {
+      state = { tail: Promise.resolve() };
+      states.set(source, state);
+    }
     const current = state;
     const task = current.tail.then(async () => {
       const next = snapshot(data);
@@ -47,14 +75,19 @@ export function createGeoJsonSourceUpdater() {
       // Full replacements are simpler and cheaper for initial loads, invalid IDs,
       // or broad scope changes. Keep sparse edits on the incremental path.
       if (!diff || count > Math.max(1, data.features.length / 4)) {
-        await source.setData(data);
+        await applyUpdate(source, () => source.setData(data));
       } else {
-        try { await source.updateData(diff); }
-        catch { await source.setData(data); }
+        try {
+          await applyUpdate(source, () => source.updateData(diff));
+        } catch {
+          await applyUpdate(source, () => source.setData(data));
+        }
       }
       current.previous = next;
     });
-    current.tail = task.catch(() => { current.previous = undefined; });
+    current.tail = task.catch(() => {
+      current.previous = undefined;
+    });
     return task;
   };
 }

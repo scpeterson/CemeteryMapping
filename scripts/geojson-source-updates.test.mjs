@@ -1,14 +1,33 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createGeoJsonSourceUpdater } from "../src/components/geoJsonSourceUpdates.ts";
-const feature = (id, properties = { status: "available" }, coordinates = [0, 0]) => ({ type: "Feature", id, properties, geometry: { type: "Point", coordinates } });
-const collection = features => ({ type: "FeatureCollection", features });
+const feature = (id, properties = { status: "available" }, coordinates = [0, 0]) => ({
+  type: "Feature",
+  id,
+  properties,
+  geometry: { type: "Point", coordinates },
+});
+const collection = (features) => ({ type: "FeatureCollection", features });
 function harness() {
   let records = new Map();
   const calls = [];
+  const listeners = new Set();
   return {
-    calls, records: () => [...records.values()],
-    async setData(data) { calls.push("full"); records = new Map(data.features.map(f => [f.id, structuredClone(f)])); },
+    on(type, listener) {
+      assert.equal(type, "error");
+      listeners.add(listener);
+      return { unsubscribe: () => listeners.delete(listener) };
+    },
+    fail() {
+      for (const listener of listeners) listener({ error: new Error("worker failed") });
+    },
+    listenerCount: () => listeners.size,
+    calls,
+    records: () => [...records.values()],
+    async setData(data) {
+      calls.push("full");
+      records = new Map(data.features.map((f) => [f.id, structuredClone(f)]));
+    },
     async updateData(diff) {
       calls.push("incremental");
       for (const id of diff.remove) records.delete(id);
@@ -16,7 +35,10 @@ function harness() {
       for (const update of diff.update) {
         const properties = { ...records.get(update.id).properties };
         for (const key of update.removeProperties) delete properties[key];
-        Object.assign(properties, Object.fromEntries(update.addOrUpdateProperties.map(({key,value}) => [key,value])));
+        Object.assign(
+          properties,
+          Object.fromEntries(update.addOrUpdateProperties.map(({ key, value }) => [key, value])),
+        );
         records.set(update.id, feature(update.id, properties, update.newGeometry.coordinates));
       }
     },
@@ -24,10 +46,13 @@ function harness() {
 }
 
 test("sparse edits, additions and removals preserve exact geometry and remove old properties", async () => {
-  const source = harness(), sync = createGeoJsonSourceUpdater();
-  const initial = Array.from({length: 20}, (_, id) => feature(String(id)));
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
+  const initial = Array.from({ length: 20 }, (_, id) => feature(String(id)));
   await sync(source, collection(initial));
-  const next = initial.map((f, i) => i === 0 ? feature(f.id, { label: "Changed" }, [1, 2]) : f).slice(0, -1);
+  const next = initial
+    .map((f, i) => (i === 0 ? feature(f.id, { label: "Changed" }, [1, 2]) : f))
+    .slice(0, -1);
   next.push(feature("new"));
   await sync(source, collection(next));
   assert.deepEqual(source.calls, ["full", "incremental"]);
@@ -37,18 +62,27 @@ test("sparse edits, additions and removals preserve exact geometry and remove ol
 });
 
 test("rapid edits are serialized and failed diffs recover with a full replacement", async () => {
-  const source = harness(), sync = createGeoJsonSourceUpdater();
-  const initial = Array.from({length: 20}, (_, id) => feature(String(id)));
-  const second = initial.map((f, i) => i === 0 ? feature(f.id, {status:"sold"}) : f);
-  const third = second.map((f, i) => i === 1 ? feature(f.id, {status:"occupied"}) : f);
-  source.updateData = async () => { throw new Error("worker failed"); };
-  await Promise.all([sync(source, collection(initial)), sync(source, collection(second)), sync(source, collection(third))]);
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
+  const initial = Array.from({ length: 20 }, (_, id) => feature(String(id)));
+  const second = initial.map((f, i) => (i === 0 ? feature(f.id, { status: "sold" }) : f));
+  const third = second.map((f, i) => (i === 1 ? feature(f.id, { status: "occupied" }) : f));
+  source.updateData = async () => {
+    throw new Error("worker failed");
+  };
+  await Promise.all([
+    sync(source, collection(initial)),
+    sync(source, collection(second)),
+    sync(source, collection(third)),
+  ]);
   assert.deepEqual(source.records(), third);
   assert.deepEqual(source.calls, ["full", "full", "full"]);
 });
 
 test("new source instances, broad scope changes and invalid IDs use full replacements", async () => {
-  const source = harness(), other = harness(), sync = createGeoJsonSourceUpdater();
+  const source = harness(),
+    other = harness(),
+    sync = createGeoJsonSourceUpdater();
   await sync(source, collection([feature("a"), feature("b")]));
   await sync(source, collection([feature("c"), feature("d")]));
   await sync(other, collection([feature("c")]));
@@ -59,12 +93,83 @@ test("new source instances, broad scope changes and invalid IDs use full replace
 });
 
 test("a failed full replacement invalidates the snapshot so the next edit retries safely", async () => {
-  const source = harness(), sync = createGeoJsonSourceUpdater();
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
   const setData = source.setData.bind(source);
-  source.setData = async () => { throw new Error("source removed"); };
+  source.setData = async () => {
+    throw new Error("source removed");
+  };
   await assert.rejects(sync(source, collection([feature("a")])), /source removed/);
   source.setData = setData;
   await sync(source, collection([feature("b")]));
   assert.deepEqual(source.records(), [feature("b")]);
   assert.deepEqual(source.calls, ["full"]);
+});
+
+test("a resolved worker error recovers once and does not affect other sources", async () => {
+  const source = harness(),
+    other = harness(),
+    sync = createGeoJsonSourceUpdater();
+  const original = collection([feature("A")]);
+  const sold = collection([feature("A", { status: "sold" })]);
+  await Promise.all([sync(source, original), sync(other, original)]);
+  source.updateData = async () => {
+    source.calls.push("incremental");
+    await Promise.resolve();
+    source.fail();
+  };
+  await Promise.all([sync(source, sold), sync(other, sold)]);
+  await sync(source, sold);
+  assert.deepEqual(source.calls, ["full", "incremental", "full"]);
+  assert.deepEqual(other.calls, ["full", "incremental"]);
+  assert.deepEqual(source.records(), sold.features);
+  assert.equal(source.listenerCount(), 0);
+  assert.equal(other.listenerCount(), 0);
+});
+
+test("failed recovery invalidates the snapshot even when the next input matches the old state", async () => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
+  const original = collection([feature("A")]);
+  await sync(source, original);
+  const full = source.setData;
+  source.updateData = async () => source.fail();
+  source.setData = async () => {
+    source.calls.push("failed replacement");
+    source.fail();
+  };
+  await assert.rejects(
+    sync(source, collection([feature("A", { status: "sold" })])),
+    /worker failed/,
+  );
+  assert.equal(source.listenerCount(), 0);
+  source.setData = full;
+  await sync(source, original);
+  assert.deepEqual(source.calls, ["full", "failed replacement", "full"]);
+});
+
+test("queued saves and a cemetery switch finish in order after a worker error", async () => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
+  await sync(source, collection([feature("first:A")]));
+  const incremental = source.updateData;
+  const gate = Promise.withResolvers();
+  source.updateData = async () => {
+    source.updateData = incremental;
+    await gate.promise;
+    source.fail();
+  };
+  const switchTo = collection([feature("second:A")]);
+  const writes = [
+    sync(source, collection([feature("first:A", { status: "sold" })])),
+    sync(source, collection([feature("first:A", { status: "occupied" })])),
+    sync(source, switchTo),
+  ];
+  await Promise.resolve();
+  assert.equal(source.listenerCount(), 1);
+  gate.resolve();
+  await Promise.all(writes);
+  assert.deepEqual(source.calls, ["full", "full", "incremental", "full"]);
+  assert.deepEqual(source.records(), switchTo.features);
+  assert.equal(source.listenerCount(), 0);
 });

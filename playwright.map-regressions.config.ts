@@ -5,6 +5,7 @@ export default defineConfig({
   ...fixtureSuite("map-regressions", 5203),
   testMatch: [
     "map-highlighting.spec.ts",
+    "map-source-updates.spec.ts",
     "map-status-filter.spec.ts",
     "map-layer-errors.spec.ts",
     "map-worker.spec.ts",
