@@ -1,14 +1,31 @@
 import { addPasdaImagery, updatePasdaImagery } from "./pasdaImagery";
 import { type RasterTileSource, type Map } from "maplibre-gl";
 import type { CemeteryData, GraveSpaceSummary, HeadstoneSummary } from "../types";
-import { boundariesFeatureCollection, gravesFeatureCollection, headstonesFeatureCollection, lotRestrictedAreasFeatureCollection, lotsFeatureCollection, sectionsFeatureCollection } from "../lib/geojson";
+import {
+  boundariesFeatureCollection,
+  gravesFeatureCollection,
+  headstonesFeatureCollection,
+  lotRestrictedAreasFeatureCollection,
+  lotsFeatureCollection,
+  sectionsFeatureCollection,
+} from "../lib/geojson";
 import { statusColors } from "../lib/format";
 
 export type MapViewMode = "geographic" | "diagram";
 
-export const selectableGraveLayers = ["graves-fill", "graves-line", "grave-labels", "veteran-grave-symbols"];
+export const selectableGraveLayers = [
+  "graves-fill",
+  "graves-line",
+  "grave-labels",
+  "veteran-grave-symbols",
+];
 export const selectableLotLayers = ["lots-fill", "lots-line", "lots-label"];
-export const selectableHeadstoneLayers = ["headstones-circle", "headstones-halo", "headstones-plot-symbol", "headstones-monolith-symbol"];
+export const selectableHeadstoneLayers = [
+  "headstones-circle",
+  "headstones-halo",
+  "headstones-plot-symbol",
+  "headstones-monolith-symbol",
+];
 
 const mapLayerOrder = [
   "pasda-imagery-2017",
@@ -34,7 +51,8 @@ const mapLayerOrder = [
   "lots-label",
 ];
 
-const alleghenyParcelsExportUrl = "https://gisdata.alleghenycounty.us/arcgis/rest/services/EGIS/Web_Parcels/MapServer/export";
+const alleghenyParcelsExportUrl =
+  "https://gisdata.alleghenycounty.us/arcgis/rest/services/EGIS/Web_Parcels/MapServer/export";
 const alleghenyParcelsDynamicLayers = encodeURIComponent(
   JSON.stringify([
     {
@@ -183,7 +201,10 @@ export function addSectionLabelLayer(map: Map) {
 export function addLotLayers(map: Map, data: CemeteryData) {
   ensureProhibitedLotPattern(map);
   map.addSource("lots", { type: "geojson", promoteId: "key", data: lotsFeatureCollection(data) });
-  map.addSource("lot-restricted-areas", { type: "geojson", data: lotRestrictedAreasFeatureCollection(data) });
+  map.addSource("lot-restricted-areas", {
+    type: "geojson",
+    data: lotRestrictedAreasFeatureCollection(data),
+  });
   map.addLayer({
     id: "lots-fill",
     type: "fill",
@@ -191,7 +212,8 @@ export function addLotLayers(map: Map, data: CemeteryData) {
     paint: {
       "fill-color": [
         "case",
-        ["==", ["get", "areaType"], "passageway"], "#b8871d",
+        ["==", ["get", "areaType"], "passageway"],
+        "#b8871d",
         ["==", ["get", "burialUseStatus"], "non_burial"],
         "#64748b",
         ["==", ["get", "burialUseStatus"], "partially_restricted"],
@@ -202,7 +224,8 @@ export function addLotLayers(map: Map, data: CemeteryData) {
       ],
       "fill-opacity": [
         "case",
-        ["==", ["get", "areaType"], "passageway"], 0.16,
+        ["==", ["get", "areaType"], "passageway"],
+        0.16,
         ["==", ["get", "burialUseStatus"], "non_burial"],
         0.2,
         ["==", ["get", "burialUseStatus"], "partially_restricted"],
@@ -232,7 +255,8 @@ export function addLotLayers(map: Map, data: CemeteryData) {
         "case",
         ["boolean", ["feature-state", "selected"], false],
         "#ff1493",
-        ["==", ["get", "areaType"], "passageway"], "#b8871d",
+        ["==", ["get", "areaType"], "passageway"],
+        "#b8871d",
         ["==", ["get", "burialUseStatus"], "non_burial"],
         "#475569",
         ["==", ["get", "burialUseStatus"], "partially_restricted"],
@@ -241,8 +265,22 @@ export function addLotLayers(map: Map, data: CemeteryData) {
         "#b45309",
         "#f97316",
       ],
-      "line-opacity": ["case", ["==", ["get", "geometryConfidence"], "estimated"], 0.72, ["==", ["get", "geometryConfidence"], "draft"], 0.56, 0.95],
-      "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 4, ["==", ["get", "geometryType"], "schematic"], 1.8, 2.4],
+      "line-opacity": [
+        "case",
+        ["==", ["get", "geometryConfidence"], "estimated"],
+        0.72,
+        ["==", ["get", "geometryConfidence"], "draft"],
+        0.56,
+        0.95,
+      ],
+      "line-width": [
+        "case",
+        ["boolean", ["feature-state", "selected"], false],
+        4,
+        ["==", ["get", "geometryType"], "schematic"],
+        1.8,
+        2.4,
+      ],
     },
   });
   map.addLayer({
@@ -327,9 +365,30 @@ export function addGraveLayers(map: Map, graves: GraveSpaceSummary[]) {
     type: "line",
     source: "graves",
     paint: {
-      "line-color": ["case", ["boolean", ["feature-state", "selected"], false], "#ff1493", ["boolean", ["feature-state", "searchMatch"], false], "#f9fafb", "#31413c"],
-      "line-opacity": ["case", ["==", ["get", "geometryConfidence"], "draft"], 0.62, ["==", ["get", "geometryConfidence"], "estimated"], 0.78, 1],
-      "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 4, ["boolean", ["feature-state", "searchMatch"], false], 2.8, 1.1],
+      "line-color": [
+        "case",
+        ["boolean", ["feature-state", "selected"], false],
+        "#ff1493",
+        ["boolean", ["feature-state", "searchMatch"], false],
+        "#f9fafb",
+        "#31413c",
+      ],
+      "line-opacity": [
+        "case",
+        ["==", ["get", "geometryConfidence"], "draft"],
+        0.62,
+        ["==", ["get", "geometryConfidence"], "estimated"],
+        0.78,
+        1,
+      ],
+      "line-width": [
+        "case",
+        ["boolean", ["feature-state", "selected"], false],
+        4,
+        ["boolean", ["feature-state", "searchMatch"], false],
+        2.8,
+        1.1,
+      ],
     },
   });
 
@@ -441,8 +500,22 @@ export function addHeadstoneLayers(
         "#d97706",
         "#203a33",
       ],
-      "circle-stroke-color": ["case", ["==", ["get", "markerScopeCode"], "monolith"], "#33216b", ["==", ["get", "markerTypeCode"], "other"], "#5f2d08", "#10211c"],
-      "circle-stroke-width": ["case", ["==", ["get", "markerScopeCode"], "monolith"], 1.5, ["==", ["get", "markerTypeCode"], "other"], 1.2, 0.7],
+      "circle-stroke-color": [
+        "case",
+        ["==", ["get", "markerScopeCode"], "monolith"],
+        "#33216b",
+        ["==", ["get", "markerTypeCode"], "other"],
+        "#5f2d08",
+        "#10211c",
+      ],
+      "circle-stroke-width": [
+        "case",
+        ["==", ["get", "markerScopeCode"], "monolith"],
+        1.5,
+        ["==", ["get", "markerTypeCode"], "other"],
+        1.2,
+        0.7,
+      ],
     },
   });
 
@@ -475,7 +548,6 @@ export function addHeadstoneLayers(
       "text-color": "#ffffff",
     },
   });
-
 }
 
 export function enforceMapLayerOrder(map: Map) {
@@ -486,7 +558,8 @@ export function enforceMapLayerOrder(map: Map) {
 
 export function applyMapViewMode(map: Map, mode: MapViewMode) {
   for (const id of ["pasda-imagery-2017", "allegheny-parcels"]) {
-    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", mode === "diagram" ? "none" : "visible");
+    if (map.getLayer(id))
+      map.setLayoutProperty(id, "visibility", mode === "diagram" ? "none" : "visible");
   }
   if (mode === "geographic") updatePasdaImagery(map);
   if (map.getLayer("lots-fill")) {
@@ -496,7 +569,8 @@ export function applyMapViewMode(map: Map, mode: MapViewMode) {
       mode === "diagram"
         ? [
             "case",
-            ["==", ["get", "areaType"], "passageway"], 0.18,
+            ["==", ["get", "areaType"], "passageway"],
+            0.18,
             ["==", ["get", "burialUseStatus"], "non_burial"],
             0.3,
             ["==", ["get", "burialUseStatus"], "partially_restricted"],
@@ -507,7 +581,8 @@ export function applyMapViewMode(map: Map, mode: MapViewMode) {
           ]
         : [
             "case",
-            ["==", ["get", "areaType"], "passageway"], 0.18,
+            ["==", ["get", "areaType"], "passageway"],
+            0.18,
             ["==", ["get", "burialUseStatus"], "non_burial"],
             0.2,
             ["==", ["get", "burialUseStatus"], "partially_restricted"],
@@ -524,21 +599,52 @@ export function applyMapViewMode(map: Map, mode: MapViewMode) {
       "line-opacity",
       mode === "diagram"
         ? ["case", ["==", ["get", "geometryType"], "schematic"], 1, 0.48]
-        : ["case", ["==", ["get", "geometryConfidence"], "estimated"], 0.72, ["==", ["get", "geometryConfidence"], "draft"], 0.56, 0.95],
+        : [
+            "case",
+            ["==", ["get", "geometryConfidence"], "estimated"],
+            0.72,
+            ["==", ["get", "geometryConfidence"], "draft"],
+            0.56,
+            0.95,
+          ],
     );
     map.setPaintProperty(
       "lots-line",
       "line-width",
       mode === "diagram"
-        ? ["case", ["boolean", ["feature-state", "selected"], false], 4, ["==", ["get", "geometryType"], "schematic"], 2.8, 1.6]
-        : ["case", ["boolean", ["feature-state", "selected"], false], 4, ["==", ["get", "geometryType"], "schematic"], 1.6, 2.4],
+        ? [
+            "case",
+            ["boolean", ["feature-state", "selected"], false],
+            4,
+            ["==", ["get", "geometryType"], "schematic"],
+            2.8,
+            1.6,
+          ]
+        : [
+            "case",
+            ["boolean", ["feature-state", "selected"], false],
+            4,
+            ["==", ["get", "geometryType"], "schematic"],
+            1.6,
+            2.4,
+          ],
     );
   }
   if (map.getLayer("lots-label")) {
-    map.setPaintProperty("lots-label", "text-opacity", mode === "diagram" ? ["case", ["==", ["get", "geometryType"], "schematic"], 1, 0.5] : 0.86);
+    map.setPaintProperty(
+      "lots-label",
+      "text-opacity",
+      mode === "diagram" ? ["case", ["==", ["get", "geometryType"], "schematic"], 1, 0.5] : 0.86,
+    );
   }
   if (map.getLayer("graves-fill")) {
-    map.setPaintProperty("graves-fill", "fill-opacity", mode === "diagram" ? ["case", ["boolean", ["feature-state", "searchMatch"], false], 0.82, 0.42] : ["case", ["boolean", ["feature-state", "searchMatch"], false], 0.9, 0.72]);
+    map.setPaintProperty(
+      "graves-fill",
+      "fill-opacity",
+      mode === "diagram"
+        ? ["case", ["boolean", ["feature-state", "searchMatch"], false], 0.82, 0.42]
+        : ["case", ["boolean", ["feature-state", "searchMatch"], false], 0.9, 0.72],
+    );
   }
   if (map.getLayer("headstones-halo")) {
     map.setPaintProperty("headstones-halo", "circle-opacity", mode === "diagram" ? 0.46 : 0.95);
@@ -551,6 +657,6 @@ export function applyMapViewMode(map: Map, mode: MapViewMode) {
 export function retryExternalMapLayer(map: Map, id: string) {
   if (id === "pasda-imagery-2017") updatePasdaImagery(map, true);
   if (id === "allegheny-parcels") {
-    (map.getSource(id) as RasterTileSource | undefined)?.setTiles([alleghenyParcelsTileUrl]);
+    map.getSource<RasterTileSource>(id)?.setTiles([alleghenyParcelsTileUrl]);
   }
 }

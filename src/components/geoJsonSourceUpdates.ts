@@ -26,7 +26,7 @@ function changes(
     else if (next.get(id) !== old) {
       update.push({
         id,
-        newGeometry: feature.geometry!,
+        newGeometry: feature.geometry,
         removeProperties: Object.keys(JSON.parse(old).properties ?? {}).filter(
           (key) => !Object.hasOwn(feature.properties ?? {}, key),
         ),

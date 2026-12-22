@@ -267,10 +267,6 @@ a non-thenable or leaving a promise unhandled fails lint. Misused promises
 and deprecated APIs produce warnings. Handle rejections before using `void`
 to mark a promise as intentionally detached.
 
-Run `npm run lint:assertions` for a read-only report of potentially redundant
-type assertions. Review each change manually and run `npm run build:test`
-afterward. Removing an assertion can change type inference and break the build.
-
 ### Asynchronous callbacks
 
 Phase 4 cleared all 32 `@typescript-eslint/no-misused-promises` warnings
@@ -288,6 +284,26 @@ the focus listener and the one-minute timer. Cleanup removes that same listener
 and clears the timer. The regression in `tests/maintenance-tasks.spec.ts`
 verifies that a failed refresh clears the count and the next focus restores
 it without an uncaught page error.
+
+### Type assertions
+
+Phase 5 resolved all seven findings from `npm run lint:assertions`. This
+read-only command runs `@typescript-eslint/no-unnecessary-type-assertion`
+on application TypeScript. Review each finding manually and run
+`npm run build:test` afterward. Removing an assertion can change the type
+that TypeScript infers.
+
+- GeoJSON geometry and the two media removal and reordering helpers already
+  had the types they needed. Removing those three assertions was sufficient.
+- For parcel tiles and PASDA imagery, use MapLibre's
+  `getSource<RasterTileSource>` and `getSource<ImageSource>`. Both lookups
+  can return `undefined`, so keep the missing-source checks.
+- The maintenance task draft takes its target type from
+  `SaveMaintenanceRecordInput["targetType"]`. The form validates the selected
+  value before updating the draft. The regression in `tests/maintenance-tasks.spec.ts`
+  verifies that switching from a marker to a gravesite clears the previous selection.
+- Report state declares its parameter values as `Record<string, string>`
+  so the form can look up parameters by name even when the initial object is empty.
 
 ### Browser tests
 

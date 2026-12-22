@@ -1,23 +1,41 @@
-import type { Burial, CemeteryData, GraveSpace, GraveSpaceSummary, Headstone, HeadstoneSummary, MediaAsset } from "../types";
+import type {
+  Burial,
+  CemeteryData,
+  GraveSpace,
+  GraveSpaceSummary,
+  Headstone,
+  HeadstoneSummary,
+  MediaAsset,
+} from "../types";
 
-const graveKey = (grave: Pick<GraveSpaceSummary, "cemeteryId" | "id">) => `${grave.cemeteryId}:${grave.id}`;
+const graveKey = (grave: Pick<GraveSpaceSummary, "cemeteryId" | "id">) =>
+  `${grave.cemeteryId}:${grave.id}`;
 
 export function replaceHeadstoneInGrave(grave: GraveSpace | undefined, saved: Headstone) {
   if (!grave) return grave;
-  return { ...grave, headstones: grave.headstones.map((candidate) => candidate.id === saved.id ? saved : candidate) };
+  return {
+    ...grave,
+    headstones: grave.headstones.map((candidate) =>
+      candidate.id === saved.id ? saved : candidate,
+    ),
+  };
 }
 
 export function replaceHeadstoneSummary(data: CemeteryData, saved: Headstone) {
   return {
     ...data,
-    headstones: (data.headstones ?? []).map((candidate) => candidate.id === saved.id ? {
-      ...candidate,
-      markerTypeCode: saved.markerType.code,
-      markerType: saved.markerType.label,
-      markerScopeCode: saved.markerScope.code,
-      markerScope: saved.markerScope.label,
-      condition: saved.condition.code,
-    } : candidate),
+    headstones: (data.headstones ?? []).map((candidate) =>
+      candidate.id === saved.id
+        ? {
+            ...candidate,
+            markerTypeCode: saved.markerType.code,
+            markerType: saved.markerType.label,
+            markerScopeCode: saved.markerScope.code,
+            markerScope: saved.markerScope.label,
+            condition: saved.condition.code,
+          }
+        : candidate,
+    ),
   };
 }
 
@@ -26,26 +44,45 @@ export function appendHeadstoneSummary(data: CemeteryData, summary: HeadstoneSum
   return {
     ...data,
     headstones: headstones.some((candidate) => candidate.id === summary.id)
-      ? headstones.map((candidate) => candidate.id === summary.id ? summary : candidate)
+      ? headstones.map((candidate) => (candidate.id === summary.id ? summary : candidate))
       : [...headstones, summary],
   };
 }
 
 export function replaceBurialInGrave(grave: GraveSpace | undefined, saved: Burial) {
   if (!grave) return grave;
-  return { ...grave, burials: grave.burials.map((candidate) => candidate.id === saved.id ? saved : candidate) };
-}
-
-export function assignLotInMapData(data: CemeteryData, selected: GraveSpaceSummary, lotId: string, section?: string) {
-  const selectedKey = graveKey(selected);
   return {
-    ...data,
-    graves: data.graves.map((grave) => graveKey(grave) === selectedKey ? { ...grave, lot: lotId, ...(section===undefined?{}:{section}) } : grave),
+    ...grave,
+    burials: grave.burials.map((candidate) => (candidate.id === saved.id ? saved : candidate)),
   };
 }
 
-export function assignLotToSelectedGrave(current: GraveSpaceSummary | undefined, selected: GraveSpaceSummary, lotId: string, section?: string) {
-  return current && graveKey(current) === graveKey(selected) ? { ...current, lot: lotId, ...(section===undefined?{}:{section}) } : current;
+export function assignLotInMapData(
+  data: CemeteryData,
+  selected: GraveSpaceSummary,
+  lotId: string,
+  section?: string,
+) {
+  const selectedKey = graveKey(selected);
+  return {
+    ...data,
+    graves: data.graves.map((grave) =>
+      graveKey(grave) === selectedKey
+        ? { ...grave, lot: lotId, ...(section === undefined ? {} : { section }) }
+        : grave,
+    ),
+  };
+}
+
+export function assignLotToSelectedGrave(
+  current: GraveSpaceSummary | undefined,
+  selected: GraveSpaceSummary,
+  lotId: string,
+  section?: string,
+) {
+  return current && graveKey(current) === graveKey(selected)
+    ? { ...current, lot: lotId, ...(section === undefined ? {} : { section }) }
+    : current;
 }
 
 export function removeFeatureFromGrave(grave: GraveSpace | undefined, featureId: string) {
@@ -61,14 +98,28 @@ export function removeFeatureFromGrave(grave: GraveSpace | undefined, featureId:
 }
 
 export function removeFeatureFromHeadstone(headstone: Headstone | undefined, featureId: string) {
-  return headstone ? { ...headstone, features: (headstone.features ?? []).filter((feature) => feature.id !== featureId) } : headstone;
+  return headstone
+    ? {
+        ...headstone,
+        features: (headstone.features ?? []).filter((feature) => feature.id !== featureId),
+      }
+    : headstone;
 }
 
-export function removeMediaAsset<T extends { mediaAssets: MediaAsset[] } | undefined>(record: T, assetId: string): T {
-  return record ? { ...record, mediaAssets: record.mediaAssets.filter((asset) => asset.id !== assetId) } as T : record;
+export function removeMediaAsset<T extends { mediaAssets: MediaAsset[] } | undefined>(
+  record: T,
+  assetId: string,
+): T {
+  return record
+    ? { ...record, mediaAssets: record.mediaAssets.filter((asset) => asset.id !== assetId) }
+    : record;
 }
 
-export function moveMediaAssetInRecord<T extends { mediaAssets: MediaAsset[] } | undefined>(record: T, assetId: string, direction: "earlier" | "later"): T {
+export function moveMediaAssetInRecord<T extends { mediaAssets: MediaAsset[] } | undefined>(
+  record: T,
+  assetId: string,
+  direction: "earlier" | "later",
+): T {
   if (!record) return record;
   const mediaAssets = [...record.mediaAssets];
   const currentIndex = mediaAssets.findIndex((asset) => asset.id === assetId);
@@ -78,13 +129,19 @@ export function moveMediaAssetInRecord<T extends { mediaAssets: MediaAsset[] } |
   const swapAsset = mediaAssets[swapIndex];
   mediaAssets[currentIndex] = { ...swapAsset, displayOrder: currentIndex };
   mediaAssets[swapIndex] = { ...currentAsset, displayOrder: swapIndex };
-  return { ...record, mediaAssets } as T;
+  return { ...record, mediaAssets };
 }
 
-export function moveMediaAssetInGrave(grave: GraveSpace | undefined, assetId: string, direction: "earlier" | "later") {
+export function moveMediaAssetInGrave(
+  grave: GraveSpace | undefined,
+  assetId: string,
+  direction: "earlier" | "later",
+) {
   if (!grave) return grave;
   const movedGrave = moveMediaAssetInRecord(grave, assetId, direction);
-  const headstones = movedGrave.headstones.map((headstone) => moveMediaAssetInRecord(headstone, assetId, direction));
+  const headstones = movedGrave.headstones.map((headstone) =>
+    moveMediaAssetInRecord(headstone, assetId, direction),
+  );
   return headstones.every((headstone, index) => headstone === movedGrave.headstones[index])
     ? movedGrave
     : { ...movedGrave, headstones };

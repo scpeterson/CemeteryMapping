@@ -1,6 +1,7 @@
 import type { ImageSource, Map } from "maplibre-gl";
 
-const pasdaImageryExportUrl = "https://imagery.pasda.psu.edu/arcgis/rest/services/pasda/AlleghenyCountyImagery2017/MapServer/export";
+const pasdaImageryExportUrl =
+  "https://imagery.pasda.psu.edu/arcgis/rest/services/pasda/AlleghenyCountyImagery2017/MapServer/export";
 const maxArcGisExportSize = 2048;
 const pasdaToWebMercatorDatumTransformation = encodeURIComponent(
   JSON.stringify([{ wkid: 108190, transformForward: false }]),
@@ -18,7 +19,9 @@ function longitudeToWebMercatorX(longitude: number) {
 
 function latitudeToWebMercatorY(latitude: number) {
   const clampedLatitude = clampWebMercatorLatitude(latitude);
-  return webMercatorEarthRadius * Math.log(Math.tan(Math.PI / 4 + (clampedLatitude * Math.PI) / 360));
+  return (
+    webMercatorEarthRadius * Math.log(Math.tan(Math.PI / 4 + (clampedLatitude * Math.PI) / 360))
+  );
 }
 
 function pasdaExportForViewport(map: Map) {
@@ -29,9 +32,20 @@ function pasdaExportForViewport(map: Map) {
   const north = bounds.getNorth();
   const pixelRatio = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
   const canvas = map.getCanvas();
-  const width = Math.max(1, Math.min(maxArcGisExportSize, Math.round(canvas.clientWidth * pixelRatio)));
-  const height = Math.max(1, Math.min(maxArcGisExportSize, Math.round(canvas.clientHeight * pixelRatio)));
-  const bbox = [longitudeToWebMercatorX(west), latitudeToWebMercatorY(south), longitudeToWebMercatorX(east), latitudeToWebMercatorY(north)].join(",");
+  const width = Math.max(
+    1,
+    Math.min(maxArcGisExportSize, Math.round(canvas.clientWidth * pixelRatio)),
+  );
+  const height = Math.max(
+    1,
+    Math.min(maxArcGisExportSize, Math.round(canvas.clientHeight * pixelRatio)),
+  );
+  const bbox = [
+    longitudeToWebMercatorX(west),
+    latitudeToWebMercatorY(south),
+    longitudeToWebMercatorX(east),
+    latitudeToWebMercatorY(north),
+  ].join(",");
 
   return {
     url: `${pasdaImageryExportUrl}?f=image&format=jpg&transparent=false&bbox=${bbox}&bboxSR=3857&imageSR=3857&size=${width},${height}&layers=show:1&datumTransformations=${pasdaToWebMercatorDatumTransformation}`,
@@ -70,7 +84,7 @@ export function addPasdaImagery(map: Map) {
     const canvas = map.getCanvas();
     if (canvas.clientWidth <= 0 || canvas.clientHeight <= 0) return;
     if (map.getLayoutProperty("pasda-imagery-2017", "visibility") === "none") return;
-    const source = map.getSource("pasda-imagery-2017") as ImageSource | undefined;
+    const source = map.getSource<ImageSource>("pasda-imagery-2017");
     if (!source) return;
     const image = pasdaExportForViewport(map);
     // A normal resize also emits moveend. Do not restart the same image load.
@@ -79,7 +93,7 @@ export function addPasdaImagery(map: Map) {
     source.updateImage(image);
   };
   updates.set(map, update);
-  map.on("error", event => {
+  map.on("error", (event) => {
     // Allow a later viewport update to recover a genuinely failed request.
     if ((event as { sourceId?: string }).sourceId === "pasda-imagery-2017") lastUrl = undefined;
   });
