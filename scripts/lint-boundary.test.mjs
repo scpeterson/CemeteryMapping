@@ -62,8 +62,12 @@ test("only application TypeScript uses the typed lint project", async () => {
 });
 
 test("invalid awaits and floating promises fail lint while callbacks and deprecations warn", async () => {
-  const eslint = new ESLint();
-  // Use an included project path so the parser can type-check the in-memory example.
+  // CI single-run mode reads the project file from disk instead of the lintText example.
+  const eslint = new ESLint({
+    overrideConfig: {
+      languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } },
+    },
+  });
   const [result] = await eslint.lintText(
     `export async function invalidAwait() { await 42; }
      Promise.resolve(1);
