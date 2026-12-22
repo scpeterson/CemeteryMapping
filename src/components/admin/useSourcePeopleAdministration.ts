@@ -1,39 +1,55 @@
 import { useConfirmation } from "../ui/confirmationContext";
 import { useDraftState } from "../../hooks/useDraftState";
 import type * as React from "react";
-import { FormEvent, useMemo, useState } from "react";
+import { type SubmitEvent, useMemo, useState } from "react";
 import {
   createSourcePersonRecord,
   deleteSourcePersonRecord,
   fetchSourcePersonRecords,
-  updateSourcePersonRecord
+  updateSourcePersonRecord,
 } from "../../api/cemeteryApi";
 import type {
   SaveSourcePersonRecordInput,
   SourcePersonRecord,
   SourcePersonRecordFilters,
-  SourcePersonRecordReview
+  SourcePersonRecordReview,
 } from "../../types";
-import { AdminTab, blankSourcePersonRecordForm, defaultSourcePersonFilters, emptySourcePersonReview, sourcePersonFormFromRecord } from "./adminWorkflowConfig";
+import {
+  AdminTab,
+  blankSourcePersonRecordForm,
+  defaultSourcePersonFilters,
+  emptySourcePersonReview,
+  sourcePersonFormFromRecord,
+} from "./adminWorkflowConfig";
 
 type Context = {
   setError: React.Dispatch<React.SetStateAction<string | undefined>>;
   setActiveTab: React.Dispatch<React.SetStateAction<AdminTab>>;
   setMessage: React.Dispatch<React.SetStateAction<string | undefined>>;
-  scrollAdminItemIntoView: (elementId: string) => void
+  scrollAdminItemIntoView: (elementId: string) => void;
 };
 
-export function useSourcePeopleAdministration({ setError, setActiveTab, setMessage, scrollAdminItemIntoView }: Context) {
+export function useSourcePeopleAdministration({
+  setError,
+  setActiveTab,
+  setMessage,
+  scrollAdminItemIntoView,
+}: Context) {
   const confirm = useConfirmation();
-  const [sourcePersonReview, setSourcePersonReview] = useState<SourcePersonRecordReview>(emptySourcePersonReview);
+  const [sourcePersonReview, setSourcePersonReview] =
+    useState<SourcePersonRecordReview>(emptySourcePersonReview);
 
-  const [sourcePersonFilters, setSourcePersonFilters] = useState<SourcePersonRecordFilters>(defaultSourcePersonFilters);
+  const [sourcePersonFilters, setSourcePersonFilters] = useState<SourcePersonRecordFilters>(
+    defaultSourcePersonFilters,
+  );
 
   const [selectedSourcePersonRecordId, setSelectedSourcePersonRecordId] = useState("");
 
   const [focusedSourcePersonRecordId, setFocusedSourcePersonRecordId] = useState("");
 
-  const [sourcePersonForm, setSourcePersonForm] = useDraftState<SaveSourcePersonRecordInput>(() => blankSourcePersonRecordForm());
+  const [sourcePersonForm, setSourcePersonForm] = useDraftState<SaveSourcePersonRecordInput>(() =>
+    blankSourcePersonRecordForm(),
+  );
 
   const [isLoadingSourcePersonRecords, setIsLoadingSourcePersonRecords] = useState(false);
 
@@ -45,7 +61,10 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
   );
 
   const nextUnresolvedSourcePersonRecord = useMemo(
-    () => sourcePersonReview.records.find((record) => record.status === "unmatched" || record.status === "candidate_match"),
+    () =>
+      sourcePersonReview.records.find(
+        (record) => record.status === "unmatched" || record.status === "candidate_match",
+      ),
     [sourcePersonReview.records],
   );
 
@@ -59,14 +78,22 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
       setSourcePersonReview(nextReview);
       setSourcePersonFilters((current) => ({
         ...current,
-        cemeteryId: current.cemeteryId || (nextReview.cemeteries.length === 1 ? nextReview.cemeteries[0].id : ""),
+        cemeteryId:
+          current.cemeteryId ||
+          (nextReview.cemeteries.length === 1 ? nextReview.cemeteries[0].id : ""),
       }));
-      setSelectedSourcePersonRecordId((current) => (nextReview.records.some((record) => record.id === current) ? current : ""));
+      setSelectedSourcePersonRecordId((current) =>
+        nextReview.records.some((record) => record.id === current) ? current : "",
+      );
       if (!sourcePersonForm.cemeteryId && defaultCemeteryId) {
         setSourcePersonForm((current) => ({ ...current, cemeteryId: defaultCemeteryId }));
       }
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load source-only person records.");
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Unable to load source-only person records.",
+      );
     } finally {
       setIsLoadingSourcePersonRecords(false);
     }
@@ -76,14 +103,15 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
     setSourcePersonFilters((current) => ({ ...current, ...patch }));
   };
 
-  const applySourcePersonFilters = (event: FormEvent<HTMLFormElement>) => {
+  const applySourcePersonFilters = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     void loadSourcePersonRecords(sourcePersonFilters);
   };
 
   const openSourcePeopleTab = () => {
     setActiveTab("sourcePeople");
-    if (sourcePersonReview.records.length === 0 && !isLoadingSourcePersonRecords) void loadSourcePersonRecords();
+    if (sourcePersonReview.records.length === 0 && !isLoadingSourcePersonRecords)
+      void loadSourcePersonRecords();
   };
 
   const openSourcePeopleReviewQueue = () => {
@@ -102,11 +130,14 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
     setFocusedSourcePersonRecordId(nextUnresolvedSourcePersonRecord.id);
     startSourcePersonRecordEdit(nextUnresolvedSourcePersonRecord);
     scrollAdminItemIntoView(`source-person-record-${nextUnresolvedSourcePersonRecord.id}`);
-    setMessage(`Next unresolved source-only person: ${nextUnresolvedSourcePersonRecord.fullName || "unnamed record"}.`);
+    setMessage(
+      `Next unresolved source-only person: ${nextUnresolvedSourcePersonRecord.fullName || "unnamed record"}.`,
+    );
   };
 
   const startNewSourcePersonRecord = () => {
-    const defaultCemeteryId = sourcePersonFilters.cemeteryId || sourcePersonReview.cemeteries[0]?.id || "";
+    const defaultCemeteryId =
+      sourcePersonFilters.cemeteryId || sourcePersonReview.cemeteries[0]?.id || "";
     setSelectedSourcePersonRecordId("");
     setSourcePersonForm(blankSourcePersonRecordForm(defaultCemeteryId));
     setMessage(undefined);
@@ -124,7 +155,7 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
     setSourcePersonForm((current) => ({ ...current, ...patch }));
   };
 
-  const saveSourcePersonRecord = async (event: FormEvent<HTMLFormElement>) => {
+  const saveSourcePersonRecord = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSavingSourcePersonKey(selectedSourcePersonRecordId || "new");
     setMessage(undefined);
@@ -142,7 +173,11 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
       }));
       setMessage(`Saved source-only person record for ${saved.fullName}.`);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to save source-only person record.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to save source-only person record.",
+      );
     } finally {
       setSavingSourcePersonKey(undefined);
     }
@@ -150,7 +185,10 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
 
   const softDeleteSourcePersonRecord = async (record: SourcePersonRecord) => {
     if (!(await confirm(`Soft delete source-only person record for ${record.fullName}?`))) return;
-    const reason = window.prompt("Reason for soft delete:", "Soft-delete source-only person record.");
+    const reason = window.prompt(
+      "Reason for soft delete:",
+      "Soft-delete source-only person record.",
+    );
     if (reason === null) return;
     setSavingSourcePersonKey(`delete:${record.id}`);
     setMessage(undefined);
@@ -164,11 +202,19 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
       }));
       if (selectedSourcePersonRecordId === record.id) {
         setSelectedSourcePersonRecordId("");
-        setSourcePersonForm(blankSourcePersonRecordForm(sourcePersonFilters.cemeteryId || sourcePersonReview.cemeteries[0]?.id || ""));
+        setSourcePersonForm(
+          blankSourcePersonRecordForm(
+            sourcePersonFilters.cemeteryId || sourcePersonReview.cemeteries[0]?.id || "",
+          ),
+        );
       }
       setMessage(`Soft-deleted source-only person record for ${record.fullName}.`);
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Unable to soft delete source-only person record.");
+      setError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Unable to soft delete source-only person record.",
+      );
     } finally {
       setSavingSourcePersonKey(undefined);
     }
@@ -194,6 +240,6 @@ export function useSourcePeopleAdministration({ setError, setActiveTab, setMessa
     startSourcePersonRecordEdit,
     updateSourcePersonForm,
     saveSourcePersonRecord,
-    softDeleteSourcePersonRecord
+    softDeleteSourcePersonRecord,
   };
 }

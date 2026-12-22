@@ -218,6 +218,20 @@ test("readers see Reports without administrative header actions", async ({ page 
 test("rules editor retains failed drafts and saves only explicit changes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await fixture(page);
+  // Count active draft guards without opening a native navigation dialog.
+  const unloadWarnings = () =>
+    page.evaluate(() => {
+      class UnloadProbe extends Event {
+        warnings = 0;
+        override preventDefault() {
+          this.warnings++;
+          super.preventDefault();
+        }
+      }
+      const probe = new UnloadProbe("beforeunload", { cancelable: true });
+      window.dispatchEvent(probe);
+      return probe.warnings;
+    });
   let fail = true;
   let saved = {
     source_title: "Local handbook",
@@ -254,14 +268,19 @@ test("rules editor retains failed drafts and saves only explicit changes", async
   await page.getByRole("button", { name: "Cemetery rules", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Cemetery rules", exact: true });
   await dialog.getByLabel("Rules for cemetery").selectOption(cemeteryId);
-  await dialog.getByRole("button", { name: "Edit rules" }).click();
+  const edit = dialog.getByRole("button", { name: "Edit rules" });
+  await expect(edit).toBeVisible();
+  await expect.poll(unloadWarnings).toBe(0);
+  await edit.click();
   await expect(dialog).toBeVisible();
   await dialog
     .getByRole("textbox", { name: "Rules summary", exact: true })
     .fill("Updated local rules.");
   await dialog.getByLabel("Change reason").fill("Approved handbook update");
+  await expect.poll(unloadWarnings).toBe(1);
   await dialog.getByRole("button", { name: "Save rules", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("Rules changed");
+  expect(await unloadWarnings()).toBe(1);
   await expect(dialog.getByRole("textbox", { name: "Rules summary", exact: true })).toHaveValue(
     "Updated local rules.",
   );
@@ -272,7 +291,16 @@ test("rules editor retains failed drafts and saves only explicit changes", async
     "https://example.org/rules.pdf",
   );
   await expect(dialog.getByRole("textbox", { name: "Rules summary", exact: true })).toHaveCount(0);
+  await expect.poll(unloadWarnings).toBe(0);
   await page.screenshot({ path: "/tmp/cemetery-rules-mobile.png" });
+
+  await edit.click();
+  await dialog.getByLabel("Change reason").fill("Discard this draft");
+  await expect.poll(unloadWarnings).toBe(1);
+  page.once("dialog", (prompt) => prompt.accept());
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(edit).toBeVisible();
+  await expect.poll(unloadWarnings).toBe(0);
 });
 
 const userGuideUrl = "https://help.nhcemeteries.org/user-guide.html";

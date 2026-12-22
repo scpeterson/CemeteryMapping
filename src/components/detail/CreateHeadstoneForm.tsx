@@ -4,12 +4,12 @@ import { InscriptionFields } from "./InscriptionFields";
 import { LookupForm, LookupSelect, LookupSaveButton } from "./EditingOptions";
 import { useDraftState } from "../../hooks/useDraftState";
 import { MapPinned } from "lucide-react";
-import { FormEvent, useEffect, useState } from "react";
+import { type SubmitEvent, useEffect, useState } from "react";
 import type {
   GraveSpace,
   Headstone,
   HeadstoneLookups,
-  SaveHeadstoneCreateInput
+  SaveHeadstoneCreateInput,
 } from "../../types";
 import { PickedMarkerPoint } from "./detailTypes";
 
@@ -17,10 +17,19 @@ function defaultLookupId(options: HeadstoneLookups["materials"]) {
   return (options.find((option) => option.code === "unknown") ?? options[0])?.id ?? "";
 }
 
-function blankCreateHeadstoneForm(grave: GraveSpace, headstones: Headstone[], lookups: HeadstoneLookups): SaveHeadstoneCreateInput {
+function blankCreateHeadstoneForm(
+  grave: GraveSpace,
+  headstones: Headstone[],
+  lookups: HeadstoneLookups,
+): SaveHeadstoneCreateInput {
   const isFirstMarker = headstones.length === 0;
-  const footstoneType = isFirstMarker ? undefined : lookups.markerTypes.find((option) => option.code === "footstone");
-  const defaultMarkerType = footstoneType ?? lookups.markerTypes.find((option) => option.code === "flat_marker") ?? lookups.markerTypes[0];
+  const footstoneType = isFirstMarker
+    ? undefined
+    : lookups.markerTypes.find((option) => option.code === "footstone");
+  const defaultMarkerType =
+    footstoneType ??
+    lookups.markerTypes.find((option) => option.code === "flat_marker") ??
+    lookups.markerTypes[0];
 
   return {
     headstoneId: "",
@@ -45,7 +54,8 @@ function blankCreateHeadstoneForm(grave: GraveSpace, headstones: Headstone[], lo
     reviewStatus: "needs_review",
     reviewNotes: "",
     sourceConflict: false,
-    nhgInclusion: grave.cemeteryName === "Trinity Lutheran Church Cemetery" ? "listed" : "not_checked",
+    nhgInclusion:
+      grave.cemeteryName === "Trinity Lutheran Church Cemetery" ? "listed" : "not_checked",
     provenanceVerificationSource: "manual_review",
     provenanceVerifiedAt: "",
     applyNhgInclusionToBurials: false,
@@ -79,15 +89,21 @@ export function CreateHeadstoneForm({
   const singlePrimary = policies?.single_primary_marker;
   const flatMarkersOnly = policies?.flat_markers_only || singlePrimary;
   const markerLimitReached = singlePrimary && headstones.length > 0;
-  const markerTypeOptions = flatMarkersOnly ? lookups.markerTypes.filter((option) => option.code === "flat_marker") : lookups.markerTypes;
+  const markerTypeOptions = flatMarkersOnly
+    ? lookups.markerTypes.filter((option) => option.code === "flat_marker")
+    : lookups.markerTypes;
   const [isAdding, setIsAdding] = useState(false);
-  const [form, setForm] = useDraftState<SaveHeadstoneCreateInput>(() => blankCreateHeadstoneForm(grave, headstones, { ...lookups, markerTypes: markerTypeOptions }));
+  const [form, setForm] = useDraftState<SaveHeadstoneCreateInput>(() =>
+    blankCreateHeadstoneForm(grave, headstones, { ...lookups, markerTypes: markerTypeOptions }),
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string>();
   const [error, setError] = useState<string>();
 
   const open = () => {
-    setForm(blankCreateHeadstoneForm(grave, headstones, { ...lookups, markerTypes: markerTypeOptions }));
+    setForm(
+      blankCreateHeadstoneForm(grave, headstones, { ...lookups, markerTypes: markerTypeOptions }),
+    );
     setMessage(undefined);
     setError(undefined);
     setIsAdding(true);
@@ -102,7 +118,7 @@ export function CreateHeadstoneForm({
     }));
   }, [isAdding, pickedMarkerPoint, setForm]);
 
-  const save = async (event: FormEvent) => {
+  const save = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSaving(true);
     setMessage(undefined);
@@ -128,13 +144,24 @@ export function CreateHeadstoneForm({
   if (!isAdding) {
     return (
       <div className="headstone-form-actions">
-        <button type="button" className="secondary-button" onClick={open} disabled={markerLimitReached}>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={open}
+          disabled={markerLimitReached}
+        >
           <MapPinned size={15} aria-hidden="true" />
           Add marker
         </button>
-        {markerLimitReached ? <p className="muted">One flat marker per gravesite; sharing is allowed.</p> : null}
+        {markerLimitReached ? (
+          <p className="muted">One flat marker per gravesite; sharing is allowed.</p>
+        ) : null}
         {message ? <p className="detail-message is-success">{message}</p> : null}
-        {error ? <p className="detail-message is-error" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="detail-message is-error" role="alert">
+            {error}
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -146,18 +173,27 @@ export function CreateHeadstoneForm({
       </div>
       <label>
         Marker ID
-        <input placeholder="Assigned automatically when saved" value={form.headstoneId} onChange={(event) => setForm((current) => ({ ...current, headstoneId: event.target.value }))} />
+        <input
+          placeholder="Assigned automatically when saved"
+          value={form.headstoneId}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, headstoneId: event.target.value }))
+          }
+        />
       </label>
       <label>
         Marker type
         <LookupSelect
           value={form.markerTypeId}
           onChange={(event) => {
-            const selectedType = markerTypeOptions.find((option) => option.id === event.target.value);
+            const selectedType = markerTypeOptions.find(
+              (option) => option.id === event.target.value,
+            );
             setForm((current) => ({
               ...current,
               markerTypeId: event.target.value,
-              relationshipType: selectedType?.code === "footstone" ? "footstone" : current.relationshipType,
+              relationshipType:
+                selectedType?.code === "footstone" ? "footstone" : current.relationshipType,
             }));
           }}
         >
@@ -168,11 +204,18 @@ export function CreateHeadstoneForm({
           ))}
         </LookupSelect>
       </label>
-      <MarkerDimensionFields dimensions={form.dimensions}
-        onChange={(dimensions) => setForm((current) => ({ ...current, dimensions }))} />
+      <MarkerDimensionFields
+        dimensions={form.dimensions}
+        onChange={(dimensions) => setForm((current) => ({ ...current, dimensions }))}
+      />
       <label>
         Marker scope
-        <LookupSelect value={form.markerScopeId} onChange={(event) => setForm((current) => ({ ...current, markerScopeId: event.target.value }))}>
+        <LookupSelect
+          value={form.markerScopeId}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, markerScopeId: event.target.value }))
+          }
+        >
           {lookups.markerScopes.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -184,21 +227,33 @@ export function CreateHeadstoneForm({
         Relationship
         <LookupSelect
           value={form.relationshipType}
-          onChange={(event) => setForm((current) => ({ ...current, relationshipType: event.target.value as SaveHeadstoneCreateInput["relationshipType"] }))}
+          onChange={(event) =>
+            setForm((current) => ({
+              ...current,
+              relationshipType: event.target.value as SaveHeadstoneCreateInput["relationshipType"],
+            }))
+          }
         >
           <option value="primary">Primary marker</option>
           <option value="spans">Spans gravesites</option>
-          {!singlePrimary ? <>
-            <option value="footstone">Footstone</option>
-            <option value="secondary">Secondary marker</option>
-            <option value="nearby">Nearby</option>
-            <option value="inferred">Inferred</option>
-          </> : null}
+          {!singlePrimary ? (
+            <>
+              <option value="footstone">Footstone</option>
+              <option value="secondary">Secondary marker</option>
+              <option value="nearby">Nearby</option>
+              <option value="inferred">Inferred</option>
+            </>
+          ) : null}
         </LookupSelect>
       </label>
       <label>
         Material
-        <LookupSelect value={form.materialId} onChange={(event) => setForm((current) => ({ ...current, materialId: event.target.value }))}>
+        <LookupSelect
+          value={form.materialId}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, materialId: event.target.value }))
+          }
+        >
           {lookups.materials.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -208,7 +263,12 @@ export function CreateHeadstoneForm({
       </label>
       <label>
         Condition
-        <LookupSelect value={form.conditionId} onChange={(event) => setForm((current) => ({ ...current, conditionId: event.target.value }))}>
+        <LookupSelect
+          value={form.conditionId}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, conditionId: event.target.value }))
+          }
+        >
           {lookups.conditions.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -218,43 +278,103 @@ export function CreateHeadstoneForm({
       </label>
       <label>
         Latitude
-        <input inputMode="decimal" value={form.latitude} onChange={(event) => setForm((current) => ({ ...current, latitude: event.target.value }))} />
+        <input
+          inputMode="decimal"
+          value={form.latitude}
+          onChange={(event) => setForm((current) => ({ ...current, latitude: event.target.value }))}
+        />
       </label>
       <label>
         Longitude
-        <input inputMode="decimal" value={form.longitude} onChange={(event) => setForm((current) => ({ ...current, longitude: event.target.value }))} />
+        <input
+          inputMode="decimal"
+          value={form.longitude}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, longitude: event.target.value }))
+          }
+        />
       </label>
       <div className="headstone-form-actions headstone-wide-field marker-point-picker">
         {isPickingMarkerPoint ? (
-          <button type="button" className="secondary-button" onClick={onCancelMarkerPointPick} disabled={isSaving}>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={onCancelMarkerPointPick}
+            disabled={isSaving}
+          >
             Cancel pick
           </button>
         ) : null}
-        <button type="button" className="secondary-button" onClick={onStartMarkerPointPick} disabled={isSaving}>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={onStartMarkerPointPick}
+          disabled={isSaving}
+        >
           <MapPinned size={15} aria-hidden="true" />
           {isPickingMarkerPoint ? "Click map to place marker" : "Pick point on map"}
         </button>
       </div>
-      <InscriptionFields text={form.inscription} status={form.inscriptionStatus} currentLegibility={form.currentLegibility} historicalTranscriptions={form.historicalTranscriptions} rows={3} disabled={isSaving}
-        onChange={(value) => setForm((current) => ({ ...current, ...value }))} />
+      <InscriptionFields
+        text={form.inscription}
+        status={form.inscriptionStatus}
+        currentLegibility={form.currentLegibility}
+        historicalTranscriptions={form.historicalTranscriptions}
+        rows={3}
+        disabled={isSaving}
+        onChange={(value) => setForm((current) => ({ ...current, ...value }))}
+      />
       <label className="headstone-wide-field">
         Relationship notes
-        <textarea value={form.relationshipNotes} onChange={(event) => setForm((current) => ({ ...current, relationshipNotes: event.target.value }))} rows={2} />
+        <textarea
+          value={form.relationshipNotes}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, relationshipNotes: event.target.value }))
+          }
+          rows={2}
+        />
       </label>
       <label className="headstone-wide-field">
         Condition notes
-        <textarea value={form.conditionNotes} onChange={(event) => setForm((current) => ({ ...current, conditionNotes: event.target.value }))} rows={2} />
+        <textarea
+          value={form.conditionNotes}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, conditionNotes: event.target.value }))
+          }
+          rows={2}
+        />
       </label>
       <label className="headstone-wide-field">
         Review notes
-        <textarea value={form.reviewNotes} onChange={(event) => setForm((current) => ({ ...current, reviewNotes: event.target.value }))} rows={2} />
+        <textarea
+          value={form.reviewNotes}
+          onChange={(event) =>
+            setForm((current) => ({ ...current, reviewNotes: event.target.value }))
+          }
+          rows={2}
+        />
       </label>
-      {error ? <p className="detail-message is-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="detail-message is-error" role="alert">
+          {error}
+        </p>
+      ) : null}
       <div className="headstone-form-actions">
         <button type="button" className="secondary-button" onClick={cancel} disabled={isSaving}>
           Cancel
         </button>
-        <LookupSaveButton type="submit" disabled={isSaving || markerLimitReached || !form.markerTypeId || !form.markerScopeId || !form.materialId || !form.conditionId || markerTypeOptions.length === 0}>
+        <LookupSaveButton
+          type="submit"
+          disabled={
+            isSaving ||
+            markerLimitReached ||
+            !form.markerTypeId ||
+            !form.markerScopeId ||
+            !form.materialId ||
+            !form.conditionId ||
+            markerTypeOptions.length === 0
+          }
+        >
           <MapPinned size={15} aria-hidden="true" />
           {isSaving ? "Saving..." : "Save marker"}
         </LookupSaveButton>

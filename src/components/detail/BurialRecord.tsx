@@ -6,15 +6,11 @@ import { LookupForm, LookupSelect, LookupSaveButton } from "./EditingOptions";
 import { useId } from "react";
 import { useDraftState } from "../../hooks/useDraftState";
 import { Pencil } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { type SubmitEvent, useState } from "react";
 import BurialPlaceField from "./BurialPlaceField";
 import { burialNoteItems } from "../../lib/burialNotes";
 import { formatDate, fullName } from "../../lib/format";
-import type {
-  Burial,
-  HeadstoneLookups,
-  SaveBurialInput,
-} from "../../types";
+import type { Burial, HeadstoneLookups, SaveBurialInput } from "../../types";
 import { ReviewBadgeGroup } from "./RecordReview";
 import { dataConfidenceOptions, reviewStatusOptions } from "./reviewOptions";
 
@@ -25,7 +21,9 @@ function militaryServiceText(burial: Burial) {
     burial.militaryRankAbbreviation && burial.militaryRank
       ? `${burial.militaryRankAbbreviation} (${burial.militaryRank})`
       : burial.militaryRankAbbreviation || burial.militaryRank;
-  const details = [rankLabel, burial.militaryBranch, burial.militaryWars].filter(Boolean).join(" | ");
+  const details = [rankLabel, burial.militaryBranch, burial.militaryWars]
+    .filter(Boolean)
+    .join(" | ");
   return details;
 }
 
@@ -66,10 +64,12 @@ export function BurialRecord({
   const recordStatusOptions = burialRecordStatusOptions(lookups);
   const [isEditing, setIsEditing] = useState(creating);
   const [form, setForm] = useDraftState<SaveBurialInput>(() => blankBurialForm(burial));
-  const militaryRankOptions = lookups.militaryRanks.filter((option) => option.militaryBranchCode === form.militaryBranchCode);
+  const militaryRankOptions = lookups.militaryRanks.filter(
+    (option) => option.militaryBranchCode === form.militaryBranchCode,
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string>();
-  const [conflict,setConflict]=useState(false);
+  const [conflict, setConflict] = useState(false);
   const errorId = useId();
 
   const startEditing = () => {
@@ -95,7 +95,11 @@ export function BurialRecord({
 
   const setMilitaryBranch = (militaryBranchCode: string) => {
     setForm((current) => {
-      const selectedRank = lookups.militaryRanks.find((option) => option.code === current.militaryRankCode && option.militaryBranchCode === militaryBranchCode);
+      const selectedRank = lookups.militaryRanks.find(
+        (option) =>
+          option.code === current.militaryRankCode &&
+          option.militaryBranchCode === militaryBranchCode,
+      );
       return {
         ...current,
         militaryBranchCode,
@@ -104,7 +108,7 @@ export function BurialRecord({
     });
   };
 
-  const save = async (event: FormEvent) => {
+  const save = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSaving(true);
     setConflict(false);
@@ -127,21 +131,60 @@ export function BurialRecord({
         <BurialNameFields form={form} setForm={setForm} />
         <label>
           Birth date
-          <input value={form.birthDate} aria-invalid={error?.startsWith("Birth date") || undefined} aria-describedby={error?.startsWith("Birth date") ? errorId : undefined} placeholder="YYYY, YYYY-MM, or Nov. YYYY" onChange={(event) => setForm((current) => ({ ...current, birthDate: event.target.value }))} />
+          <input
+            value={form.birthDate}
+            aria-invalid={error?.startsWith("Birth date") || undefined}
+            aria-describedby={error?.startsWith("Birth date") ? errorId : undefined}
+            placeholder="YYYY, YYYY-MM, or Nov. YYYY"
+            onChange={(event) =>
+              setForm((current) => ({ ...current, birthDate: event.target.value }))
+            }
+          />
         </label>
         <label>
           Death date
-          <input value={form.deathDate} aria-invalid={error?.startsWith("Death date") || undefined} aria-describedby={error?.startsWith("Death date") ? errorId : undefined} placeholder="YYYY, YYYY-MM, or Nov. YYYY" onChange={(event) => setForm((current) => ({ ...current, deathDate: event.target.value }))} />
+          <input
+            value={form.deathDate}
+            aria-invalid={error?.startsWith("Death date") || undefined}
+            aria-describedby={error?.startsWith("Death date") ? errorId : undefined}
+            placeholder="YYYY, YYYY-MM, or Nov. YYYY"
+            onChange={(event) =>
+              setForm((current) => ({ ...current, deathDate: event.target.value }))
+            }
+          />
         </label>
-        <BurialPlaceField label="Birth location" value={form.birthPlaceId} places={lookups.verifiedPlaces} onChange={(birthPlaceId) => setForm((current) => ({ ...current, birthPlaceId }))} />
-        <BurialPlaceField label="Death location" value={form.deathPlaceId} places={lookups.verifiedPlaces} onChange={(deathPlaceId) => setForm((current) => ({ ...current, deathPlaceId }))} />
+        <BurialPlaceField
+          label="Birth location"
+          value={form.birthPlaceId}
+          places={lookups.verifiedPlaces}
+          onChange={(birthPlaceId) => setForm((current) => ({ ...current, birthPlaceId }))}
+        />
+        <BurialPlaceField
+          label="Death location"
+          value={form.deathPlaceId}
+          places={lookups.verifiedPlaces}
+          onChange={(deathPlaceId) => setForm((current) => ({ ...current, deathPlaceId }))}
+        />
         <label>
           Burial date
-          <input type="date" value={form.burialDate} aria-invalid={error?.startsWith("Burial date") || undefined} aria-describedby={error?.startsWith("Burial date") ? errorId : undefined} onChange={(event) => setForm((current) => ({ ...current, burialDate: event.target.value }))} />
+          <input
+            type="date"
+            value={form.burialDate}
+            aria-invalid={error?.startsWith("Burial date") || undefined}
+            aria-describedby={error?.startsWith("Burial date") ? errorId : undefined}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, burialDate: event.target.value }))
+            }
+          />
         </label>
         <label>
           Interment
-          <LookupSelect value={form.intermentType} onChange={(event) => setForm((current) => ({ ...current, intermentType: event.target.value }))}>
+          <LookupSelect
+            value={form.intermentType}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, intermentType: event.target.value }))
+            }
+          >
             {intermentOptions.map((option) => (
               <option key={option.id} value={option.code}>
                 {option.label}
@@ -151,7 +194,12 @@ export function BurialRecord({
         </label>
         <label>
           Record status
-          <LookupSelect value={form.recordStatusCode} onChange={(event) => setForm((current) => ({ ...current, recordStatusCode: event.target.value }))}>
+          <LookupSelect
+            value={form.recordStatusCode}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, recordStatusCode: event.target.value }))
+            }
+          >
             {recordStatusOptions.map((option) => (
               <option key={option.id} value={option.code}>
                 {option.label}
@@ -159,10 +207,20 @@ export function BurialRecord({
             ))}
           </LookupSelect>
         </label>
-        {form.recordStatusCode === "pre_need_inscription" && <p className="burial-wide-field">No burial has been recorded. Interment can remain Unknown or not applicable; capacity rules apply when recording an actual interment.</p>}
+        {form.recordStatusCode === "pre_need_inscription" && (
+          <p className="burial-wide-field">
+            No burial has been recorded. Interment can remain Unknown or not applicable; capacity
+            rules apply when recording an actual interment.
+          </p>
+        )}
         <label className="burial-wide-field">
           Funeral home
-          <input value={form.funeralHome} onChange={(event) => setForm((current) => ({ ...current, funeralHome: event.target.value }))} />
+          <input
+            value={form.funeralHome}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, funeralHome: event.target.value }))
+            }
+          />
         </label>
         <label className="burial-wide-field">
           Information source URL
@@ -170,17 +228,27 @@ export function BurialRecord({
             type="url"
             value={form.sourceUrl}
             placeholder="https://www.findagrave.com/memorial/..."
-            onChange={(event) => setForm((current) => ({ ...current, sourceUrl: event.target.value }))}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, sourceUrl: event.target.value }))
+            }
           />
           <small>Optional web page supporting information recorded for this person.</small>
         </label>
         <label className="burial-checkbox-field">
-          <input type="checkbox" checked={form.veteran} onChange={(event) => setVeteran(event.target.checked)} />
+          <input
+            type="checkbox"
+            checked={form.veteran}
+            onChange={(event) => setVeteran(event.target.checked)}
+          />
           Veteran
         </label>
         <label>
           Military branch
-          <LookupSelect value={form.militaryBranchCode} onChange={(event) => setMilitaryBranch(event.target.value)} disabled={!form.veteran}>
+          <LookupSelect
+            value={form.militaryBranchCode}
+            onChange={(event) => setMilitaryBranch(event.target.value)}
+            disabled={!form.veteran}
+          >
             <option value="">Unknown / not recorded</option>
             {lookups.militaryBranches.map((option) => (
               <option key={option.id} value={option.code}>
@@ -196,20 +264,27 @@ export function BurialRecord({
             maxLength={500}
             disabled={!form.veteran}
             placeholder="e.g., Company E, 136th Pennsylvania Infantry Regiment"
-            onChange={(event) => { const militaryUnit = event.target.value; setForm((current) => ({ ...current, militaryUnit })); }}
+            onChange={(event) => {
+              const militaryUnit = event.target.value;
+              setForm((current) => ({ ...current, militaryUnit }));
+            }}
           />
         </label>
         <label>
           Rank
           <LookupSelect
             value={form.militaryRankCode}
-            onChange={(event) => setForm((current) => ({ ...current, militaryRankCode: event.target.value }))}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, militaryRankCode: event.target.value }))
+            }
             disabled={!form.veteran || !form.militaryBranchCode}
           >
             <option value="">Unknown / not recorded</option>
             {militaryRankOptions.map((option) => (
               <option key={option.id} value={option.code}>
-                {option.abbreviation ? `${option.abbreviation} - ${option.label}${option.payGrade ? ` (${option.payGrade})` : ""}` : option.label}
+                {option.abbreviation
+                  ? `${option.abbreviation} - ${option.label}${option.payGrade ? ` (${option.payGrade})` : ""}`
+                  : option.label}
               </option>
             ))}
           </LookupSelect>
@@ -218,7 +293,9 @@ export function BurialRecord({
           War service
           <LookupSelect
             value={form.militaryWarServiceCode}
-            onChange={(event) => setForm((current) => ({ ...current, militaryWarServiceCode: event.target.value }))}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, militaryWarServiceCode: event.target.value }))
+            }
             disabled={!form.veteran}
           >
             <option value="">Unknown / not recorded</option>
@@ -236,12 +313,14 @@ export function BurialRecord({
               <input
                 type="checkbox"
                 checked={form.militaryDecorationCodes.includes(decoration.code)}
-                onChange={(event) => setForm((current) => ({
-                  ...current,
-                  militaryDecorationCodes: event.target.checked
-                    ? [...current.militaryDecorationCodes, decoration.code]
-                    : current.militaryDecorationCodes.filter((code) => code !== decoration.code),
-                }))}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    militaryDecorationCodes: event.target.checked
+                      ? [...current.militaryDecorationCodes, decoration.code]
+                      : current.militaryDecorationCodes.filter((code) => code !== decoration.code),
+                  }))
+                }
               />
               {decoration.label}
             </label>
@@ -253,28 +332,48 @@ export function BurialRecord({
               Enlisted date
               <input
                 type="date"
-                value={form.militaryEnlistedDate} aria-invalid={error?.startsWith("Enlisted date") || undefined} aria-describedby={error?.startsWith("Enlisted date") ? errorId : undefined}
-                onChange={(event) => setForm((current) => ({ ...current, militaryEnlistedDate: event.target.value }))}
+                value={form.militaryEnlistedDate}
+                aria-invalid={error?.startsWith("Enlisted date") || undefined}
+                aria-describedby={error?.startsWith("Enlisted date") ? errorId : undefined}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, militaryEnlistedDate: event.target.value }))
+                }
               />
             </label>
             <label>
               Discharged date
               <input
                 type="date"
-                value={form.militaryDischargedDate} aria-invalid={error?.startsWith("Discharged date") || undefined} aria-describedby={error?.startsWith("Discharged date") ? errorId : undefined}
+                value={form.militaryDischargedDate}
+                aria-invalid={error?.startsWith("Discharged date") || undefined}
+                aria-describedby={error?.startsWith("Discharged date") ? errorId : undefined}
                 min={form.militaryEnlistedDate || undefined}
-                onChange={(event) => setForm((current) => ({ ...current, militaryDischargedDate: event.target.value }))}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, militaryDischargedDate: event.target.value }))
+                }
               />
             </label>
           </>
         ) : null}
         <label className="burial-wide-field">
           Notes
-          <textarea value={form.notes} onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} rows={4} />
+          <textarea
+            value={form.notes}
+            onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))}
+            rows={4}
+          />
         </label>
         <label>
           Data confidence
-          <LookupSelect value={form.dataConfidence} onChange={(event) => setForm((current) => ({ ...current, dataConfidence: event.target.value as SaveBurialInput["dataConfidence"] }))}>
+          <LookupSelect
+            value={form.dataConfidence}
+            onChange={(event) =>
+              setForm((current) => ({
+                ...current,
+                dataConfidence: event.target.value as SaveBurialInput["dataConfidence"],
+              }))
+            }
+          >
             {dataConfidenceOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -284,7 +383,15 @@ export function BurialRecord({
         </label>
         <label>
           Review status
-          <LookupSelect value={form.reviewStatus} onChange={(event) => setForm((current) => ({ ...current, reviewStatus: event.target.value as SaveBurialInput["reviewStatus"] }))}>
+          <LookupSelect
+            value={form.reviewStatus}
+            onChange={(event) =>
+              setForm((current) => ({
+                ...current,
+                reviewStatus: event.target.value as SaveBurialInput["reviewStatus"],
+              }))
+            }
+          >
             {reviewStatusOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -293,17 +400,47 @@ export function BurialRecord({
           </LookupSelect>
         </label>
         <label className="burial-checkbox-field">
-          <input type="checkbox" checked={form.sourceConflict} onChange={(event) => setForm((current) => ({ ...current, sourceConflict: event.target.checked }))} />
+          <input
+            type="checkbox"
+            checked={form.sourceConflict}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, sourceConflict: event.target.checked }))
+            }
+          />
           Source conflict
         </label>
         <label className="burial-wide-field">
           Review notes
-          <textarea value={form.reviewNotes} onChange={(event) => setForm((current) => ({ ...current, reviewNotes: event.target.value }))} rows={3} />
+          <textarea
+            value={form.reviewNotes}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, reviewNotes: event.target.value }))
+            }
+            rows={3}
+          />
         </label>
-        {conflict&&!creating&&<ConflictRecovery disabled={isSaving} reload={async()=>{setForm(blankBurialForm(await fetchBurial(burial.id)));setError(undefined);setConflict(false);}}/>}
-        {error ? <p id={errorId} className="detail-message is-error" role="alert">{error}</p> : null}
+        {conflict && !creating && (
+          <ConflictRecovery
+            disabled={isSaving}
+            reload={async () => {
+              setForm(blankBurialForm(await fetchBurial(burial.id)));
+              setError(undefined);
+              setConflict(false);
+            }}
+          />
+        )}
+        {error ? (
+          <p id={errorId} className="detail-message is-error" role="alert">
+            {error}
+          </p>
+        ) : null}
         <div className="burial-form-actions">
-          <button type="button" className="secondary-button" onClick={() => creating ? onCancelCreate?.() : setIsEditing(false)} disabled={isSaving}>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => (creating ? onCancelCreate?.() : setIsEditing(false))}
+            disabled={isSaving}
+          >
             Cancel
           </button>
           <LookupSaveButton type="submit" disabled={isSaving}>
@@ -319,7 +456,12 @@ export function BurialRecord({
       <div className="burial-record-header">
         <strong>{fullName(burial.person)}</strong>
         {canUpdate ? (
-          <button type="button" className="icon-text-button" onClick={startEditing} aria-label={`Edit burial ${fullName(burial.person)}`}>
+          <button
+            type="button"
+            className="icon-text-button"
+            onClick={startEditing}
+            aria-label={`Edit burial ${fullName(burial.person)}`}
+          >
             <Pencil size={14} aria-hidden="true" />
             Edit
           </button>
@@ -328,7 +470,11 @@ export function BurialRecord({
       <dl>
         <div>
           <dt>Given name</dt>
-          <dd>{burial.person.givenNameStatus === "no_given_name" ? "No given name" : burial.person.firstName || "Unknown / not recorded"}</dd>
+          <dd>
+            {burial.person.givenNameStatus === "no_given_name"
+              ? "No given name"
+              : burial.person.firstName || "Unknown / not recorded"}
+          </dd>
         </div>
         <div>
           <dt>Born</dt>
@@ -345,7 +491,11 @@ export function BurialRecord({
               <a href={burial.birthPlace.authorityUrl} target="_blank" rel="noreferrer">
                 {burial.birthPlace.displayName}
               </a>{" "}
-              <span title={`${burial.birthPlace.authorityName}: ${burial.birthPlace.authorityIdentifier}`}>Verified</span>
+              <span
+                title={`${burial.birthPlace.authorityName}: ${burial.birthPlace.authorityIdentifier}`}
+              >
+                Verified
+              </span>
             </dd>
           </div>
         ) : null}
@@ -356,7 +506,11 @@ export function BurialRecord({
               <a href={burial.deathPlace.authorityUrl} target="_blank" rel="noreferrer">
                 {burial.deathPlace.displayName}
               </a>{" "}
-              <span title={`${burial.deathPlace.authorityName}: ${burial.deathPlace.authorityIdentifier}`}>Verified</span>
+              <span
+                title={`${burial.deathPlace.authorityName}: ${burial.deathPlace.authorityIdentifier}`}
+              >
+                Verified
+              </span>
             </dd>
           </div>
         ) : null}
@@ -366,33 +520,65 @@ export function BurialRecord({
         </div>
         <div>
           <dt>Interment</dt>
-          <dd>{burial.intermentTypeLabel ?? intermentOptions.find((option) => option.code === burial.intermentType)?.label ?? "Casket"}</dd>
+          <dd>
+            {burial.intermentTypeLabel ??
+              intermentOptions.find((option) => option.code === burial.intermentType)?.label ??
+              "Casket"}
+          </dd>
         </div>
         <div>
           <dt>Record</dt>
-          <dd>{burial.recordStatusLabel ?? recordStatusOptions.find((option) => option.code === burial.recordStatusCode)?.label ?? "Interred"}</dd>
+          <dd>
+            {burial.recordStatusLabel ??
+              recordStatusOptions.find((option) => option.code === burial.recordStatusCode)
+                ?.label ??
+              "Interred"}
+          </dd>
         </div>
       </dl>
       {burial.sourceUrl ? (
         <p className="burial-source-link">
-          <a href={burial.sourceUrl} target="_blank" rel="noreferrer">View information source</a>
+          <a href={burial.sourceUrl} target="_blank" rel="noreferrer">
+            View information source
+          </a>
         </p>
       ) : null}
-      {burial.veteran || serviceText || burial.militaryUnit || burial.militaryDecorations?.length ? (
+      {burial.veteran ||
+      serviceText ||
+      burial.militaryUnit ||
+      burial.militaryDecorations?.length ? (
         <p className="burial-service">
           {burial.veteran ? <span className="burial-veteran-badge">Veteran</span> : null}
           {(burial.militaryDecorations ?? []).map((decoration) => (
-            <span key={decoration.id} className={decoration.code === "purple_heart" ? "burial-decoration-badge is-purple-heart" : "burial-decoration-badge"}>
+            <span
+              key={decoration.id}
+              className={
+                decoration.code === "purple_heart"
+                  ? "burial-decoration-badge is-purple-heart"
+                  : "burial-decoration-badge"
+              }
+            >
               {decoration.label}
             </span>
           ))}
           {serviceText ? <span>{serviceText}</span> : null}
-          {burial.militaryUnit ? <span>Military unit / organization: {burial.militaryUnit}</span> : null}
-          {burial.militaryEnlistedDate ? <span>Enlisted {formatDate(burial.militaryEnlistedDate)}</span> : null}
-          {burial.militaryDischargedDate ? <span>Discharged {formatDate(burial.militaryDischargedDate)}</span> : null}
+          {burial.militaryUnit ? (
+            <span>Military unit / organization: {burial.militaryUnit}</span>
+          ) : null}
+          {burial.militaryEnlistedDate ? (
+            <span>Enlisted {formatDate(burial.militaryEnlistedDate)}</span>
+          ) : null}
+          {burial.militaryDischargedDate ? (
+            <span>Discharged {formatDate(burial.militaryDischargedDate)}</span>
+          ) : null}
         </p>
       ) : null}
-      <ReviewBadgeGroup dataConfidence={burial.dataConfidence} reviewStatus={burial.reviewStatus} sourceConflict={burial.sourceConflict} reviewNotes={burial.reviewNotes} />
+      <ReviewBadgeGroup
+        dataConfidence={burial.dataConfidence}
+        reviewStatus={burial.reviewStatus}
+        sourceConflict={burial.sourceConflict}
+        reviewNotes={burial.reviewNotes}
+      />
       {noteItems.length ? (
         <ul className="burial-notes">
           {noteItems.map((note) => (

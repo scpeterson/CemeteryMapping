@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type SubmitEvent, useEffect, useMemo, useState } from "react";
 import { formatAdminTimestamp } from "../../../lib/format";
 import { type AdminEventTabProps, formatEventJson, retentionResultText } from "./shared";
 import { History } from "lucide-react";
@@ -11,13 +11,19 @@ import {
 } from "../../../api/cemeteryApi";
 import { defaultAuditFilters, defaultAuditRetentionPolicy } from "../../AdminEventDefaults";
 import { auditActionLabels, auditTableLabels } from "../../AdminEventLabels";
-import type { AuditEvent, AuditEventFilters, AuditRetentionPolicy, AuditRetentionPurgeResult } from "../../../types";
+import type {
+  AuditEvent,
+  AuditEventFilters,
+  AuditRetentionPolicy,
+  AuditRetentionPurgeResult,
+} from "../../../types";
 
 type AuditAdminTabProps = AdminEventTabProps & {
   seedFilters?: AuditEventFilters;
 };
 
-const auditActorLabel = (event: AuditEvent) => event.actorEmail || event.actorDatabaseUser || event.actorSessionUser || "Unknown actor";
+const auditActorLabel = (event: AuditEvent) =>
+  event.actorEmail || event.actorDatabaseUser || event.actorSessionUser || "Unknown actor";
 const auditActionLabel = (action: string) => auditActionLabels[action] ?? action;
 const auditTableLabel = (targetTable: string) => auditTableLabels[targetTable] ?? targetTable;
 
@@ -28,12 +34,13 @@ const auditEventSummary = (event: AuditEvent) => {
   return `${fields}${suffix}`;
 };
 
-
 export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTabProps) {
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [filters, setFilters] = useState<AuditEventFilters>(seedFilters ?? defaultAuditFilters);
   const [selectedEventId, setSelectedEventId] = useState("");
-  const [retentionPolicy, setRetentionPolicy] = useState<AuditRetentionPolicy>(defaultAuditRetentionPolicy);
+  const [retentionPolicy, setRetentionPolicy] = useState<AuditRetentionPolicy>(
+    defaultAuditRetentionPolicy,
+  );
   const [retentionForm, setRetentionForm] = useState<SaveAuditRetentionPolicyInput>({
     retentionDays: defaultAuditRetentionPolicy.retentionDays,
     minimumProtectedDays: defaultAuditRetentionPolicy.minimumProtectedDays,
@@ -46,10 +53,15 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
   const [isLoadingPolicy, setIsLoadingPolicy] = useState(false);
   const [isSavingPolicy, setIsSavingPolicy] = useState(false);
   const [isPurgingEvents, setIsPurgingEvents] = useState(false);
-  const selectedEvent = useMemo(() => events.find((event) => event.id === selectedEventId), [events, selectedEventId]);
+  const selectedEvent = useMemo(
+    () => events.find((event) => event.id === selectedEventId),
+    [events, selectedEventId],
+  );
 
-  const updateFilter = (patch: Partial<AuditEventFilters>) => setFilters((current) => ({ ...current, ...patch }));
-  const updateRetentionForm = (patch: Partial<SaveAuditRetentionPolicyInput>) => setRetentionForm((current) => ({ ...current, ...patch }));
+  const updateFilter = (patch: Partial<AuditEventFilters>) =>
+    setFilters((current) => ({ ...current, ...patch }));
+  const updateRetentionForm = (patch: Partial<SaveAuditRetentionPolicyInput>) =>
+    setRetentionForm((current) => ({ ...current, ...patch }));
 
   const loadEvents = async (nextFilters = filters) => {
     setIsLoadingEvents(true);
@@ -57,7 +69,9 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
     try {
       const nextEvents = await fetchAdminAuditEvents(nextFilters);
       setEvents(nextEvents);
-      setSelectedEventId((current) => (nextEvents.some((event) => event.id === current) ? current : (nextEvents[0]?.id ?? "")));
+      setSelectedEventId((current) =>
+        nextEvents.some((event) => event.id === current) ? current : (nextEvents[0]?.id ?? ""),
+      );
     } catch (loadError) {
       onError(loadError instanceof Error ? loadError.message : "Unable to load audit events.");
     } finally {
@@ -79,7 +93,9 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
         reason: "",
       });
     } catch (loadError) {
-      onError(loadError instanceof Error ? loadError.message : "Unable to load audit retention policy.");
+      onError(
+        loadError instanceof Error ? loadError.message : "Unable to load audit retention policy.",
+      );
     } finally {
       setIsLoadingPolicy(false);
     }
@@ -94,12 +110,12 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedFilters]);
 
-  const applyFilters = (event: FormEvent<HTMLFormElement>) => {
+  const applyFilters = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     void loadEvents(filters);
   };
 
-  const savePolicy = async (event: FormEvent<HTMLFormElement>) => {
+  const savePolicy = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSavingPolicy(true);
     onError(undefined);
@@ -117,7 +133,9 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
       onMessage("Audit retention policy saved.");
       void loadEvents(filters);
     } catch (saveError) {
-      onError(saveError instanceof Error ? saveError.message : "Unable to save audit retention policy.");
+      onError(
+        saveError instanceof Error ? saveError.message : "Unable to save audit retention policy.",
+      );
     } finally {
       setIsSavingPolicy(false);
     }
@@ -130,7 +148,9 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
     try {
       const result = await runAuditRetentionPurge();
       setPurgeResult(result);
-      onMessage(`Audit purge completed. Deleted ${result.deletedCount.toLocaleString()} event${result.deletedCount === 1 ? "" : "s"}.`);
+      onMessage(
+        `Audit purge completed. Deleted ${result.deletedCount.toLocaleString()} event${result.deletedCount === 1 ? "" : "s"}.`,
+      );
       void loadEvents(filters);
     } catch (purgeError) {
       onError(purgeError instanceof Error ? purgeError.message : "Unable to purge audit events.");
@@ -150,7 +170,12 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
         <div className="audit-retention-heading">
           <div>
             <h4>Audit Retention</h4>
-            <span>Updated {retentionPolicy.updatedAt ? formatAdminTimestamp(retentionPolicy.updatedAt) : "Not recorded"}</span>
+            <span>
+              Updated{" "}
+              {retentionPolicy.updatedAt
+                ? formatAdminTimestamp(retentionPolicy.updatedAt)
+                : "Not recorded"}
+            </span>
           </div>
           <label className="toggle-field">
             <input
@@ -171,7 +196,9 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
               min={retentionForm.minimumProtectedDays}
               max={36500}
               value={retentionForm.retentionDays}
-              onChange={(event) => updateRetentionForm({ retentionDays: Number(event.target.value) })}
+              onChange={(event) =>
+                updateRetentionForm({ retentionDays: Number(event.target.value) })
+              }
               title="Audit events older than this window are eligible for cleanup."
             />
           </label>
@@ -182,7 +209,9 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
               min={365}
               max={36500}
               value={retentionForm.minimumProtectedDays}
-              onChange={(event) => updateRetentionForm({ minimumProtectedDays: Number(event.target.value) })}
+              onChange={(event) =>
+                updateRetentionForm({ minimumProtectedDays: Number(event.target.value) })
+              }
               title="Minimum retention window allowed by the policy."
             />
           </label>
@@ -209,64 +238,120 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
         </div>
 
         <div className="admin-form-actions audit-retention-actions">
-          <button type="submit" disabled={isSavingPolicy || isLoadingPolicy} title="Save audit retention policy.">
+          <button
+            type="submit"
+            disabled={isSavingPolicy || isLoadingPolicy}
+            title="Save audit retention policy."
+          >
             {isSavingPolicy ? "Saving..." : "Save policy"}
           </button>
-          <button type="button" className="secondary-button" onClick={() => void loadPolicy()} disabled={isLoadingPolicy} title="Reload audit retention policy.">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void loadPolicy()}
+            disabled={isLoadingPolicy}
+            title="Reload audit retention policy."
+          >
             {isLoadingPolicy ? "Loading..." : "Refresh"}
           </button>
-          <button type="button" className="secondary-button" onClick={() => void purgeEventsNow()} disabled={isPurgingEvents || !retentionForm.isEnabled} title="Run one audit retention purge batch now.">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void purgeEventsNow()}
+            disabled={isPurgingEvents || !retentionForm.isEnabled}
+            title="Run one audit retention purge batch now."
+          >
             {isPurgingEvents ? "Purging..." : "Run purge"}
           </button>
-          {purgeResult ? <span className="audit-retention-result">{retentionResultText(purgeResult)}</span> : null}
+          {purgeResult ? (
+            <span className="audit-retention-result">{retentionResultText(purgeResult)}</span>
+          ) : null}
         </div>
       </form>
 
       <form className="audit-filter-form" onSubmit={applyFilters}>
         <label>
           Date from
-          <input type="date" value={filters.dateFrom ?? ""} onChange={(event) => updateFilter({ dateFrom: event.target.value })} title="Show audit events that occurred on or after this date." />
+          <input
+            type="date"
+            value={filters.dateFrom ?? ""}
+            onChange={(event) => updateFilter({ dateFrom: event.target.value })}
+            title="Show audit events that occurred on or after this date."
+          />
         </label>
         <label>
           Date to
-          <input type="date" value={filters.dateTo ?? ""} onChange={(event) => updateFilter({ dateTo: event.target.value })} title="Show audit events that occurred on or before this date." />
+          <input
+            type="date"
+            value={filters.dateTo ?? ""}
+            onChange={(event) => updateFilter({ dateTo: event.target.value })}
+            title="Show audit events that occurred on or before this date."
+          />
         </label>
         <label>
           Operation
-          <select value={filters.action ?? ""} onChange={(event) => updateFilter({ action: event.target.value })} title="Filter audit events by operation type.">
+          <select
+            value={filters.action ?? ""}
+            onChange={(event) => updateFilter({ action: event.target.value })}
+            title="Filter audit events by operation type."
+          >
             <option value="">All operations</option>
             {Object.entries(auditActionLabels).map(([action, label]) => (
-              <option key={action} value={action}>{label}</option>
+              <option key={action} value={action}>
+                {label}
+              </option>
             ))}
           </select>
         </label>
         <label>
           Entity
-          <select value={filters.targetTable ?? ""} onChange={(event) => updateFilter({ targetTable: event.target.value })} title="Filter audit events by table or entity type.">
+          <select
+            value={filters.targetTable ?? ""}
+            onChange={(event) => updateFilter({ targetTable: event.target.value })}
+            title="Filter audit events by table or entity type."
+          >
             <option value="">All entities</option>
             {Object.entries(auditTableLabels).map(([table, label]) => (
-              <option key={table} value={table}>{label}</option>
+              <option key={table} value={table}>
+                {label}
+              </option>
             ))}
           </select>
         </label>
         <label>
           Actor
-          <input value={filters.actor ?? ""} onChange={(event) => updateFilter({ actor: event.target.value })} placeholder="Email or database user" title="Filter by application user email, Auth0 subject, database user, or database session user." />
+          <input
+            value={filters.actor ?? ""}
+            onChange={(event) => updateFilter({ actor: event.target.value })}
+            placeholder="Email or database user"
+            title="Filter by application user email, Auth0 subject, database user, or database session user."
+          />
         </label>
         <label>
           Record ID
-          <input value={filters.targetRecordId ?? ""} onChange={(event) => updateFilter({ targetRecordId: event.target.value })} placeholder="Target record ID" title="Filter by the audited record identifier." />
+          <input
+            value={filters.targetRecordId ?? ""}
+            onChange={(event) => updateFilter({ targetRecordId: event.target.value })}
+            placeholder="Target record ID"
+            title="Filter by the audited record identifier."
+          />
         </label>
         <label>
           Limit
-          <select value={filters.limit ?? 50} onChange={(event) => updateFilter({ limit: Number(event.target.value) })} title="Limit the number of audit events returned.">
+          <select
+            value={filters.limit ?? 50}
+            onChange={(event) => updateFilter({ limit: Number(event.target.value) })}
+            title="Limit the number of audit events returned."
+          >
             <option value={25}>25 events</option>
             <option value={50}>50 events</option>
             <option value={100}>100 events</option>
           </select>
         </label>
         <div className="admin-form-actions audit-filter-actions">
-          <button type="submit" disabled={isLoadingEvents} title="Apply audit log filters.">{isLoadingEvents ? "Loading..." : "Apply filters"}</button>
+          <button type="submit" disabled={isLoadingEvents} title="Apply audit log filters.">
+            {isLoadingEvents ? "Loading..." : "Apply filters"}
+          </button>
           <button
             type="button"
             className="secondary-button"
@@ -281,13 +366,27 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
         </div>
       </form>
 
-      {isLoadingEvents ? <div className="admin-message" role="status">Loading audit events...</div> : null}
+      {isLoadingEvents ? (
+        <div className="admin-message" role="status">
+          Loading audit events...
+        </div>
+      ) : null}
 
       <div className="audit-log-layout">
         <div className="audit-event-list" role="table" aria-label="Audit events">
-          {events.length === 0 && !isLoadingEvents ? <p className="record-editor-empty">No audit events match these filters.</p> : null}
+          {events.length === 0 && !isLoadingEvents ? (
+            <p className="record-editor-empty">No audit events match these filters.</p>
+          ) : null}
           {events.map((event) => (
-            <button key={event.id} type="button" className={event.id === selectedEventId ? "audit-event-row is-selected" : "audit-event-row"} onClick={() => setSelectedEventId(event.id)} title="Show the old and new values captured for this audit event.">
+            <button
+              key={event.id}
+              type="button"
+              className={
+                event.id === selectedEventId ? "audit-event-row is-selected" : "audit-event-row"
+              }
+              onClick={() => setSelectedEventId(event.id)}
+              title="Show the old and new values captured for this audit event."
+            >
               <span>
                 <strong>{formatAdminTimestamp(event.occurredAt)}</strong>
                 <small>{auditActorLabel(event)}</small>
@@ -304,7 +403,9 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
 
         {selectedEvent ? (
           <article className="audit-event-detail" aria-label="Selected audit event detail">
-            <h4>{auditActionLabel(selectedEvent.action)} {auditTableLabel(selectedEvent.targetTable)}</h4>
+            <h4>
+              {auditActionLabel(selectedEvent.action)} {auditTableLabel(selectedEvent.targetTable)}
+            </h4>
             <dl className="audit-detail-grid">
               <div title="The application user or database user responsible for this event.">
                 <dt>Actor</dt>
@@ -324,7 +425,11 @@ export function AuditAdminTab({ seedFilters, onError, onMessage }: AuditAdminTab
               </div>
               <div title="The changed fields reported by the audit trigger.">
                 <dt>Changed fields</dt>
-                <dd>{selectedEvent.changedFields.length ? selectedEvent.changedFields.join(", ") : "None recorded"}</dd>
+                <dd>
+                  {selectedEvent.changedFields.length
+                    ? selectedEvent.changedFields.join(", ")
+                    : "None recorded"}
+                </dd>
               </div>
               <div title="The reason supplied by the application or database session, when available.">
                 <dt>Reason</dt>

@@ -6,7 +6,10 @@ const component = fs.readFileSync(
   new URL("../src/components/detail/MediaRecords.tsx", import.meta.url),
   "utf8",
 );
-const styles = fs.readFileSync(new URL("../src/components/detail/styles/photos.css", import.meta.url), "utf8");
+const styles = fs.readFileSync(
+  new URL("../src/components/detail/styles/photos.css", import.meta.url),
+  "utf8",
+);
 
 test("media galleries show a maximum of four preview photos", () => {
   assert.match(component, /const galleryPreviewLimit = 4;/u);
@@ -23,7 +26,7 @@ test("media galleries sort newest photos first and retain the complete history",
 
 test("the complete photo history opens in an accessible modal", () => {
   const modal = fs.readFileSync(new URL("../src/components/ui/Modal.tsx", import.meta.url), "utf8");
-  assert.match(component, /<Modal className="media-gallery-modal" label="All photos"/u);
+  assert.match(component, /<Modal\s+className="media-gallery-modal"\s+label="All photos"/u);
   assert.match(modal, /dialog.showModal\(\)/u);
   assert.match(modal, /onCancel=/u);
   assert.match(styles, /\.media-gallery-modal/u);

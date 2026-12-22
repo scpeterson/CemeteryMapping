@@ -1,14 +1,14 @@
 import { useConfirmation } from "../ui/confirmationContext";
 import { useDraftState } from "../../hooks/useDraftState";
 import type * as React from "react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { type SubmitEvent, useEffect, useMemo, useState } from "react";
 import {
   deleteNorthHillsOcrEvidence,
   fetchNorthHillsOcrReview,
   promoteNorthHillsSourceFact,
   reviewNorthHillsSourceFact,
   saveNorthHillsOcrEvidence,
-  updateNorthHillsOcrEntry
+  updateNorthHillsOcrEntry,
 } from "../../api/cemeteryApi";
 import type {
   NorthHillsOcrEvidenceStatus,
@@ -19,7 +19,7 @@ import type {
   NorthHillsSourceFact,
   NorthHillsSourceFactStatus,
   SaveNorthHillsOcrObservationInput,
-  SaveNorthHillsSourceFactInput
+  SaveNorthHillsSourceFactInput,
 } from "../../types";
 import {
   AdminTab,
@@ -30,56 +30,89 @@ import {
   northHillsEditFormFromEntry,
   northHillsEditPayload,
   sourceFactStatusLabels,
-  sourceFactTypeLabels
+  sourceFactTypeLabels,
 } from "./adminWorkflowConfig";
 
 type Context = {
   setError: React.Dispatch<React.SetStateAction<string | undefined>>;
   setActiveTab: React.Dispatch<React.SetStateAction<AdminTab>>;
   setMessage: React.Dispatch<React.SetStateAction<string | undefined>>;
-  scrollAdminItemIntoView: (elementId: string) => void
+  scrollAdminItemIntoView: (elementId: string) => void;
 };
 
-function updateNorthHillsEntryEvidence(entry: NorthHillsOcrReviewEntry, savedEvidence: NorthHillsOcrEvidenceLink): NorthHillsOcrReviewEntry {
+function updateNorthHillsEntryEvidence(
+  entry: NorthHillsOcrReviewEntry,
+  savedEvidence: NorthHillsOcrEvidenceLink,
+): NorthHillsOcrReviewEntry {
   const replaceEvidence = (links: NorthHillsOcrEvidenceLink[]) => [
-    ...links.filter((link) => link.id !== savedEvidence.id && link.targetId !== savedEvidence.targetId),
+    ...links.filter(
+      (link) => link.id !== savedEvidence.id && link.targetId !== savedEvidence.targetId,
+    ),
     savedEvidence,
   ];
-  const updateMatches = (matches: NorthHillsOcrReviewEntry["candidateMatches"]) => matches.map((match) => ({
-    ...match,
-    gravesiteEvidence: savedEvidence.targetType === "gravesite" && match.gravesiteUuid === savedEvidence.targetId
-      ? replaceEvidence(match.gravesiteEvidence)
-      : match.gravesiteEvidence,
-    headstoneCandidates: match.headstoneCandidates.map((headstone) => ({
-      ...headstone,
-      evidence: savedEvidence.targetType === "headstone" && headstone.id === savedEvidence.targetId
-        ? replaceEvidence(headstone.evidence)
-        : headstone.evidence,
-    })),
-  }));
-  const allMatches = updateMatches([...entry.candidateMatches, ...(entry.additionalCandidateMatches ?? [])]);
+  const updateMatches = (matches: NorthHillsOcrReviewEntry["candidateMatches"]) =>
+    matches.map((match) => ({
+      ...match,
+      gravesiteEvidence:
+        savedEvidence.targetType === "gravesite" && match.gravesiteUuid === savedEvidence.targetId
+          ? replaceEvidence(match.gravesiteEvidence)
+          : match.gravesiteEvidence,
+      headstoneCandidates: match.headstoneCandidates.map((headstone) => ({
+        ...headstone,
+        evidence:
+          savedEvidence.targetType === "headstone" && headstone.id === savedEvidence.targetId
+            ? replaceEvidence(headstone.evidence)
+            : headstone.evidence,
+      })),
+    }));
+  const allMatches = updateMatches([
+    ...entry.candidateMatches,
+    ...(entry.additionalCandidateMatches ?? []),
+  ]);
   const originalMatches = allMatches.slice(0, 5);
   const extraMatches = allMatches.slice(5);
-  const candidateMatches = [...originalMatches, ...extraMatches.filter((match) => match.gravesiteEvidence.length > 0)];
-  const summaryMatches = [...originalMatches, ...extraMatches
-    .filter((match) => match.gravesiteEvidence.length > 0)
-    .map((match) => ({ ...match, headstoneCandidates: match.headstoneCandidates.filter((headstone) => headstone.evidence.length > 0) }))];
+  const candidateMatches = [
+    ...originalMatches,
+    ...extraMatches.filter((match) => match.gravesiteEvidence.length > 0),
+  ];
+  const summaryMatches = [
+    ...originalMatches,
+    ...extraMatches
+      .filter((match) => match.gravesiteEvidence.length > 0)
+      .map((match) => ({
+        ...match,
+        headstoneCandidates: match.headstoneCandidates.filter(
+          (headstone) => headstone.evidence.length > 0,
+        ),
+      })),
+  ];
   const headstones = summaryMatches.flatMap((match) => match.headstoneCandidates);
-  const totalCount = entry.sourceFacts.length + entry.observations.length + summaryMatches.length + headstones.length;
-  const pendingCount = entry.sourceFacts.filter((fact) => fact.status === "staged").length
-    + entry.observations.filter((observation) => observation.status === "staged").length
-    + summaryMatches.filter((match) => match.gravesiteEvidence.length === 0).length
-    + headstones.filter((headstone) => headstone.evidence.length === 0).length;
+  const totalCount =
+    entry.sourceFacts.length +
+    entry.observations.length +
+    summaryMatches.length +
+    headstones.length;
+  const pendingCount =
+    entry.sourceFacts.filter((fact) => fact.status === "staged").length +
+    entry.observations.filter((observation) => observation.status === "staged").length +
+    summaryMatches.filter((match) => match.gravesiteEvidence.length === 0).length +
+    headstones.filter((headstone) => headstone.evidence.length === 0).length;
   return {
     ...entry,
     candidateMatches,
     candidateMatchCount: candidateMatches.length,
-    additionalCandidateMatches: extraMatches.filter((match) => match.gravesiteEvidence.length === 0),
+    additionalCandidateMatches: extraMatches.filter(
+      (match) => match.gravesiteEvidence.length === 0,
+    ),
     processingSummary: {
       isProcessed: totalCount > 0 && pendingCount === 0,
       totalCount,
       pendingCount,
-      label: !totalCount ? "No review items" : pendingCount === 0 ? "Processed" : `${pendingCount} pending`,
+      label: !totalCount
+        ? "No review items"
+        : pendingCount === 0
+          ? "Processed"
+          : `${pendingCount} pending`,
       detail: !totalCount
         ? "No candidate matches, source facts, or observations are available for this reading yet."
         : pendingCount === 0
@@ -89,26 +122,38 @@ function updateNorthHillsEntryEvidence(entry: NorthHillsOcrReviewEntry, savedEvi
   };
 }
 
-export function useNorthHillsAdministration({ setError, setActiveTab, setMessage, scrollAdminItemIntoView }: Context) {
+export function useNorthHillsAdministration({
+  setError,
+  setActiveTab,
+  setMessage,
+  scrollAdminItemIntoView,
+}: Context) {
   const confirm = useConfirmation();
-  const [northHillsOcrReview, setNorthHillsOcrReview] = useState<NorthHillsOcrReview>(emptyNorthHillsOcrReview);
+  const [northHillsOcrReview, setNorthHillsOcrReview] =
+    useState<NorthHillsOcrReview>(emptyNorthHillsOcrReview);
 
-  const [northHillsReviewFilters, setNorthHillsReviewFilters] = useState<NorthHillsOcrReviewFilters>(defaultNorthHillsReviewFilters);
+  const [northHillsReviewFilters, setNorthHillsReviewFilters] =
+    useState<NorthHillsOcrReviewFilters>(defaultNorthHillsReviewFilters);
 
   const [editingNorthHillsEntryId, setEditingNorthHillsEntryId] = useState("");
 
   const [focusedNorthHillsEntryId, setFocusedNorthHillsEntryId] = useState("");
 
-  const [northHillsEntryForm, setNorthHillsEntryForm] = useDraftState<NorthHillsEditForm | null>(null);
+  const [northHillsEntryForm, setNorthHillsEntryForm] = useDraftState<NorthHillsEditForm | null>(
+    null,
+  );
 
-  const [selectedNorthHillsEntryIds, setSelectedNorthHillsEntryIds] = useState<Set<string>>(() => new Set());
+  const [selectedNorthHillsEntryIds, setSelectedNorthHillsEntryIds] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   const [isLoadingNorthHillsReview, setIsLoadingNorthHillsReview] = useState(false);
 
   const [savingEvidenceKey, setSavingEvidenceKey] = useState<string>();
 
   const selectedNorthHillsBatch = useMemo(
-    () => northHillsOcrReview.batches.find((batch) => batch.id === northHillsOcrReview.selectedBatchId),
+    () =>
+      northHillsOcrReview.batches.find((batch) => batch.id === northHillsOcrReview.selectedBatchId),
     [northHillsOcrReview.batches, northHillsOcrReview.selectedBatchId],
   );
 
@@ -117,7 +162,10 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     [northHillsOcrReview.entries, selectedNorthHillsEntryIds],
   );
 
-  const visibleNorthHillsEntryIds = useMemo(() => northHillsOcrReview.entries.map((entry) => entry.id), [northHillsOcrReview.entries]);
+  const visibleNorthHillsEntryIds = useMemo(
+    () => northHillsOcrReview.entries.map((entry) => entry.id),
+    [northHillsOcrReview.entries],
+  );
 
   const nextUnresolvedNorthHillsEntry = useMemo(
     () => northHillsOcrReview.entries.find((entry) => entry.processingSummary.pendingCount > 0),
@@ -139,9 +187,14 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     try {
       const nextReview = await fetchNorthHillsOcrReview(filters);
       setNorthHillsOcrReview(nextReview);
-      setNorthHillsReviewFilters((current) => ({ ...current, batchId: nextReview.selectedBatchId }));
+      setNorthHillsReviewFilters((current) => ({
+        ...current,
+        batchId: nextReview.selectedBatchId,
+      }));
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load North Hills readings.");
+      setError(
+        loadError instanceof Error ? loadError.message : "Unable to load North Hills readings.",
+      );
     } finally {
       setIsLoadingNorthHillsReview(false);
     }
@@ -151,7 +204,7 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     setNorthHillsReviewFilters((current) => ({ ...current, ...patch }));
   };
 
-  const applyNorthHillsReviewFilters = (event: FormEvent<HTMLFormElement>) => {
+  const applyNorthHillsReviewFilters = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     void loadNorthHillsOcrReview(northHillsReviewFilters);
   };
@@ -167,7 +220,9 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
 
   const toggleVisibleNorthHillsEntries = () => {
     setSelectedNorthHillsEntryIds((current) => {
-      const allVisibleSelected = visibleNorthHillsEntryIds.length > 0 && visibleNorthHillsEntryIds.every((id) => current.has(id));
+      const allVisibleSelected =
+        visibleNorthHillsEntryIds.length > 0 &&
+        visibleNorthHillsEntryIds.every((id) => current.has(id));
       if (allVisibleSelected) return new Set();
       return new Set(visibleNorthHillsEntryIds);
     });
@@ -175,7 +230,8 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
 
   const openNorthHillsReviewTab = () => {
     setActiveTab("readings");
-    if (northHillsOcrReview.batches.length === 0 && !isLoadingNorthHillsReview) void loadNorthHillsOcrReview();
+    if (northHillsOcrReview.batches.length === 0 && !isLoadingNorthHillsReview)
+      void loadNorthHillsOcrReview();
   };
 
   const openNorthHillsReviewQueue = () => {
@@ -193,7 +249,9 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     }
     setFocusedNorthHillsEntryId(nextUnresolvedNorthHillsEntry.id);
     scrollAdminItemIntoView(`north-hills-entry-${nextUnresolvedNorthHillsEntry.id}`);
-    setMessage(`Next unresolved NHG reading: ${nextUnresolvedNorthHillsEntry.nameText || "unnamed reading"}.`);
+    setMessage(
+      `Next unresolved NHG reading: ${nextUnresolvedNorthHillsEntry.nameText || "unnamed reading"}.`,
+    );
   };
 
   const startNorthHillsEntryEdit = (entry: NorthHillsOcrReviewEntry) => {
@@ -212,29 +270,43 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     setNorthHillsEntryForm((current) => (current ? { ...current, ...patch } : current));
   };
 
-  const updateNorthHillsSourceFactForm = (index: number, patch: Partial<SaveNorthHillsSourceFactInput>) => {
+  const updateNorthHillsSourceFactForm = (
+    index: number,
+    patch: Partial<SaveNorthHillsSourceFactInput>,
+  ) => {
     setNorthHillsEntryForm((current) =>
       current
         ? {
-          ...current,
-          sourceFacts: current.sourceFacts.map((fact, factIndex) => (factIndex === index ? { ...fact, ...patch } : fact)),
-        }
+            ...current,
+            sourceFacts: current.sourceFacts.map((fact, factIndex) =>
+              factIndex === index ? { ...fact, ...patch } : fact,
+            ),
+          }
         : current,
     );
   };
 
-  const updateNorthHillsObservationForm = (index: number, patch: Partial<SaveNorthHillsOcrObservationInput>) => {
+  const updateNorthHillsObservationForm = (
+    index: number,
+    patch: Partial<SaveNorthHillsOcrObservationInput>,
+  ) => {
     setNorthHillsEntryForm((current) =>
       current
         ? {
-          ...current,
-          observations: current.observations.map((observation, observationIndex) => (observationIndex === index ? { ...observation, ...patch } : observation)),
-        }
+            ...current,
+            observations: current.observations.map((observation, observationIndex) =>
+              observationIndex === index ? { ...observation, ...patch } : observation,
+            ),
+          }
         : current,
     );
   };
 
-  const reviewNorthHillsObservation = async (entry: NorthHillsOcrReviewEntry, observationId: string, status: "reviewed" | "rejected") => {
+  const reviewNorthHillsObservation = async (
+    entry: NorthHillsOcrReviewEntry,
+    observationId: string,
+    status: "reviewed" | "rejected",
+  ) => {
     setSavingEvidenceKey(`${observationId}:${status}`);
     setError(undefined);
     try {
@@ -242,7 +314,9 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
       const payload = northHillsEditPayload(form);
       await updateNorthHillsOcrEntry(entry.id, {
         ...payload,
-        observations: payload.observations.map((observation) => observation.id === observationId ? { ...observation, status } : observation),
+        observations: payload.observations.map((observation) =>
+          observation.id === observationId ? { ...observation, status } : observation,
+        ),
         reason: `Mark North Hills observation ${status}`,
       });
       setMessage(`Observation marked ${status}.`);
@@ -254,7 +328,7 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     }
   };
 
-  const saveNorthHillsEntryEdit = async (event: FormEvent<HTMLFormElement>) => {
+  const saveNorthHillsEntryEdit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editingNorthHillsEntryId || !northHillsEntryForm) return;
     setSavingEvidenceKey(`${editingNorthHillsEntryId}:entry-edit`);
@@ -262,12 +336,17 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     setError(undefined);
 
     try {
-      await updateNorthHillsOcrEntry(editingNorthHillsEntryId, northHillsEditPayload(northHillsEntryForm));
+      await updateNorthHillsOcrEntry(
+        editingNorthHillsEntryId,
+        northHillsEditPayload(northHillsEntryForm),
+      );
       setMessage(`Saved North Hills reading ${northHillsEntryForm.nameText || "entry"}.`);
       cancelNorthHillsEntryEdit();
       await loadNorthHillsOcrReview(northHillsReviewFilters);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to save North Hills reading.");
+      setError(
+        saveError instanceof Error ? saveError.message : "Unable to save North Hills reading.",
+      );
     } finally {
       setSavingEvidenceKey(undefined);
     }
@@ -280,7 +359,10 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     status: NorthHillsOcrEvidenceStatus,
     label: string,
   ) => {
-    const notes = window.prompt(`Optional notes for ${evidenceStatusLabels[status].toLowerCase()} ${label}:`, "");
+    const notes = window.prompt(
+      `Optional notes for ${evidenceStatusLabels[status].toLowerCase()} ${label}:`,
+      "",
+    );
     if (notes === null) return;
     const key = `${entryId}:${targetType}:${targetId}:${status}`;
     setSavingEvidenceKey(key);
@@ -298,16 +380,27 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
       setMessage(`${label} marked ${evidenceStatusLabels[status].toLowerCase()}.`);
       setNorthHillsOcrReview((current) => ({
         ...current,
-        entries: current.entries.map((entry) => entry.id === entryId ? updateNorthHillsEntryEvidence(entry, savedEvidence) : entry),
+        entries: current.entries.map((entry) =>
+          entry.id === entryId ? updateNorthHillsEntryEvidence(entry, savedEvidence) : entry,
+        ),
       }));
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to save North Hills evidence review.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to save North Hills evidence review.",
+      );
     } finally {
       setSavingEvidenceKey(undefined);
     }
   };
 
-  const unlinkNorthHillsEvidence = async (entryId: string, targetType: "headstone" | "gravesite", targetId: string, label: string) => {
+  const unlinkNorthHillsEvidence = async (
+    entryId: string,
+    targetType: "headstone" | "gravesite",
+    targetId: string,
+    label: string,
+  ) => {
     if (!(await confirm(`Unlink this North Hills reading from ${label}?`))) return;
     const key = `${entryId}:${targetType}:${targetId}:unlink`;
     setSavingEvidenceKey(key);
@@ -319,14 +412,22 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
       setMessage(`Unlinked North Hills reading from ${label}.`);
       await loadNorthHillsOcrReview(northHillsReviewFilters);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to unlink North Hills evidence.");
+      setError(
+        saveError instanceof Error ? saveError.message : "Unable to unlink North Hills evidence.",
+      );
     } finally {
       setSavingEvidenceKey(undefined);
     }
   };
 
-  const saveNorthHillsSourceFactReview = async (fact: NorthHillsSourceFact, status: Exclude<NorthHillsSourceFactStatus, "promoted">) => {
-    const notes = window.prompt(`Optional notes for ${sourceFactStatusLabels[status].toLowerCase()} ${sourceFactTypeLabels[fact.factType].toLowerCase()}:`, "");
+  const saveNorthHillsSourceFactReview = async (
+    fact: NorthHillsSourceFact,
+    status: Exclude<NorthHillsSourceFactStatus, "promoted">,
+  ) => {
+    const notes = window.prompt(
+      `Optional notes for ${sourceFactStatusLabels[status].toLowerCase()} ${sourceFactTypeLabels[fact.factType].toLowerCase()}:`,
+      "",
+    );
     if (notes === null) return;
     const key = `${fact.id}:source-fact:${status}`;
     setSavingEvidenceKey(key);
@@ -336,21 +437,34 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     try {
       await reviewNorthHillsSourceFact(fact.id, {
         status,
-        confidence: status === "reviewed" ? fact.confidence : status === "rejected" ? "low" : "review",
+        confidence:
+          status === "reviewed" ? fact.confidence : status === "rejected" ? "low" : "review",
         notes,
       });
-      setMessage(`${sourceFactTypeLabels[fact.factType]} marked ${sourceFactStatusLabels[status].toLowerCase()}.`);
+      setMessage(
+        `${sourceFactTypeLabels[fact.factType]} marked ${sourceFactStatusLabels[status].toLowerCase()}.`,
+      );
       await loadNorthHillsOcrReview(northHillsReviewFilters);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to save North Hills source fact review.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to save North Hills source fact review.",
+      );
     } finally {
       setSavingEvidenceKey(undefined);
     }
   };
 
-  const promoteNorthHillsDeathDate = async (fact: NorthHillsSourceFact, match: NorthHillsOcrReviewEntry["candidateMatches"][number]) => {
+  const promoteNorthHillsDeathDate = async (
+    fact: NorthHillsSourceFact,
+    match: NorthHillsOcrReviewEntry["candidateMatches"][number],
+  ) => {
     const defaultNote = `${fact.sourceCode} evidence from North Hills reading: ${fact.factValue}.`;
-    const notes = window.prompt(`Optional burial note for promoting ${fact.factValue} to ${match.fullName || match.gravesiteId}:`, defaultNote);
+    const notes = window.prompt(
+      `Optional burial note for promoting ${fact.factValue} to ${match.fullName || match.gravesiteId}:`,
+      defaultNote,
+    );
     if (notes === null) return;
     const key = `${fact.id}:promote:${match.burialId}`;
     setSavingEvidenceKey(key);
@@ -366,7 +480,11 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
       setMessage(`Promoted ${fact.factValue} to ${match.fullName || match.gravesiteId}.`);
       await loadNorthHillsOcrReview(northHillsReviewFilters);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to promote North Hills source fact.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to promote North Hills source fact.",
+      );
     } finally {
       setSavingEvidenceKey(undefined);
     }
@@ -404,6 +522,6 @@ export function useNorthHillsAdministration({ setError, setActiveTab, setMessage
     saveNorthHillsEvidence,
     unlinkNorthHillsEvidence,
     saveNorthHillsSourceFactReview,
-    promoteNorthHillsDeathDate
+    promoteNorthHillsDeathDate,
   };
 }

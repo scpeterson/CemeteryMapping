@@ -59,6 +59,14 @@ Administration, Reports, Control, and full-history photos open as dialogs. Tab a
 
 Editors using draft protection warn before a guarded record/tab change, cancel/close action, or leaving the page. Choose Cancel in the warning to keep editing; confirming discards the tracked unsaved changes. Successful saves establish a new baseline, while failed saves retain the draft. Most drafts are held in memory. Inspection drafts can be resumed on this browser after reload; they are not automatically submitted. Save work before changing tasks, even when a particular control does not display a warning.
 
+### Editing cemetery rules
+
+Open **Cemetery rules** and choose the cemetery if prompted. If you have permission to edit, select **Edit rules**, update the relevant fields, enter a **Change reason**, and select **Save rules**.
+
+While the editor is open, the browser may warn you before you leave the page. If saving fails, your draft stays in the editor and the warning remains active. Copy any text you want to keep before choosing **Reload latest rules**, which replaces the draft after you confirm.
+
+To abandon an edit, select **Cancel** in the form and confirm the discard. To keep editing, cancel the confirmation instead. A successful save or confirmed discard clears the warning for this draft.
+
 ### Feature Overview
 
 Selecting a gravesite or marker opens its read-only `Overview`, including when selecting the same feature again. It shows the primary photo when selected, otherwise the newest available photo, names and dates, current owners when your access permits, and related features. If no photo or person record exists, the overview says so explicitly; an absent burial record does not imply an available grave.

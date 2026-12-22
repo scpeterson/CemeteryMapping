@@ -1,6 +1,6 @@
 import { useDraftState } from "../../hooks/useDraftState";
 import type * as React from "react";
-import { FormEvent, useMemo, useState } from "react";
+import { type SubmitEvent, useMemo, useState } from "react";
 import {
   createDeedInvestigationAction,
   createDeedInvestigationCase,
@@ -8,7 +8,7 @@ import {
   fetchDeedRegistryReview,
   linkDeedInvestigationCaseEntry,
   updateDeedInvestigationAction,
-  updateDeedInvestigationCase
+  updateDeedInvestigationCase,
 } from "../../api/cemeteryApi";
 import type {
   DeedInvestigationAction,
@@ -17,7 +17,7 @@ import type {
   DeedRegistryReviewEntry,
   DeedRegistryReviewFilters,
   SaveDeedInvestigationActionInput,
-  SaveDeedInvestigationCaseInput
+  SaveDeedInvestigationCaseInput,
 } from "../../types";
 import {
   blankDeedActionForm,
@@ -25,18 +25,27 @@ import {
   defaultDeedCaseFilters,
   defaultDeedReviewFilters,
 } from "../AdminPanelDeedConfig";
-import { AdminTab, deedActionFormFromAction, deedCaseFormFromCase, deedSearchTerms, emptyDeedRegistryReview, uniqueFilled } from "./adminWorkflowConfig";
+import {
+  AdminTab,
+  deedActionFormFromAction,
+  deedCaseFormFromCase,
+  deedSearchTerms,
+  emptyDeedRegistryReview,
+  uniqueFilled,
+} from "./adminWorkflowConfig";
 
 type Context = {
   setError: React.Dispatch<React.SetStateAction<string | undefined>>;
   setMessage: React.Dispatch<React.SetStateAction<string | undefined>>;
-  setActiveTab: React.Dispatch<React.SetStateAction<AdminTab>>
+  setActiveTab: React.Dispatch<React.SetStateAction<AdminTab>>;
 };
 
 export function useDeedAdministration({ setError, setMessage, setActiveTab }: Context) {
-  const [deedRegistryReview, setDeedRegistryReview] = useState<DeedRegistryReview>(emptyDeedRegistryReview);
+  const [deedRegistryReview, setDeedRegistryReview] =
+    useState<DeedRegistryReview>(emptyDeedRegistryReview);
 
-  const [deedReviewFilters, setDeedReviewFilters] = useState<DeedRegistryReviewFilters>(defaultDeedReviewFilters);
+  const [deedReviewFilters, setDeedReviewFilters] =
+    useState<DeedRegistryReviewFilters>(defaultDeedReviewFilters);
 
   const [deedCases, setDeedCases] = useState<DeedInvestigationCase[]>([]);
 
@@ -44,11 +53,15 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
 
   const [selectedDeedCaseId, setSelectedDeedCaseId] = useState("");
 
-  const [deedCaseForm, setDeedCaseForm] = useDraftState<SaveDeedInvestigationCaseInput>(() => blankDeedCaseForm());
+  const [deedCaseForm, setDeedCaseForm] = useDraftState<SaveDeedInvestigationCaseInput>(() =>
+    blankDeedCaseForm(),
+  );
 
   const [selectedDeedActionId, setSelectedDeedActionId] = useState("");
 
-  const [deedActionForm, setDeedActionForm] = useDraftState<SaveDeedInvestigationActionInput>(() => blankDeedActionForm());
+  const [deedActionForm, setDeedActionForm] = useDraftState<SaveDeedInvestigationActionInput>(() =>
+    blankDeedActionForm(),
+  );
 
   const [isLoadingDeedReview, setIsLoadingDeedReview] = useState(false);
 
@@ -59,18 +72,26 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
   const [savingDeedActionKey, setSavingDeedActionKey] = useState<string>();
 
   const selectedDeedBatch = useMemo(
-    () => deedRegistryReview.batches.find((batch) => batch.id === deedRegistryReview.selectedBatchId),
+    () =>
+      deedRegistryReview.batches.find((batch) => batch.id === deedRegistryReview.selectedBatchId),
     [deedRegistryReview.batches, deedRegistryReview.selectedBatchId],
   );
 
   const removedOriginalDeedEntries = deedRegistryReview.removedOriginalEntries ?? [];
 
-  const selectedDeedCase = useMemo(() => deedCases.find((investigation) => investigation.id === selectedDeedCaseId), [deedCases, selectedDeedCaseId]);
+  const selectedDeedCase = useMemo(
+    () => deedCases.find((investigation) => investigation.id === selectedDeedCaseId),
+    [deedCases, selectedDeedCaseId],
+  );
 
-  const deedResearchTerms = useMemo(() => deedSearchTerms(deedReviewFilters.q ?? ""), [deedReviewFilters.q]);
+  const deedResearchTerms = useMemo(
+    () => deedSearchTerms(deedReviewFilters.q ?? ""),
+    [deedReviewFilters.q],
+  );
 
   const deedInvestigationOwners = useMemo(
-    () => uniqueFilled(deedRegistryReview.entries.map((entry) => entry.ownerDisplayName)).slice(0, 8),
+    () =>
+      uniqueFilled(deedRegistryReview.entries.map((entry) => entry.ownerDisplayName)).slice(0, 8),
     [deedRegistryReview.entries],
   );
 
@@ -88,17 +109,27 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
   );
 
   const deedInvestigationNoteCount = useMemo(
-    () => deedRegistryReview.entries.reduce((count, entry) => count + entry.relatedInvestigationNotes.length, 0),
+    () =>
+      deedRegistryReview.entries.reduce(
+        (count, entry) => count + entry.relatedInvestigationNotes.length,
+        0,
+      ),
     [deedRegistryReview.entries],
   );
 
   const deedOnFileCount = useMemo(
-    () => deedRegistryReview.entries.filter((entry) => /^(yes|y|true|1)$/iu.test(entry.deedOnFile.trim())).length,
+    () =>
+      deedRegistryReview.entries.filter((entry) =>
+        /^(yes|y|true|1)$/iu.test(entry.deedOnFile.trim()),
+      ).length,
     [deedRegistryReview.entries],
   );
 
   const deedRegisterOnFileCount = useMemo(
-    () => deedRegistryReview.entries.filter((entry) => /^(yes|y|true|1)$/iu.test(entry.deedRegisterOnFile.trim())).length,
+    () =>
+      deedRegistryReview.entries.filter((entry) =>
+        /^(yes|y|true|1)$/iu.test(entry.deedRegisterOnFile.trim()),
+      ).length,
     [deedRegistryReview.entries],
   );
 
@@ -111,7 +142,9 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
       setDeedRegistryReview(nextReview);
       setDeedReviewFilters((current) => ({ ...current, batchId: nextReview.selectedBatchId }));
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load deed registry evidence.");
+      setError(
+        loadError instanceof Error ? loadError.message : "Unable to load deed registry evidence.",
+      );
     } finally {
       setIsLoadingDeedReview(false);
     }
@@ -121,7 +154,7 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
     setDeedReviewFilters((current) => ({ ...current, ...patch }));
   };
 
-  const applyDeedReviewFilters = (event: FormEvent<HTMLFormElement>) => {
+  const applyDeedReviewFilters = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     void loadDeedRegistryReview(deedReviewFilters);
   };
@@ -133,10 +166,16 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
     try {
       const nextCases = await fetchDeedInvestigationCases(filters);
       setDeedCases(nextCases);
-      setSelectedDeedCaseId((current) => (nextCases.some((investigation) => investigation.id === current) ? current : (nextCases[0]?.id ?? "")));
+      setSelectedDeedCaseId((current) =>
+        nextCases.some((investigation) => investigation.id === current)
+          ? current
+          : (nextCases[0]?.id ?? ""),
+      );
       if (!selectedDeedCaseId && nextCases[0]) setDeedCaseForm(deedCaseFormFromCase(nextCases[0]));
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load deed investigation cases.");
+      setError(
+        loadError instanceof Error ? loadError.message : "Unable to load deed investigation cases.",
+      );
     } finally {
       setIsLoadingDeedCases(false);
     }
@@ -156,7 +195,7 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
     setDeedActionForm(blankDeedActionForm());
   };
 
-  const saveDeedCase = async (event: FormEvent<HTMLFormElement>) => {
+  const saveDeedCase = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSavingDeedCaseKey(selectedDeedCaseId || "new");
     setError(undefined);
@@ -168,10 +207,15 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
         : await createDeedInvestigationCase(deedCaseForm);
       setSelectedDeedCaseId(saved.id);
       setDeedCaseForm(deedCaseFormFromCase(saved));
-      setDeedCases((current) => [saved, ...current.filter((investigation) => investigation.id !== saved.id)]);
+      setDeedCases((current) => [
+        saved,
+        ...current.filter((investigation) => investigation.id !== saved.id),
+      ]);
       setMessage(`Saved deed investigation case ${saved.caseNumber}.`);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to save deed investigation case.");
+      setError(
+        saveError instanceof Error ? saveError.message : "Unable to save deed investigation case.",
+      );
     } finally {
       setSavingDeedCaseKey(undefined);
     }
@@ -191,7 +235,7 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
     });
   };
 
-  const saveDeedAction = async (event: FormEvent<HTMLFormElement>) => {
+  const saveDeedAction = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedDeedCaseId) {
       setError("Save or select an investigation case before adding recommended actions.");
@@ -204,7 +248,11 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
 
     try {
       const saved = selectedDeedActionId
-        ? await updateDeedInvestigationAction(selectedDeedCaseId, selectedDeedActionId, deedActionForm)
+        ? await updateDeedInvestigationAction(
+            selectedDeedCaseId,
+            selectedDeedActionId,
+            deedActionForm,
+          )
         : await createDeedInvestigationAction(selectedDeedCaseId, deedActionForm);
       setSelectedDeedActionId(saved.id);
       setDeedActionForm(deedActionFormFromAction(saved));
@@ -212,18 +260,24 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
         current.map((investigation) =>
           investigation.id === selectedDeedCaseId
             ? {
-              ...investigation,
-              recommendedActions: [
-                ...investigation.recommendedActions.filter((action) => action.id !== saved.id),
-                saved,
-              ].sort((left, right) => left.sortOrder - right.sortOrder || left.subjectName.localeCompare(right.subjectName)),
-            }
+                ...investigation,
+                recommendedActions: [
+                  ...investigation.recommendedActions.filter((action) => action.id !== saved.id),
+                  saved,
+                ].sort(
+                  (left, right) =>
+                    left.sortOrder - right.sortOrder ||
+                    left.subjectName.localeCompare(right.subjectName),
+                ),
+              }
             : investigation,
         ),
       );
       setMessage(`Saved recommended action for ${saved.subjectName}.`);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to save recommended action.");
+      setError(
+        saveError instanceof Error ? saveError.message : "Unable to save recommended action.",
+      );
     } finally {
       setSavingDeedActionKey(undefined);
     }
@@ -243,10 +297,16 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
 
     try {
       const saved = await linkDeedInvestigationCaseEntry(selectedDeedCaseId, entry.id, note);
-      setDeedCases((current) => current.map((investigation) => (investigation.id === saved.id ? saved : investigation)));
+      setDeedCases((current) =>
+        current.map((investigation) => (investigation.id === saved.id ? saved : investigation)),
+      );
       setMessage(`Linked row ${entry.sourceRowNumber} to ${saved.caseNumber}.`);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to link deed evidence to the selected case.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to link deed evidence to the selected case.",
+      );
     } finally {
       setSavingDeedCaseKey(undefined);
     }
@@ -254,7 +314,8 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
 
   const openDeedReviewTab = () => {
     setActiveTab("deeds");
-    if (deedRegistryReview.batches.length === 0 && !isLoadingDeedReview) void loadDeedRegistryReview();
+    if (deedRegistryReview.batches.length === 0 && !isLoadingDeedReview)
+      void loadDeedRegistryReview();
     if (deedCases.length === 0 && !isLoadingDeedCases) void loadDeedCases();
   };
   return {
@@ -294,6 +355,6 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
     startNewDeedAction,
     saveDeedAction,
     attachEntryToSelectedDeedCase,
-    openDeedReviewTab
+    openDeedReviewTab,
   };
 }
