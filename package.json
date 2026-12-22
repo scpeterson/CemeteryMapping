@@ -22,7 +22,7 @@
     "build:prod": "tsc -b && vite build --mode prod && npm run check:bundle",
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "preview": "vite preview",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "lint:assertions": "node scripts/lint-assertions.mjs",
     "release:patch": "npm version patch --no-git-tag-version",
     "release:minor": "npm version minor --no-git-tag-version",

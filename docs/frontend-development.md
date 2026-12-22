@@ -282,11 +282,14 @@ Run `node --test scripts/geojson-source-updates.test.mjs` to check snapshot inva
 
 ## Validation
 
-`npm run lint` checks the repository locally and in CI. Only TypeScript and
-TSX files under `src/` use type information from `tsconfig.app.json`. Awaiting
-a non-thenable or leaving a promise unhandled fails lint. Misused promises
-and deprecated APIs produce warnings. Handle rejections before using `void`
-to mark a promise as intentionally detached.
+`npm run lint` runs `eslint . --max-warnings 0` locally and in CI. Any ESLint
+warning or error fails the check. The separate `npm run lint:assertions`
+report remains advisory.
+
+Only TypeScript and TSX files under `src/` use type information from
+`tsconfig.app.json`. ESLint reports invalid awaits and unhandled promises as
+errors, and misused promises and deprecated APIs as warnings. Handle rejections
+before using `void` to mark a promise as intentionally detached.
 
 ### Asynchronous callbacks
 
