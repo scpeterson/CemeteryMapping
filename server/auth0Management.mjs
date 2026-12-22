@@ -1,7 +1,9 @@
 import { randomBytes } from "node:crypto";
 
 function normalizeDomain(domain) {
-  return String(domain ?? "").replace(/^https?:\/\//u, "").replace(/\/$/u, "");
+  return String(domain ?? "")
+    .replace(/^https?:\/\//u, "")
+    .replace(/\/$/u, "");
 }
 
 function auth0ApiBaseUrl(domain) {
@@ -16,22 +18,28 @@ function temporaryPassword() {
   return `${randomBytes(18).toString("base64url")}aA1!`;
 }
 
-async function jsonOrText(response) {
-  const text = await response.text();
-  if (!text) return undefined;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return text;
+// Use only local operation names and numeric status codes in diagnostics.
+// Provider responses and fetch errors can contain sensitive account details.
+export class Auth0ProvisioningError extends Error {
+  constructor(operation, status, reason) {
+    super(`Auth0 ${operation} failed: ${reason}`);
+    this.status = status;
+    if (operation === "invitation") this.code = "auth0_invitation_unconfirmed";
+    else if (operation === "creation") this.code = "auth0_creation_unconfirmed";
+    else if (status === 504) this.code = "auth0_timeout";
+    else if (status === 503) this.code = "auth0_unavailable";
+    else this.code = "auth0_invalid_response";
   }
 }
 
-function auth0ErrorMessage(label, response, body) {
-  if (typeof body === "object" && body) {
-    const message = body.message ?? body.error_description ?? body.error;
-    if (message) return `${label} returned ${response.status}: ${message}`;
-  }
-  return `${label} returned ${response.status}`;
+function validUser(user, email) {
+  return (
+    typeof user?.user_id === "string" &&
+    user.user_id.trim().length > 0 &&
+    (user.name == null || typeof user.name === "string") &&
+    typeof user.email === "string" &&
+    user.email.toLowerCase() === email.toLowerCase()
+  );
 }
 
 export class Auth0ProvisioningNotConfiguredError extends Error {
@@ -43,16 +51,58 @@ export class Auth0ProvisioningNotConfiguredError extends Error {
 export function createAuth0ManagementClient(config, fetchImpl = globalThis.fetch) {
   let cachedToken;
   let tokenExpiresAt = 0;
+  let pendingToken;
+
+  async function request(operation, path, init, token) {
+    const signal = AbortSignal.timeout(10_000);
+    let response;
+    let text;
+    try {
+      response = await fetchImpl(auth0ApiBaseUrl(config.domain) + path, {
+        ...init,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        redirect: "error",
+        signal,
+      });
+      text = await response.text();
+    } catch {
+      if (signal.aborted) throw new Auth0ProvisioningError(operation, 504, "request timed out");
+      throw new Auth0ProvisioningError(operation, 503, "service unavailable");
+    }
+    if (!response.ok) {
+      // A late 401 must not evict a newer token. Never replay a write.
+      if (response.status === 401 && token && token === cachedToken) cachedToken = undefined;
+      const transient = response.status === 429 || response.status >= 500;
+      throw new Auth0ProvisioningError(operation, transient ? 503 : 502, `HTTP ${response.status}`);
+    }
+    // Auth0 returns plain text when accepting a password reset request.
+    if (operation === "invitation") return;
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new Auth0ProvisioningError(operation, 502, "invalid JSON");
+    }
+  }
 
   async function requestManagementToken() {
     if (!isConfigured(config)) throw new Auth0ProvisioningNotConfiguredError();
     if (!fetchImpl) throw new Error("Fetch is not available for Auth0 Management API calls.");
     if (cachedToken && Date.now() < tokenExpiresAt - 60_000) return cachedToken;
 
+    // Share only token acquisition, never user lookups or writes.
+    pendingToken ??= fetchToken().finally(() => {
+      pendingToken = undefined;
+    });
+    return pendingToken;
+  }
+
+  async function fetchToken() {
     const domain = normalizeDomain(config.domain);
-    const response = await fetchImpl(`${auth0ApiBaseUrl(domain)}/oauth/token`, {
+    const body = await request("token", "/oauth/token", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         grant_type: "client_credentials",
         client_id: config.clientId,
@@ -60,62 +110,63 @@ export function createAuth0ManagementClient(config, fetchImpl = globalThis.fetch
         audience: `https://${domain}/api/v2/`,
       }),
     });
-    const body = await jsonOrText(response);
-    if (!response.ok) throw new Error(auth0ErrorMessage("Auth0 token API", response, body));
-
+    if (typeof body?.access_token !== "string" || !body.access_token.trim())
+      throw new Auth0ProvisioningError("token", 502, "missing access token");
     cachedToken = body.access_token;
-    tokenExpiresAt = Date.now() + Number(body.expires_in ?? 0) * 1000;
+    tokenExpiresAt = Number.isFinite(body.expires_in) ? Date.now() + body.expires_in * 1000 : 0;
     return cachedToken;
   }
 
-  async function managementRequest(path, init = {}) {
-    const token = await requestManagementToken();
-    const response = await fetchImpl(`${auth0ApiBaseUrl(config.domain)}${path}`, {
-      ...init,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-        ...init.headers,
-      },
-    });
-    const body = await jsonOrText(response);
-    if (!response.ok) throw new Error(auth0ErrorMessage("Auth0 Management API", response, body));
-    return body;
-  }
-
   async function findUserByEmail(email) {
-    const users = await managementRequest(`/api/v2/users-by-email?email=${encodeURIComponent(email)}`);
-    return Array.isArray(users) ? users.find((user) => user.email?.toLowerCase() === email.toLowerCase()) : undefined;
+    const token = await requestManagementToken();
+    const users = await request(
+      "lookup",
+      `/api/v2/users-by-email?email=${encodeURIComponent(email)}`,
+      { method: "GET" },
+      token,
+    );
+    // Only a confirmed empty result permits account creation.
+    if (!Array.isArray(users)) throw new Auth0ProvisioningError("lookup", 502, "invalid user list");
+    if (!users.length) return undefined;
+    const user = users.find((candidate) => validUser(candidate, email));
+    if (!user) throw new Auth0ProvisioningError("lookup", 502, "missing matching user");
+    return user;
   }
 
   async function createUser({ email, displayName }) {
-    return managementRequest("/api/v2/users", {
-      method: "POST",
-      body: JSON.stringify({
-        connection: config.connection,
-        email,
-        name: displayName || email,
-        password: temporaryPassword(),
-        verify_email: true,
-        email_verified: false,
-      }),
-    });
+    const token = await requestManagementToken();
+    const user = await request(
+      "creation",
+      "/api/v2/users",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          connection: config.connection,
+          email,
+          name: displayName || email,
+          password: temporaryPassword(),
+          verify_email: true,
+          email_verified: false,
+        }),
+      },
+      token,
+    );
+    if (!validUser(user, email))
+      throw new Auth0ProvisioningError("creation", 502, "invalid created user");
+    return user;
   }
 
   async function sendPasswordResetEmail(email) {
     if (!config.passwordResetClientId) return false;
 
-    const response = await fetchImpl(`${auth0ApiBaseUrl(config.domain)}/dbconnections/change_password`, {
+    await request("invitation", "/dbconnections/change_password", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         client_id: config.passwordResetClientId,
         email,
         connection: config.connection,
       }),
     });
-    const body = await jsonOrText(response);
-    if (!response.ok) throw new Error(auth0ErrorMessage("Auth0 password reset API", response, body));
     return true;
   }
 
