@@ -1,17 +1,20 @@
 import type * as React from "react";
-import { FormEvent, useState } from "react";
+import { type SubmitEvent, useState } from "react";
 import {
   bulkAddNorthHillsEntryNote,
   bulkAssignGravesitesToLot,
   bulkMarkNorthHillsReviewed,
   bulkUpdateHeadstones,
-  fetchHeadstoneLookups
+  fetchHeadstoneLookups,
 } from "../../api/cemeteryApi";
-import type {
-  HeadstoneLookups,
-  NorthHillsOcrReviewFilters
-} from "../../types";
-import { AdminTab, bulkResultMessage, defaultBulkReason, emptyHeadstoneLookups, parseBulkIdentifiers } from "./adminWorkflowConfig";
+import type { HeadstoneLookups, NorthHillsOcrReviewFilters } from "../../types";
+import {
+  AdminTab,
+  bulkResultMessage,
+  defaultBulkReason,
+  emptyHeadstoneLookups,
+  parseBulkIdentifiers,
+} from "./adminWorkflowConfig";
 
 type Context = {
   setError: React.Dispatch<React.SetStateAction<string | undefined>>;
@@ -20,7 +23,7 @@ type Context = {
   selectedNorthHillsEntryIds: Set<string>;
   setSelectedNorthHillsEntryIds: React.Dispatch<React.SetStateAction<Set<string>>>;
   loadNorthHillsOcrReview: (filters?: NorthHillsOcrReviewFilters) => Promise<void>;
-  northHillsReviewFilters: NorthHillsOcrReviewFilters
+  northHillsReviewFilters: NorthHillsOcrReviewFilters;
 };
 
 export function useBulkAdministration({
@@ -30,7 +33,7 @@ export function useBulkAdministration({
   selectedNorthHillsEntryIds,
   setSelectedNorthHillsEntryIds,
   loadNorthHillsOcrReview,
-  northHillsReviewFilters
+  northHillsReviewFilters,
 }: Context) {
   const [headstoneLookups, setHeadstoneLookups] = useState<HeadstoneLookups>(emptyHeadstoneLookups);
 
@@ -59,7 +62,9 @@ export function useBulkAdministration({
     try {
       setHeadstoneLookups(await fetchHeadstoneLookups());
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load marker lookup values.");
+      setError(
+        loadError instanceof Error ? loadError.message : "Unable to load marker lookup values.",
+      );
     } finally {
       setSavingBulkKey(undefined);
     }
@@ -70,7 +75,7 @@ export function useBulkAdministration({
     void loadHeadstoneLookupRecords();
   };
 
-  const saveBulkHeadstoneUpdate = async (event: FormEvent<HTMLFormElement>) => {
+  const saveBulkHeadstoneUpdate = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const identifiers = parseBulkIdentifiers(bulkMarkerIdentifiers);
     if (identifiers.length === 0) {
@@ -95,13 +100,15 @@ export function useBulkAdministration({
       });
       setMessage(bulkResultMessage("Bulk marker update", result));
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to update selected markers.");
+      setError(
+        saveError instanceof Error ? saveError.message : "Unable to update selected markers.",
+      );
     } finally {
       setSavingBulkKey(undefined);
     }
   };
 
-  const saveBulkGravesiteLotAssignment = async (event: FormEvent<HTMLFormElement>) => {
+  const saveBulkGravesiteLotAssignment = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const identifiers = parseBulkIdentifiers(bulkGravesiteIdentifiers);
     if (identifiers.length === 0) {
@@ -117,10 +124,18 @@ export function useBulkAdministration({
     setMessage(undefined);
     setError(undefined);
     try {
-      const result = await bulkAssignGravesitesToLot({ identifiers, lotId: bulkLotId, reason: bulkReason });
+      const result = await bulkAssignGravesitesToLot({
+        identifiers,
+        lotId: bulkLotId,
+        reason: bulkReason,
+      });
       setMessage(bulkResultMessage("Bulk gravesite lot assignment", result));
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to assign selected gravesites to the lot.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to assign selected gravesites to the lot.",
+      );
     } finally {
       setSavingBulkKey(undefined);
     }
@@ -142,7 +157,11 @@ export function useBulkAdministration({
       setSelectedNorthHillsEntryIds(new Set());
       await loadNorthHillsOcrReview(northHillsReviewFilters);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to mark selected NHG readings reviewed.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to mark selected NHG readings reviewed.",
+      );
     } finally {
       setSavingBulkKey(undefined);
     }
@@ -163,12 +182,20 @@ export function useBulkAdministration({
     setMessage(undefined);
     setError(undefined);
     try {
-      const result = await bulkAddNorthHillsEntryNote({ entryIds, note: bulkNorthHillsNote, reason: bulkReason });
+      const result = await bulkAddNorthHillsEntryNote({
+        entryIds,
+        note: bulkNorthHillsNote,
+        reason: bulkReason,
+      });
       setMessage(bulkResultMessage("Bulk NHG note", result));
       setBulkNorthHillsNote("");
       await loadNorthHillsOcrReview(northHillsReviewFilters);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to add the note to selected NHG readings.");
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : "Unable to add the note to selected NHG readings.",
+      );
     } finally {
       setSavingBulkKey(undefined);
     }
@@ -196,6 +223,6 @@ export function useBulkAdministration({
     saveBulkHeadstoneUpdate,
     saveBulkGravesiteLotAssignment,
     markSelectedNorthHillsReviewed,
-    addNoteToSelectedNorthHillsEntries
+    addNoteToSelectedNorthHillsEntries,
   };
 }

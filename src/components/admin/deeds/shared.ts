@@ -1,16 +1,14 @@
-import { type Dispatch,FormEvent,type SetStateAction } from "react";
+import { type Dispatch, type SubmitEvent, type SetStateAction } from "react";
 import type {
-DeedInvestigationAction,
-DeedInvestigationCase,
-DeedRegistryReview,
-DeedRegistryReviewEntry,
-DeedRegistryReviewFilters,
-SaveDeedInvestigationActionInput,
-SaveDeedInvestigationCaseInput
+  DeedInvestigationAction,
+  DeedInvestigationCase,
+  DeedRegistryReview,
+  DeedRegistryReviewEntry,
+  DeedRegistryReviewFilters,
+  SaveDeedInvestigationActionInput,
+  SaveDeedInvestigationCaseInput,
 } from "../../../types";
-import {
-defaultDeedCaseFilters
-} from "../../AdminPanelDeedConfig";
+import { defaultDeedCaseFilters } from "../../AdminPanelDeedConfig";
 
 export const scopeLabels: Record<string, string> = {
   grave_count_only: "Grave count only",
@@ -33,7 +31,8 @@ export const comparisonLabels: Record<string, string> = {
   unchanged: "Unchanged from Original 2017",
 };
 export const deedScopeLabel = (scope: string) => scopeLabels[scope] ?? scope;
-export const deedConfidenceLabel = (confidence: string) => confidenceLabels[confidence] ?? confidence;
+export const deedConfidenceLabel = (confidence: string) =>
+  confidenceLabels[confidence] ?? confidence;
 export const deedComparisonLabel = (status: string) => comparisonLabels[status] ?? status;
 export const formatList = (values: string[]) => (values.length ? values.join(", ") : "None");
 export const deedEntryTitle = (entry: DeedRegistryReviewEntry) =>
@@ -52,18 +51,18 @@ export type DeedsAdminTabProps = {
   setDeedCaseForm: Dispatch<SetStateAction<SaveDeedInvestigationCaseInput>>;
   selectedDeedCase: DeedInvestigationCase | undefined;
   savingDeedCaseKey: string | undefined;
-  saveDeedCase: (event: FormEvent<HTMLFormElement>) => void;
+  saveDeedCase: (event: SubmitEvent<HTMLFormElement>) => void;
   startNewDeedAction: () => void;
   selectedDeedActionId: string;
   selectDeedAction: (action: DeedInvestigationAction) => void;
   deedActionForm: SaveDeedInvestigationActionInput;
   setDeedActionForm: Dispatch<SetStateAction<SaveDeedInvestigationActionInput>>;
   savingDeedActionKey: string | undefined;
-  saveDeedAction: (event: FormEvent<HTMLFormElement>) => void;
+  saveDeedAction: (event: SubmitEvent<HTMLFormElement>) => void;
   deedReviewFilters: DeedRegistryReviewFilters;
   updateDeedReviewFilter: (patch: Partial<DeedRegistryReviewFilters>) => void;
   deedRegistryReview: DeedRegistryReview;
-  applyDeedReviewFilters: (event: FormEvent<HTMLFormElement>) => void;
+  applyDeedReviewFilters: (event: SubmitEvent<HTMLFormElement>) => void;
   isLoadingDeedReview: boolean;
   setDeedReviewFilters: Dispatch<SetStateAction<DeedRegistryReviewFilters>>;
   loadDeedRegistryReview: (filters?: DeedRegistryReviewFilters) => Promise<void>;
@@ -77,4 +76,3 @@ export type DeedsAdminTabProps = {
   attachEntryToSelectedDeedCase: (entry: DeedRegistryReviewEntry) => Promise<void>;
   removedOriginalDeedEntries: DeedRegistryReview["removedOriginalEntries"];
 };
-

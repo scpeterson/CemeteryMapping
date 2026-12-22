@@ -105,6 +105,12 @@ Use `protectDrafts` on editable panels that must check drafts before Escape clos
 
 Run `npx playwright test --config playwright.record-options-regressions.config.ts` for the isolated picker, marker-link, maintenance-task, and offline-fieldwork regressions. The service-worker offline-build test in that set requires `FIELD_BUILD=1` and built assets; it skips against the development server.
 
+### React form event types
+
+Phase 2 replaced the deprecated React `FormEvent` type in 26 files. Use React's `SubmitEvent<HTMLFormElement>` for form submissions and their callback props. Import it as a type from `react` to distinguish it from the browser's native `SubmitEvent`.
+
+`CemeteryMembersAdminTab` uses React's `SyntheticEvent` because the same save handler accepts both a form submission and a click on **Remove membership**. The handler only needs `preventDefault()`. Keep the more specific submit type for handlers called only by forms.
+
 ## Error Recovery
 
 Use the shared API client in `src/api/apiClient.ts` for actionable connection, session, permission, conflict, upload, and server-error messages. Unexpected server failures can include a `referenceId`; retain the displayed reference for support without exposing internal exception details.
@@ -138,6 +144,16 @@ Typing and unrelated renders do not serialize drafts for this guard. Clean draft
 This tracking is not universal form middleware. Audit new form state and navigation handlers explicitly. Mounted phone views retain their state while hidden; most drafts are not persisted across reloads or browser sessions. Inspection drafts are the explicit exception described below.
 
 Gravesite updates additionally send the detail response's `version` as `expectedVersion`. HTTP 409 preserves the draft and requires an explicit reload/reconciliation. Keep this concurrency check distinct from the local unsaved-edit warning. Async save completion may update the map data, but must not reselect a grave after the user has selected another record.
+
+### Cemetery rules draft protection
+
+`CemeteryRules` maintains its own draft. The duplicate `beforeunload` listener was removed. One effect now depends on whether a draft exists, so typing keeps the same listener in place. A failed save leaves the draft and warning active. A successful save, confirmed discard, or unmount removes the listener. Both this effect and the shared draft guard retain `event.returnValue` alongside `preventDefault()` for legacy browser compatibility.
+
+The [cemetery rules workflow](operator-workflows.md#editing-cemetery-rules) is covered by `tests/application-header.spec.ts`. The test dispatches a cancelable event and counts calls to `preventDefault()` to detect duplicate handlers without opening a native browser dialog. Run the focused check with
+
+```bash
+APP_ENV=test BROWSER_SUITE=fixture npx playwright test tests/application-header.spec.ts --grep "rules editor retains"
+```
 
 ## Styling and Responsive Layout
 
