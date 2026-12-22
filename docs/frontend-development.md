@@ -261,6 +261,16 @@ Run `node --test scripts/geojson-source-updates.test.mjs` to check snapshot inva
 
 ## Validation
 
+`npm run lint` checks the repository locally and in CI. Only TypeScript and
+TSX files under `src/` use type information from `tsconfig.app.json`. Awaiting
+a non-thenable or leaving a promise unhandled fails lint. Misused promises
+and deprecated APIs produce warnings. Handle rejections before using `void`
+to mark a promise as intentionally detached.
+
+Run `npm run lint:assertions` for a read-only report of potentially redundant
+type assertions. Review each change manually and run `npm run build:test`
+afterward. Removing an assertion can change type inference and break the build.
+
 To run mocked Chromium tests alongside WebKit or offline checks, use
 `BROWSER_SUITE=fixture APP_ENV=test npm run test:e2e`. Fixture servers use
 distinct ports and Vite caches under `node_modules/.vite-playwright/<suite>`.
