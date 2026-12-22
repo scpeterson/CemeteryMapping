@@ -58,9 +58,13 @@ async function applyUpdate(source: Source, write: () => Promise<void>) {
 }
 
 /** Serialize updates per source so rapid saves and cemetery switches cannot apply stale diffs. */
-export function createGeoJsonSourceUpdater() {
+export function createGeoJsonSourceUpdater(mode: "incremental" | "replace" = "incremental") {
   const states = new WeakMap<Source, { previous?: Snapshot; tail: Promise<void> }>();
-  return (source: Source, data: GeoJSON.FeatureCollection): Promise<void> => {
+  return (
+    source: Source,
+    data: GeoJSON.FeatureCollection,
+    isCurrent = () => true,
+  ): Promise<void> => {
     let state = states.get(source);
     if (!state) {
       state = { tail: Promise.resolve() };
@@ -68,6 +72,17 @@ export function createGeoJsonSourceUpdater() {
     }
     const current = state;
     const task = current.tail.then(async () => {
+      if (!isCurrent()) return;
+      if (mode === "replace") {
+        // These layers always write a complete collection. Retry once, without
+        // sending obsolete geometry after another edit or a map teardown.
+        try {
+          await applyUpdate(source, () => source.setData(data));
+        } catch {
+          if (isCurrent()) await applyUpdate(source, () => source.setData(data));
+        }
+        return;
+      }
       const next = snapshot(data);
       const diff = current.previous && next ? changes(current.previous, next, data) : undefined;
       const count = diff ? diff.remove!.length + diff.add!.length + diff.update!.length : 0;

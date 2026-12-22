@@ -1,8 +1,19 @@
 import { Modal } from "./ui/Modal";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Download, Image as ImageIcon, MapPinned, Maximize2, MousePointer2, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  Download,
+  Image as ImageIcon,
+  MapPinned,
+  Maximize2,
+  MousePointer2,
+  Trash2,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import * as maplibregl from "../lib/maplibre";
-import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import { useMapSource } from "./useMapSource";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import type { FeatureCollection, Point } from "geojson";
 import type { CemeteryData } from "../types";
 import { fitMapToData } from "./cemeteryMapBounds";
@@ -64,7 +75,9 @@ const maxImageZoom = 4;
 const imageZoomStep = 0.25;
 
 function newId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 function loadStoredControlPoints(): { points: ControlPoint[]; error?: string } {
@@ -72,13 +85,28 @@ function loadStoredControlPoints(): { points: ControlPoint[]; error?: string } {
     const stored = window.localStorage.getItem(storageKey);
     if (!stored) return { points: [] };
     const parsed: unknown = JSON.parse(stored);
-    if (!Array.isArray(parsed) || !parsed.every((point) => point &&
-      ["x", "y", "longitude", "latitude"].every((key) => typeof point[key] === "number" && Number.isFinite(point[key])) &&
-      ["id", "sourceImageName", "description", "createdAt"].every((key) => typeof point[key] === "string") &&
-      ["high", "medium", "low"].includes(point.confidence))) throw new Error("Invalid saved points");
+    if (
+      !Array.isArray(parsed) ||
+      !parsed.every(
+        (point) =>
+          point &&
+          ["x", "y", "longitude", "latitude"].every(
+            (key) => typeof point[key] === "number" && Number.isFinite(point[key]),
+          ) &&
+          ["id", "sourceImageName", "description", "createdAt"].every(
+            (key) => typeof point[key] === "string",
+          ) &&
+          ["high", "medium", "low"].includes(point.confidence),
+      )
+    )
+      throw new Error("Invalid saved points");
     return { points: parsed as ControlPoint[] };
   } catch {
-    return { points: [], error: "Saved control points couldn't be loaded. Stored data has not been replaced. Retry loading before editing points." };
+    return {
+      points: [],
+      error:
+        "Saved control points couldn't be loaded. Stored data has not been replaced. Retry loading before editing points.",
+    };
   }
 }
 
@@ -116,7 +144,8 @@ function downloadText(filename: string, contentType: string, text: string) {
 
 export function ControlPointCollector({ data, onClose }: ControlPointCollectorProps) {
   const [imageUrl, setImageUrl] = useState<string>();
-  const [sourceImageName, setSourceImageName] = useState<(typeof sourceFileOptions)[number]>("TIFF2042-01.tif");
+  const [sourceImageName, setSourceImageName] =
+    useState<(typeof sourceFileOptions)[number]>("TIFF2042-01.tif");
   const [customSourceImageName, setCustomSourceImageName] = useState("");
   const [displayImageName, setDisplayImageName] = useState("");
   const [imageError, setImageError] = useState<string>();
@@ -132,7 +161,9 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
   const [points, setPoints] = useState<ControlPoint[]>(initialStorage.points);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const initialPointsRef = useRef(points);
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const buildPoints = useCallback(() => controlPointFeatureCollection(points), [points]);
+  const retryPoints = useMapSource(mapRef, mapLoaded, "control-points", buildPoints);
   const imageFrameRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const imagePanStartRef = useRef<ImagePanStart | undefined>(undefined);
@@ -140,10 +171,9 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
   const pendingMapPointRef = useRef<PendingMapPoint | undefined>(undefined);
   const defaultDescriptionRef = useRef(defaultDescription);
   const defaultConfidenceRef = useRef(defaultConfidence);
-  const exportSourceName = sourceImageName === "Other source" ? customSourceImageName.trim() : sourceImageName;
+  const exportSourceName =
+    sourceImageName === "Other source" ? customSourceImageName.trim() : sourceImageName;
   const sourceImageNameRef = useRef(exportSourceName);
-
-
 
   useEffect(() => {
     return () => {
@@ -184,11 +214,11 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
         window.localStorage.setItem(storageKey, JSON.stringify(points));
         setStorageSaveError(undefined);
       } catch {
-        setStorageSaveError("Control points couldn't be saved in this browser. Export them before closing to keep your work.");
+        setStorageSaveError(
+          "Control points couldn't be saved in this browser. Export them before closing to keep your work.",
+        );
       }
     }
-    const source = mapRef.current?.getSource("control-points") as GeoJSONSource | undefined;
-    source?.setData(controlPointFeatureCollection(points));
   }, [points, storageLoadError]);
 
   useEffect(() => {
@@ -225,7 +255,7 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
       addHeadstoneLayers(map, data.headstones ?? []);
       addSectionLabelLayer(map);
 
-      map.addSource("control-points", { type: "geojson", data: controlPointFeatureCollection(initialPointsRef.current) });
+      map.addSource("control-points", { type: "geojson", data: controlPointFeatureCollection([]) });
       map.addLayer({
         id: "control-points-circle",
         type: "circle",
@@ -256,6 +286,7 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
       enforceMapLayerOrder(map);
       map.moveLayer("control-points-circle");
       map.moveLayer("control-points-label");
+      setMapLoaded(true);
     });
 
     const onMapClick = (event: maplibregl.MapMouseEvent) => {
@@ -273,14 +304,27 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
 
     return () => {
       map.off("click", onMapClick);
+      setMapLoaded(false);
       map.remove();
       mapRef.current = null;
     };
   }, [addPoint, data]);
 
-  const pointJson = useMemo(() => JSON.stringify({ generatedAt: new Date().toISOString(), points }, null, 2), [points]);
+  const pointJson = useMemo(
+    () => JSON.stringify({ generatedAt: new Date().toISOString(), points }, null, 2),
+    [points],
+  );
   const pointCsv = useMemo(() => {
-    const header = ["source_image_name", "image_x", "image_y", "longitude", "latitude", "confidence", "description", "created_at"];
+    const header = [
+      "source_image_name",
+      "image_x",
+      "image_y",
+      "longitude",
+      "latitude",
+      "confidence",
+      "description",
+      "created_at",
+    ];
     const rows = points.map((point) => [
       point.sourceImageName,
       point.x,
@@ -306,7 +350,8 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
       return;
     }
     setDisplayImageName(file.name);
-    if (file.name === "TIFF2042-01.tif" || file.name === "TIFF2043-01.tif") setSourceImageName(file.name);
+    if (file.name === "TIFF2042-01.tif" || file.name === "TIFF2043-01.tif")
+      setSourceImageName(file.name);
     setImageUrl(URL.createObjectURL(file));
   };
 
@@ -367,8 +412,12 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
       return;
     }
 
-    const centerXRatio = frame.scrollWidth > 0 ? (frame.scrollLeft + frame.clientWidth / 2) / frame.scrollWidth : 0.5;
-    const centerYRatio = frame.scrollHeight > 0 ? (frame.scrollTop + frame.clientHeight / 2) / frame.scrollHeight : 0.5;
+    const centerXRatio =
+      frame.scrollWidth > 0 ? (frame.scrollLeft + frame.clientWidth / 2) / frame.scrollWidth : 0.5;
+    const centerYRatio =
+      frame.scrollHeight > 0
+        ? (frame.scrollTop + frame.clientHeight / 2) / frame.scrollHeight
+        : 0.5;
     setImageZoom(nextZoom);
 
     window.requestAnimationFrame(() => {
@@ -377,8 +426,13 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
     });
   };
 
-  const updatePoint = (id: string, patch: Partial<Pick<ControlPoint, "description" | "confidence">>) => {
-    setPoints((current) => current.map((point) => (point.id === id ? { ...point, ...patch } : point)));
+  const updatePoint = (
+    id: string,
+    patch: Partial<Pick<ControlPoint, "description" | "confidence">>,
+  ) => {
+    setPoints((current) =>
+      current.map((point) => (point.id === id ? { ...point, ...patch } : point)),
+    );
   };
 
   const deletePoint = (id: string) => {
@@ -411,217 +465,353 @@ export function ControlPointCollector({ data, onClose }: ControlPointCollectorPr
   };
 
   return (
-    <Modal protectDrafts className="control-point-panel" label="Control point collector" onClose={onClose}>
+    <Modal
+      protectDrafts
+      className="control-point-panel"
+      label="Control point collector"
+      onClose={onClose}
+    >
       <div className="control-point-header">
         <div>
           <p className="eyebrow">Georeferencing</p>
           <h2>Control Point Collector</h2>
         </div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Close control point collector" title="Close">
+        <button
+          type="button"
+          className="icon-button"
+          onClick={onClose}
+          aria-label="Close control point collector"
+          title="Close"
+        >
           <X size={20} aria-hidden="true" />
         </button>
       </div>
 
-      {storageLoadError || storageSaveError ? <div role="alert">
-        <p>{storageLoadError || storageSaveError}</p>
-        {storageLoadError ? <button type="button" onClick={() => {
-          const stored = loadStoredControlPoints();
-          setStorageLoadError(stored.error);
-          if (!stored.error) setPoints(stored.points);
-        }}>Retry loading control points</button> : null}
-      </div> : null}
-      <fieldset inert={Boolean(storageLoadError)} disabled={Boolean(storageLoadError)} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
-      <div className="control-point-workspace">
-        <section className="control-point-card control-point-image-card" aria-label="Source image control points">
-          <div className="control-point-card-header">
-            <h3>
-              <ImageIcon size={18} aria-hidden="true" />
-              Source Image
-            </h3>
-            {pendingImagePoint ? <span className="control-point-pending">Image point pending</span> : null}
-          </div>
-          <label className="control-point-field">
-            <span>Display image</span>
-            <input type="file" accept="image/*,.tif,.tiff" onChange={(event) => onImageFileChange(event.target.files?.[0])} />
-          </label>
-          <label className="control-point-field">
-            <span>Georeferencing file</span>
-            <select value={sourceImageName} onChange={(event) => setSourceImageName(event.target.value as (typeof sourceFileOptions)[number])}>
-              {sourceFileOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
-          {sourceImageName === "Other source" ? (
-            <label className="control-point-field">
-              <span>Other source filename</span>
-              <input value={customSourceImageName} onChange={(event) => setCustomSourceImageName(event.target.value)} placeholder="Historic lot map filename" />
-            </label>
+      {storageLoadError || storageSaveError ? (
+        <div role="alert">
+          <p>{storageLoadError || storageSaveError}</p>
+          {storageLoadError ? (
+            <button
+              type="button"
+              onClick={() => {
+                const stored = loadStoredControlPoints();
+                setStorageLoadError(stored.error);
+                if (!stored.error) setPoints(stored.points);
+              }}
+            >
+              Retry loading control points
+            </button>
           ) : null}
-          <div className="control-point-toolbar" aria-label="Source image zoom controls">
-            <button type="button" onClick={zoomImageOut} aria-label="Zoom source image out" title="Zoom source image out">
-              <ZoomOut size={16} aria-hidden="true" />
-            </button>
-            <span>{Math.round(imageZoom * 100)}%</span>
-            <button type="button" onClick={zoomImageIn} aria-label="Zoom source image in" title="Zoom source image in">
-              <ZoomIn size={16} aria-hidden="true" />
-            </button>
-            <button type="button" onClick={resetImageZoom} aria-label="Reset source image zoom" title="Reset source image zoom">
-              <Maximize2 size={16} aria-hidden="true" />
-            </button>
-          </div>
-          {displayImageName && exportSourceName && displayImageName !== exportSourceName ? (
-            <p className="control-point-source-note">
-              Displaying {displayImageName}; exporting points for {exportSourceName}.
-            </p>
-          ) : null}
-          <div
-            ref={imageFrameRef}
-            className="control-point-image-frame"
-            onPointerDown={onImagePointerDown}
-            onPointerMove={onImagePointerMove}
-            onPointerUp={onImagePointerUp}
-            onPointerCancel={() => {
-              imagePanStartRef.current = undefined;
-            }}
+        </div>
+      ) : null}
+      <fieldset
+        inert={Boolean(storageLoadError)}
+        disabled={Boolean(storageLoadError)}
+        style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}
+      >
+        <div className="control-point-workspace">
+          <section
+            className="control-point-card control-point-image-card"
+            aria-label="Source image control points"
           >
-            {imageUrl ? (
-              <div className="control-point-image-layer" style={{ width: `${Math.round(imageZoom * 100)}%` }}>
-                <img
-                  ref={imageRef}
-                  src={imageUrl}
-                  alt="Source scan for control point collection"
-                  onLoad={(event) => setImageDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
-                  onError={() => setImageError("This browser could not display the selected image. Convert TIFF scans to PNG or JPEG and try again.")}
-                  draggable={false}
-                />
-                {pendingImagePoint && imageDimensions ? (
-                  <span
-                    className="control-point-image-pending-dot"
-                    style={{
-                      left: `${(pendingImagePoint.x / imageDimensions.width) * 100}%`,
-                      top: `${(pendingImagePoint.y / imageDimensions.height) * 100}%`,
-                    }}
-                  />
-                ) : null}
-                {imageDimensions ? points
-                  .filter((point) => point.sourceImageName === exportSourceName)
-                  .map((point, index) => (
-                    <span
-                      key={point.id}
-                      className="control-point-image-dot"
-                      style={{
-                        left: `${(point.x / imageDimensions.width) * 100}%`,
-                        top: `${(point.y / imageDimensions.height) * 100}%`,
-                      }}
-                    >
-                      {index + 1}
-                    </span>
-                  )) : null}
-              </div>
-            ) : (
-              <div className="control-point-empty">
-                <MousePointer2 size={24} aria-hidden="true" />
-                Select a scan or converted image, then click a recognizable feature.
-              </div>
-            )}
-          </div>
-          {imageError ? <p className="control-point-error">{imageError}</p> : null}
-        </section>
-
-        <section className="control-point-card control-point-map-card" aria-label="Map control points">
-          <div className="control-point-card-header">
-            <h3>
-              <MapPinned size={18} aria-hidden="true" />
-              Map
-            </h3>
-            {pendingMapPoint ? <span className="control-point-pending">Map point pending</span> : null}
-          </div>
-          <div className="control-point-toolbar" aria-label="Map zoom controls">
-            <button type="button" onClick={zoomMapOut} aria-label="Zoom map out" title="Zoom map out">
-              <ZoomOut size={16} aria-hidden="true" />
-            </button>
-            <button type="button" onClick={zoomMapIn} aria-label="Zoom map in" title="Zoom map in">
-              <ZoomIn size={16} aria-hidden="true" />
-            </button>
-            <button type="button" onClick={fitMap} aria-label="Fit map to cemetery data" title="Fit map to cemetery data">
-              <Maximize2 size={16} aria-hidden="true" />
-            </button>
-          </div>
-          <div ref={containerRef} className="control-point-map" />
-        </section>
-
-        <section className="control-point-card control-point-list-card" aria-label="Collected control points">
-          <div className="control-point-card-header">
-            <h3>Collected Points</h3>
-            <span>{points.length} points</span>
-          </div>
-          <div className="control-point-defaults">
+            <div className="control-point-card-header">
+              <h3>
+                <ImageIcon size={18} aria-hidden="true" />
+                Source Image
+              </h3>
+              {pendingImagePoint ? (
+                <span className="control-point-pending">Image point pending</span>
+              ) : null}
+            </div>
             <label className="control-point-field">
-              <span>Default note</span>
-              <input value={defaultDescription} onChange={(event) => setDefaultDescription(event.target.value)} placeholder="Lot 42 southwest corner" />
+              <span>Display image</span>
+              <input
+                type="file"
+                accept="image/*,.tif,.tiff"
+                onChange={(event) => onImageFileChange(event.target.files?.[0])}
+              />
             </label>
             <label className="control-point-field">
-              <span>Default confidence</span>
-              <select value={defaultConfidence} onChange={(event) => setDefaultConfidence(event.target.value as ControlPointConfidence)}>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
+              <span>Georeferencing file</span>
+              <select
+                value={sourceImageName}
+                onChange={(event) =>
+                  setSourceImageName(event.target.value as (typeof sourceFileOptions)[number])
+                }
+              >
+                {sourceFileOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
               </select>
             </label>
-          </div>
-          <div className="control-point-actions">
-            <button type="button" onClick={() => downloadText("cemetery-control-points.json", "application/json", pointJson)}>
-              <Download size={16} aria-hidden="true" />
-              JSON
-            </button>
-            <button type="button" onClick={() => downloadText("cemetery-control-points.csv", "text/csv", pointCsv)}>
-              <Download size={16} aria-hidden="true" />
-              CSV
-            </button>
-            <button type="button" onClick={() => setPoints([])} disabled={points.length === 0}>
-              <Trash2 size={16} aria-hidden="true" />
-              Clear
-            </button>
-          </div>
-          <ol className="control-point-list">
-            {points.map((point, index) => (
-              <li key={point.id}>
-                <div className="control-point-row-heading">
-                  <strong>Point {index + 1}</strong>
-                  <button type="button" onClick={() => deletePoint(point.id)} aria-label={`Delete point ${index + 1}`} title="Delete point">
-                    <Trash2 size={15} aria-hidden="true" />
-                  </button>
+            {sourceImageName === "Other source" ? (
+              <label className="control-point-field">
+                <span>Other source filename</span>
+                <input
+                  value={customSourceImageName}
+                  onChange={(event) => setCustomSourceImageName(event.target.value)}
+                  placeholder="Historic lot map filename"
+                />
+              </label>
+            ) : null}
+            <div className="control-point-toolbar" aria-label="Source image zoom controls">
+              <button
+                type="button"
+                onClick={zoomImageOut}
+                aria-label="Zoom source image out"
+                title="Zoom source image out"
+              >
+                <ZoomOut size={16} aria-hidden="true" />
+              </button>
+              <span>{Math.round(imageZoom * 100)}%</span>
+              <button
+                type="button"
+                onClick={zoomImageIn}
+                aria-label="Zoom source image in"
+                title="Zoom source image in"
+              >
+                <ZoomIn size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={resetImageZoom}
+                aria-label="Reset source image zoom"
+                title="Reset source image zoom"
+              >
+                <Maximize2 size={16} aria-hidden="true" />
+              </button>
+            </div>
+            {displayImageName && exportSourceName && displayImageName !== exportSourceName ? (
+              <p className="control-point-source-note">
+                Displaying {displayImageName}; exporting points for {exportSourceName}.
+              </p>
+            ) : null}
+            <div
+              ref={imageFrameRef}
+              className="control-point-image-frame"
+              onPointerDown={onImagePointerDown}
+              onPointerMove={onImagePointerMove}
+              onPointerUp={onImagePointerUp}
+              onPointerCancel={() => {
+                imagePanStartRef.current = undefined;
+              }}
+            >
+              {imageUrl ? (
+                <div
+                  className="control-point-image-layer"
+                  style={{ width: `${Math.round(imageZoom * 100)}%` }}
+                >
+                  <img
+                    ref={imageRef}
+                    src={imageUrl}
+                    alt="Source scan for control point collection"
+                    onLoad={(event) =>
+                      setImageDimensions({
+                        width: event.currentTarget.naturalWidth,
+                        height: event.currentTarget.naturalHeight,
+                      })
+                    }
+                    onError={() =>
+                      setImageError(
+                        "This browser could not display the selected image. Convert TIFF scans to PNG or JPEG and try again.",
+                      )
+                    }
+                    draggable={false}
+                  />
+                  {pendingImagePoint && imageDimensions ? (
+                    <span
+                      className="control-point-image-pending-dot"
+                      style={{
+                        left: `${(pendingImagePoint.x / imageDimensions.width) * 100}%`,
+                        top: `${(pendingImagePoint.y / imageDimensions.height) * 100}%`,
+                      }}
+                    />
+                  ) : null}
+                  {imageDimensions
+                    ? points
+                        .filter((point) => point.sourceImageName === exportSourceName)
+                        .map((point, index) => (
+                          <span
+                            key={point.id}
+                            className="control-point-image-dot"
+                            style={{
+                              left: `${(point.x / imageDimensions.width) * 100}%`,
+                              top: `${(point.y / imageDimensions.height) * 100}%`,
+                            }}
+                          >
+                            {index + 1}
+                          </span>
+                        ))
+                    : null}
                 </div>
-                <dl>
-                  <dt>Image</dt>
-                  <dd>
-                    {point.x}, {point.y}
-                  </dd>
-                  <dt>Map</dt>
-                  <dd>
-                    {point.longitude}, {point.latitude}
-                  </dd>
-                </dl>
-                <label className="control-point-field">
-                  <span>Note</span>
-                  <input value={point.description} onChange={(event) => updatePoint(point.id, { description: event.target.value })} />
-                </label>
-                <label className="control-point-field">
-                  <span>Confidence</span>
-                  <select value={point.confidence} onChange={(event) => updatePoint(point.id, { confidence: event.target.value as ControlPointConfidence })}>
-                    <option value="high">High</option>
-                    <option value="medium">Medium</option>
-                    <option value="low">Low</option>
-                  </select>
-                </label>
-              </li>
-            ))}
-          </ol>
-        </section>
-      </div>
+              ) : (
+                <div className="control-point-empty">
+                  <MousePointer2 size={24} aria-hidden="true" />
+                  Select a scan or converted image, then click a recognizable feature.
+                </div>
+              )}
+            </div>
+            {imageError ? <p className="control-point-error">{imageError}</p> : null}
+          </section>
+
+          <section
+            className="control-point-card control-point-map-card"
+            aria-label="Map control points"
+          >
+            <div className="control-point-card-header">
+              <h3>
+                <MapPinned size={18} aria-hidden="true" />
+                Map
+              </h3>
+              {pendingMapPoint ? (
+                <span className="control-point-pending">Map point pending</span>
+              ) : null}
+            </div>
+            {retryPoints && (
+              <div role="alert">
+                The map may show outdated control points. Check the collected points list.
+                <button type="button" onClick={retryPoints}>
+                  Retry control points
+                </button>
+              </div>
+            )}
+            <div className="control-point-toolbar" aria-label="Map zoom controls">
+              <button
+                type="button"
+                onClick={zoomMapOut}
+                aria-label="Zoom map out"
+                title="Zoom map out"
+              >
+                <ZoomOut size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={zoomMapIn}
+                aria-label="Zoom map in"
+                title="Zoom map in"
+              >
+                <ZoomIn size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={fitMap}
+                aria-label="Fit map to cemetery data"
+                title="Fit map to cemetery data"
+              >
+                <Maximize2 size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <div ref={containerRef} className="control-point-map" />
+          </section>
+
+          <section
+            className="control-point-card control-point-list-card"
+            aria-label="Collected control points"
+          >
+            <div className="control-point-card-header">
+              <h3>Collected Points</h3>
+              <span>{points.length} points</span>
+            </div>
+            <div className="control-point-defaults">
+              <label className="control-point-field">
+                <span>Default note</span>
+                <input
+                  value={defaultDescription}
+                  onChange={(event) => setDefaultDescription(event.target.value)}
+                  placeholder="Lot 42 southwest corner"
+                />
+              </label>
+              <label className="control-point-field">
+                <span>Default confidence</span>
+                <select
+                  value={defaultConfidence}
+                  onChange={(event) =>
+                    setDefaultConfidence(event.target.value as ControlPointConfidence)
+                  }
+                >
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+            </div>
+            <div className="control-point-actions">
+              <button
+                type="button"
+                onClick={() =>
+                  downloadText("cemetery-control-points.json", "application/json", pointJson)
+                }
+              >
+                <Download size={16} aria-hidden="true" />
+                JSON
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadText("cemetery-control-points.csv", "text/csv", pointCsv)}
+              >
+                <Download size={16} aria-hidden="true" />
+                CSV
+              </button>
+              <button type="button" onClick={() => setPoints([])} disabled={points.length === 0}>
+                <Trash2 size={16} aria-hidden="true" />
+                Clear
+              </button>
+            </div>
+            <ol className="control-point-list">
+              {points.map((point, index) => (
+                <li key={point.id}>
+                  <div className="control-point-row-heading">
+                    <strong>Point {index + 1}</strong>
+                    <button
+                      type="button"
+                      onClick={() => deletePoint(point.id)}
+                      aria-label={`Delete point ${index + 1}`}
+                      title="Delete point"
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <dl>
+                    <dt>Image</dt>
+                    <dd>
+                      {point.x}, {point.y}
+                    </dd>
+                    <dt>Map</dt>
+                    <dd>
+                      {point.longitude}, {point.latitude}
+                    </dd>
+                  </dl>
+                  <label className="control-point-field">
+                    <span>Note</span>
+                    <input
+                      value={point.description}
+                      onChange={(event) =>
+                        updatePoint(point.id, { description: event.target.value })
+                      }
+                    />
+                  </label>
+                  <label className="control-point-field">
+                    <span>Confidence</span>
+                    <select
+                      value={point.confidence}
+                      onChange={(event) =>
+                        updatePoint(point.id, {
+                          confidence: event.target.value as ControlPointConfidence,
+                        })
+                      }
+                    >
+                      <option value="high">High</option>
+                      <option value="medium">Medium</option>
+                      <option value="low">Low</option>
+                    </select>
+                  </label>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
       </fieldset>
     </Modal>
   );

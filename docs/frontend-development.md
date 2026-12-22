@@ -239,6 +239,8 @@ MapLibre GL JS 6.23.0 can emit a source `error` event and still resolve the work
 
 For graves, lots, and markers, a failed `updateData` triggers one full `setData` with the same collection. A failed full write invalidates the snapshot. The next attempt rebuilds the source even if its input matches the previous snapshot. Each source has its own queue. Only the current effect can change its warning, so an earlier save cannot override the result of a later cemetery switch.
 
+`useMapSource` uses full replacements for boundaries, sections, restricted areas, measurements, and control points. Each write gets one automatic retry while still current. If both attempts fail, the user can retry just that layer. The retired control-point collector is tested in isolation. Retrying its map does not write to browser storage.
+
 Run `node --test scripts/geojson-source-updates.test.mjs` to check snapshot invalidation, listener cleanup, rapid saves, and cemetery switching. The map regression suite includes `tests/map-source-updates.spec.ts`, which forces worker failures and checks the rendered grave status, selection, warning, and retry behavior. Both automatic and manual recovery must leave the original save as the only PATCH request.
 
 ## Validation

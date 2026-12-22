@@ -1,6 +1,14 @@
 import { waitForMapSources } from "./fixtures/mapReady";
-import { expect, test } from "@playwright/test";
-import { fixture, cemeteryId, select, detail, gravePath } from "./fixtures/cemetery";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  fixture,
+  cemeteryId,
+  select,
+  detail,
+  gravePath,
+  geometry,
+  summaries,
+} from "./fixtures/cemetery";
 import type { GeoJSONSource } from "maplibre-gl";
 
 test("incremental worker updates preserve selection and replace properties, geometry and membership", async ({
@@ -163,3 +171,126 @@ for (const failReplacement of [false, true]) {
     expect(writes).toBe(1);
   });
 }
+
+async function prepareFailures(page: Page) {
+  await fixture(page);
+  await page.route("https://imagery.pasda.psu.edu/**", (route) => route.abort());
+  await page.route("https://gisdata.alleghenycounty.us/**", (route) => route.abort());
+  let failures = 0;
+  await page.route("**/failed-source.geojson", (route) => {
+    failures++;
+    return route.fulfill({ status: 503, body: "Unavailable" });
+  });
+  return () => failures;
+}
+
+async function features(page: Page, id: string) {
+  return page.evaluate(async (name) => {
+    const source = window.mapHighlightTest.map.getSource<GeoJSONSource>(name)!;
+    return ((await source.getData()) as GeoJSON.FeatureCollection).features;
+  }, id);
+}
+
+test("boundaries, sections and restricted areas recover independently after both attempts fail", async ({
+  page,
+}) => {
+  const failures = await prepareFailures(page);
+  await page.route("**/api/cemetery-map", (route) =>
+    route.fulfill({
+      json: {
+        boundaries: [
+          { type: "Feature", properties: { name: "Test Cemetery", cemeteryId }, geometry },
+        ],
+        sections: [{ id: "s", cemeteryId, name: "Test section", alternateNames: [], geometry }],
+        lotRestrictedAreas: [
+          { id: "r", lotId: "lot", cemeteryId, name: "Reserved area", geometry },
+        ],
+        lots: [],
+        graves: summaries,
+        headstones: [],
+      },
+    }),
+  );
+  await page.goto(
+    "/tests/map-highlighting.html?fail=boundary&fail=sections&fail=lot-restricted-areas",
+  );
+  const warning = page.getByRole("region", { name: "Map record updates" });
+  await expect(warning.getByRole("button")).toHaveCount(3, { timeout: 15000 });
+  expect(failures()).toBe(6);
+  for (const [id, label] of [
+    ["sections", "sections"],
+    ["boundary", "boundaries"],
+    ["lot-restricted-areas", "restricted areas"],
+  ]) {
+    const before = await page.evaluate(() => ({ ...window.mapHighlightTest.calls }));
+    const retry = warning.getByRole("button", { name: "Retry " + label });
+    await retry.click();
+    await expect(retry).toHaveCount(0);
+    expect(await page.evaluate(() => window.mapHighlightTest.calls)).toEqual({
+      ...before,
+      [id]: before[id] + 1,
+    });
+    expect((await features(page, id))[0].geometry).toEqual(geometry);
+  }
+  await expect(warning).toHaveCount(0);
+});
+
+test("retry restores measurement geometry without adding another point", async ({ page }) => {
+  const failures = await prepareFailures(page);
+  await page.goto("/tests/map-highlighting.html?fail=measurement");
+  await waitForMapSources(page, ["measurement"]);
+  await page.getByRole("button", { name: /^Diagram view:/ }).click();
+  await page.getByRole("button", { name: "Measure distances between map points" }).click();
+  const box = (await page.locator(".map-canvas canvas").boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.7);
+  const retry = page.getByRole("button", { name: "Retry measurement" });
+  await expect(retry).toBeVisible();
+  expect(failures()).toBe(2);
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  expect(await features(page, "measurement")).toMatchObject([{ geometry: { type: "Point" } }]);
+  await page.getByRole("button", { name: "Clear measurement" }).click();
+  await expect.poll(() => features(page, "measurement")).toEqual([]);
+});
+
+test("control point retry restores the overlay without rewriting browser storage", async ({
+  page,
+}) => {
+  const failures = await prepareFailures(page);
+  const point = {
+    id: "one",
+    longitude: -80,
+    latitude: 40,
+    x: 25,
+    y: 50,
+    confidence: "high",
+    sourceImageName: "sample.png",
+    description: "gate",
+    createdAt: "2026-01-02",
+  };
+  await page.addInitScript((saved) => {
+    localStorage.setItem("cemetery-mapping-control-points-v1", JSON.stringify([saved]));
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "cemetery-mapping-control-points-v1")
+        document.documentElement.dataset.pointWrites = String(
+          Number(document.documentElement.dataset.pointWrites ?? 0) + 1,
+        );
+      write.call(this, key, value);
+    };
+  }, point);
+  await page.goto("/tests/map-highlighting.html?collector&fail=control-points");
+  const retry = page.getByRole("button", { name: "Retry control points" });
+  await expect(retry).toBeVisible({ timeout: 15000 });
+  expect(failures()).toBe(2);
+  const writes = await page.locator("html").getAttribute("data-point-writes");
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  expect(await features(page, "control-points")).toMatchObject([
+    { geometry: { coordinates: [-80, 40] } },
+  ]);
+  expect(await page.locator("html").getAttribute("data-point-writes")).toBe(writes);
+  expect(
+    await page.evaluate(() => localStorage.getItem("cemetery-mapping-control-points-v1")),
+  ).toBe(JSON.stringify([point]));
+});

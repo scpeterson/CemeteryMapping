@@ -1,8 +1,4 @@
-import {
-  useCemeteryMapSources,
-  veteranGraveKeySet,
-  getGeoJsonSource,
-} from "./useCemeteryMapSources";
+import { useCemeteryMapSources, veteranGraveKeySet } from "./useCemeteryMapSources";
 import { Maximize2, Ruler, Trash2, ZoomIn, ZoomOut } from "lucide-react";
 import {
   addMeasurementLayers,
@@ -14,7 +10,8 @@ import {
 import { applyGraveStatusFilters } from "./mapStatusFilters";
 import { createMapHighlightState } from "./mapHighlightState";
 import { createMapLayerHealth, externalMapLayers, type ExternalMapLayer } from "./mapLayerHealth";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useMapSource } from "./useMapSource";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import * as maplibregl from "../lib/maplibre";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type {
@@ -383,13 +380,12 @@ export function CemeteryMap({
     if (map) map.getCanvas().style.cursor = isMeasuring || isPickingMarkerPoint ? "crosshair" : "";
   }, [isMeasuring, isPickingMarkerPoint]);
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    getGeoJsonSource(map, "measurement")?.setData(measurementFeatureCollection(measurementPoints));
-  }, [measurementPoints]);
-
-  const { retryLots, retryGraves, retryHeadstones } = useCemeteryMapSources({
+  const buildMeasurement = useCallback(
+    () => measurementFeatureCollection(measurementPoints),
+    [measurementPoints],
+  );
+  const retryMeasurement = useMapSource(mapRef, mapLoaded, "measurement", buildMeasurement);
+  const recordSources = useCemeteryMapSources({
     mapRef,
     cemeteryMarkersRef,
     highlightStateRef,
@@ -490,33 +486,25 @@ export function CemeteryMap({
     return () => observer.disconnect();
   }, []);
 
+  const failedSources = [
+    ...recordSources,
+    { label: "measurement", retry: retryMeasurement },
+  ].filter((source) => source.retry);
   const measurementDistanceFeet = totalMeasurementDistanceFeet(measurementPoints);
 
   return (
     <>
       <div ref={containerRef} className="map-canvas" aria-label="Interactive cemetery map" />
       <div className="map-toolbar" aria-label="Map tools">
-        {retryLots || retryGraves || retryHeadstones ? (
+        {failedSources.length > 0 ? (
           <section className="map-layer-notice" aria-label="Map record updates">
-            <p role="alert">
-              Some map records may be out of date. Retry before relying on the map.
-            </p>
+            <p role="alert">Some map layers may be out of date. Retry before relying on the map.</p>
             <div className="map-layer-actions">
-              {retryLots && (
-                <button type="button" onClick={retryLots}>
-                  Retry lots
+              {failedSources.map(({ label, retry }) => (
+                <button key={label} type="button" onClick={retry}>
+                  Retry {label}
                 </button>
-              )}
-              {retryGraves && (
-                <button type="button" onClick={retryGraves}>
-                  Retry gravesites
-                </button>
-              )}
-              {retryHeadstones && (
-                <button type="button" onClick={retryHeadstones}>
-                  Retry markers
-                </button>
-              )}
+              ))}
             </div>
           </section>
         ) : null}
