@@ -231,6 +231,27 @@ npx playwright test --config playwright.field-offline.config.ts
 
 Use `src/hooks/useMediaUrl.ts` for protected media, as the gallery and marker reports do. It fetches same-API-origin `/media/` images through `authorizedFetch`, creates an object URL, aborts stale loads, and revokes the object URL on cleanup. Gallery downloads begin near the viewport, preview existing thumbnails, and load originals in a viewer only when opened. Protected downloads remain uncached; report photos remain eager for printing. External image URLs bypass the authenticated fetch. Do not use a plain `<img src="/media/...">` for protected assets or persist a temporary `blob:` URL as a share link.
 
+## Offline field assets
+
+After Vite writes the build, `scripts/fieldAssets.ts` reads `.vite/manifest.json`
+and generates `field-assets.json` for the service worker. It follows static
+imports, styles and assets from `index.html` and `FieldCollectionPage.tsx`.
+Other lazy routes stay online. If a field feature needs a new dynamic import
+offline, include it explicitly and exercise it in the disconnected browser test.
+
+Import MapLibre styles first in `src/styles.css`. A direct CSS import in
+`src/main.tsx` grouped the map worker URL with the shared entry and added the
+worker to the offline download. Keep shared chunks even when their names
+suggest another workspace. The field page depends on some of their exports.
+
+The build enforces **256 KiB gzip** across the listed assets, including shared
+JavaScript, CSS and fonts. This excludes the field HTML, service worker,
+manifest and user data. The 15 KiB limit on the field JavaScript chunk still
+applies separately. Run `node --test scripts/fieldAssets.test.mjs` and
+`npx playwright test --config playwright.field-offline.config.ts` to check
+asset selection, offline reload, encrypted drafts, photo uploads, synchronization
+retries and main-map startup.
+
 ## Reports
 
 `ReportsPanel` composes controls around `useReportWorkflow`, which owns catalog loading, selected parameters, report execution, query matching, and stale-result feedback. Catalog loading has separate state from execution. A new execution aborts the previous one; selecting another report, changing cemetery scope, or closing the panel also cancels execution. Completion handlers check cancellation before updating results or clearing loading state.
