@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { authorizedFetch, jsonResponse, normalizeBaseUrl } from "../../api/apiClient";
+import { authorizedFetch, downloadFile, jsonResponse, normalizeBaseUrl } from "../../api/apiClient";
 import { Modal } from "../ui/Modal";
 import { apiBaseUrl } from "../../config/environment";
 
@@ -21,9 +21,9 @@ export function DeedPreview({
     let objectUrl = "";
     async function load() {
       try {
-        const response = await authorizedFetch(url, { signal: controller.signal });
-        if (!response.ok) await jsonResponse(response, "Gravesite deed preview");
-        const pdf = await response.blob();
+        const { blob: pdf } = await downloadFile(url, "Gravesite deed preview", {
+          signal: controller.signal,
+        });
         if (controller.signal.aborted) return;
         if (pdf.type !== "application/pdf")
           throw new Error("The deed could not be opened as a PDF.");
@@ -194,9 +194,11 @@ export default function GravesiteDeeds({
   async function download(deed: Deed) {
     setError("");
     try {
-      const response = await authorizedFetch(`${url}/${encodeURIComponent(deed.id)}`);
-      if (!response.ok) await jsonResponse(response, "Gravesite deed download");
-      const objectUrl = URL.createObjectURL(await response.blob());
+      const { blob } = await downloadFile(
+        `${url}/${encodeURIComponent(deed.id)}`,
+        "Gravesite deed download",
+      );
+      const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
       link.download = deed.filename;

@@ -22,24 +22,83 @@ export function setAccessTokenProvider(provider: AccessTokenProvider | undefined
   for (const listener of sessionListeners) listener();
 }
 
-export async function authorizedFetch(url: string, init?: RequestInit) {
-  let token: string | undefined;
+type ApiRequest = RequestInit & { timeoutMs?: number };
+const transferTimeoutMs = 120_000;
+
+// Fetch resolves at headers. Keep the same deadline through JSON and file reads.
+const checkResponse = new WeakMap<Response, () => void>();
+
+export function authorizedFetch(url: string, init?: ApiRequest) {
+  return request(url, init, accessTokenProvider);
+}
+
+export function publicFetch(url: string, init?: ApiRequest) {
+  return request(url, init);
+}
+
+async function request(url: string, init: ApiRequest = {}, provider?: AccessTokenProvider) {
+  const { timeoutMs, signal: caller, ...options } = init;
+  const read = ["GET", "HEAD"].includes((options.method ?? "GET").toUpperCase());
+  caller?.throwIfAborted();
+  const timeout = AbortSignal.timeout(timeoutMs ?? (read ? 30_000 : transferTimeoutMs));
+  const signal = caller ? AbortSignal.any([caller, timeout]) : timeout;
+  function check() {
+    caller?.throwIfAborted();
+    if (timeout.aborted)
+      throw new ApiError(
+        read
+          ? "The server took too long to respond. Check your connection and try again."
+          : "The request timed out. Check whether the change was saved before trying again.",
+        0,
+      );
+  }
+
+  const headers = new Headers(options.headers);
+  // Even without a token, let effect cleanup cancel an abandoned load before dispatch.
+  const token = await (provider ? getToken(provider, signal, caller) : undefined);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  check();
   try {
-    token = await accessTokenProvider?.();
+    const response = await fetch(url, { ...options, headers, signal });
+    // A stalled error body must not turn a known 403 into a retryable timeout
+    // or erase a 429/503 Retry-After header.
+    checkResponse.set(response, response.ok ? check : () => caller?.throwIfAborted());
+    return response;
   } catch (error) {
+    check();
     if (error instanceof Error && error.name === "AbortError") throw error;
+    throw new ApiError("Couldn't reach the server. Check your connection and try again.", 0);
+  }
+}
+
+// The SDK may share its token request. Stop waiting without cancelling other consumers.
+async function getToken(
+  provider: AccessTokenProvider,
+  signal: AbortSignal,
+  caller?: AbortSignal | null,
+) {
+  let abort!: () => void;
+  const cancelled = new Promise<never>((_, reject) => {
+    abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+  });
+  try {
+    return await Promise.race([provider(), cancelled]);
+  } catch (error) {
+    caller?.throwIfAborted();
     // Auth0's stable error codes survive SDK subclasses and browser realms.
     // Keep this module independent of the lazily loaded authentication SDK.
     const code = error && typeof error === "object" && "error" in error ? error.error : undefined;
-    if (code === "network_error") {
-      throw new ApiError(
-        "Couldn't reach the sign-in service. Check your connection and try again.",
+    if (signal.aborted || code === "timeout") {
+      throw new SignInError(
+        "The sign-in service took too long to respond. Check your connection and try again.",
         0,
       );
     }
-    if (code === "timeout") {
-      throw new ApiError(
-        "The sign-in service took too long to respond. Check your connection and try again.",
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    if (code === "network_error") {
+      throw new SignInError(
+        "Couldn't reach the sign-in service. Check your connection and try again.",
         0,
       );
     }
@@ -54,28 +113,49 @@ export async function authorizedFetch(url: string, init?: RequestInit) {
         "mfa_required",
       ].includes(code)
     ) {
-      throw new ApiError("Your session could not be verified. Sign in again and try again.", 401);
+      throw new SignInError(
+        "Your session could not be verified. Sign in again and try again.",
+        401,
+      );
     }
-    throw new ApiError(
+    throw new SignInError(
       "Your session could not be verified. Try again or contact an administrator.",
       0,
     );
+  } finally {
+    signal.removeEventListener("abort", abort);
   }
-  const headers = new Headers(init?.headers);
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+}
+
+export async function downloadFile(
+  url: string,
+  label: string,
+  init: Pick<RequestInit, "signal" | "cache"> = {},
+) {
+  const response = await authorizedFetch(url, { ...init, timeoutMs: transferTimeoutMs });
+  if (!response.ok) await jsonResponse(response, label);
   try {
-    return await fetch(url, { ...init, headers });
+    const blob = await response.blob();
+    return { blob, headers: response.headers };
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") throw error;
-    throw new ApiError("Couldn't reach the server. Check your connection and try again.", 0);
+    checkResponse.get(response)?.();
+    throw error;
   }
+}
+
+function retryAfterMs(value: string | null) {
+  if (!value) return undefined;
+  if (/^\d+$/u.test(value)) return Number(value) * 1000;
+  if (!/^[a-z]{3}, /iu.test(value)) return undefined;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? Math.max(0, time - Date.now()) : undefined;
 }
 
 async function responseErrorDetail(
   response: Response,
 ): Promise<{ error?: string; referenceId?: string; code?: string }> {
   try {
-    const body = (await response.clone().json()) as {
+    const body = (await response.json()) as {
       error?: unknown;
       code?: unknown;
       referenceId?: unknown;
@@ -118,6 +198,7 @@ export async function jsonResponse<T>(
 ): Promise<T> {
   if (!response.ok) {
     const detail = await responseErrorDetail(response);
+    checkResponse.get(response)?.();
     const messages: Record<number, string> = {
       400: detail.error || "Some information is invalid. Check your entries and try again.",
       401: "Your session has expired or you are signed out. Sign in again to continue.",
@@ -140,12 +221,19 @@ export async function jsonResponse<T>(
         : messages[response.status] ||
           "The request could not be completed. Reload the page and try again.";
     if (detail.referenceId) message += ` Reference: ${detail.referenceId}.`;
-    throw new ApiError(message, response.status, label, detail.referenceId);
+    throw new ApiError(
+      message,
+      response.status,
+      label,
+      detail.referenceId,
+      retryAfterMs(response.headers.get("Retry-After")),
+    );
   }
   let value: unknown;
   try {
     value = await response.json();
   } catch (error) {
+    checkResponse.get(response)?.();
     if (decode && error instanceof SyntaxError) throw new ResponseContractError("response.json");
     throw error;
   }
@@ -161,17 +249,27 @@ export function jsonRequest(method: string, body: unknown): RequestInit {
 }
 
 export class ApiError extends Error {
+  readonly retryAfterMs?: number;
   readonly status: number;
   readonly operation?: string;
   readonly referenceId?: string;
-  constructor(message: string, status: number, operation?: string, referenceId?: string) {
+  constructor(
+    message: string,
+    status: number,
+    operation?: string,
+    referenceId?: string,
+    retryAfterMs?: number,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.retryAfterMs = retryAfterMs;
     this.operation = operation;
     this.referenceId = referenceId;
   }
 }
+
+export class SignInError extends ApiError {}
 
 export const isRecordConflict = (error: unknown) =>
   error instanceof ApiError && error.status === 409;

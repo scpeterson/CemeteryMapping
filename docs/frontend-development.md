@@ -280,6 +280,25 @@ For graves, lots, and markers, a failed `updateData` triggers one full `setData`
 
 Run `node --test scripts/geojson-source-updates.test.mjs` to check snapshot invalidation, listener cleanup, rapid saves, and cemetery switching. The map regression suite includes `tests/map-source-updates.spec.ts`, which forces worker failures and checks the rendered grave status, selection, warning, and retry behavior. Both automatic and manual recovery must leave the original save as the only PATCH request.
 
+## API deadlines and retries
+
+Use `authorizedFetch` for protected requests and `publicFetch` for public
+submissions. Both accept `timeoutMs` and a caller's `signal`. Reads default to
+30 seconds. Writes, uploads and `downloadFile` transfers default to 120 seconds.
+The deadline includes waiting for a token and reading the response body.
+Cancelling a request stops that caller without cancelling shared sign-in work.
+
+Only the startup map GET retries automatically. It allows five attempts,
+up to 20 seconds each, within 45 seconds including delays. Network failures,
+request timeouts and HTTP 408, 429, 500, 502, 503 and 504 use delays of
+200, 400, 800 and 1,600 ms. A longer `Retry-After` in seconds or HTTP date
+format takes precedence. Stop if the wait exceeds 10 seconds or would exhaust
+the remaining budget. Sign-in errors, cancelled requests and malformed JSON
+stop immediately.
+
+A timed-out write may have reached the server. Check the saved record before
+submitting again. Never replay a save or upload automatically.
+
 ## Recovering from failed module downloads
 
 Use `lazyModule` from `src/lazyModule.ts` for new lazy components and keep
