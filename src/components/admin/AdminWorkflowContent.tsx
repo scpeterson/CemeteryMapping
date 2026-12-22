@@ -1,36 +1,37 @@
-import { lazy, Suspense } from "react";
+import { lazyModule } from "../../lazyModule";
+import { Suspense } from "react";
 import type { AdminWorkflows } from "./useAdminWorkflows";
-const MaintenanceWindowsAdminTab = lazy(() =>
+const MaintenanceWindowsAdminTab = lazyModule(() =>
   import("./MaintenanceWindowsAdminTab").then((module) => ({
     default: module.MaintenanceWindowsAdminTab,
   })),
 );
-const PoliciesAdminTab = lazy(() =>
+const PoliciesAdminTab = lazyModule(() =>
   import("./PoliciesAdminTab").then((module) => ({ default: module.PoliciesAdminTab })),
 );
-const AuditAdminTab = lazy(() =>
+const AuditAdminTab = lazyModule(() =>
   import("./events/AuditAdminTab").then((module) => ({ default: module.AuditAdminTab })),
 );
-const SystemEventsAdminTab = lazy(() =>
+const SystemEventsAdminTab = lazyModule(() =>
   import("./events/SystemEventsAdminTab").then((module) => ({
     default: module.SystemEventsAdminTab,
   })),
 );
-const DataQualityAdminTab = lazy(() =>
+const DataQualityAdminTab = lazyModule(() =>
   import("../DataQualityAdminTab").then((module) => ({ default: module.DataQualityAdminTab })),
 );
-const UsersAdminTab = lazy(() =>
+const UsersAdminTab = lazyModule(() =>
   import("./UsersAdminTab").then((module) => ({ default: module.UsersAdminTab })),
 );
-const CemeteryMembersAdminTab = lazy(() =>
+const CemeteryMembersAdminTab = lazyModule(() =>
   import("./CemeteryMembersAdminTab").then((module) => ({
     default: module.CemeteryMembersAdminTab,
   })),
 );
-const RecordRecoveryAdminTab = lazy(() =>
+const RecordRecoveryAdminTab = lazyModule(() =>
   import("./RecordRecoveryAdminTab").then((module) => ({ default: module.RecordRecoveryAdminTab })),
 );
-const OnboardingAdminTab = lazy(() =>
+const OnboardingAdminTab = lazyModule(() =>
   import("./OnboardingAdminTab").then((module) => ({ default: module.OnboardingAdminTab })),
 );
 import { RecordsWorkflow } from "./workflows/RecordsWorkflow";

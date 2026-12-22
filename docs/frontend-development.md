@@ -280,6 +280,24 @@ For graves, lots, and markers, a failed `updateData` triggers one full `setData`
 
 Run `node --test scripts/geojson-source-updates.test.mjs` to check snapshot invalidation, listener cleanup, rapid saves, and cemetery switching. The map regression suite includes `tests/map-source-updates.spec.ts`, which forces worker failures and checks the rendered grave status, selection, warning, and retry behavior. Both automatic and manual recovery must leave the original save as the only PATCH request.
 
+## Recovering from failed module downloads
+
+Use `lazyModule` from `src/lazyModule.ts` for new lazy components and keep
+their existing React Suspense loading states. The loader handles browser
+dynamic import download failures and Vite CSS preload failures at the
+affected component. Other errors propagate normally. Leave Vite's
+`vite:preloadError` event uncancelled so the import promise rejects.
+
+If a deployment replaces a file while a page is open, minimize the recovery
+notice, save any edits, then reopen the notice and choose **Refresh page**.
+Refresh requires confirmation and keeps the existing unsaved-change guards.
+While offline, keep the page open. Reconnecting enables refresh without
+automatically reloading the workspace.
+
+Run `npx playwright test --config playwright.field-offline.config.ts` to
+verify missing and interrupted downloads against compiled assets, including
+draft protection and offline field loading.
+
 ## Validation
 
 `npm run lint` runs `eslint . --max-warnings 0` locally and in CI. Any ESLint

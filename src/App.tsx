@@ -1,7 +1,8 @@
+import { lazyModule } from "./lazyModule";
 import { EditingOptionsContext } from "./components/detail/editingOptionsContext";
 import { ConfirmationProvider } from "./components/ui/ConfirmationProvider";
 import { confirmDiscardChanges, useDraftNavigationGuard } from "./hooks/useDraftState";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { ApplicationHeader } from "./components/ApplicationHeader";
 import { appVersionMetadata } from "./config/environment";
 import { useCemeterySearchResults } from "./hooks/useCemeterySearchResults";
@@ -25,13 +26,30 @@ import type {
   SaveHeadstoneCreateInput,
 } from "./types";
 
-const SystemMaintenanceNotices = lazy(() => import("./components/SystemMaintenanceNotices").then(module => ({default:module.SystemMaintenanceNotices})));
-const UserProfilePanel = lazy(() => import("./components/UserProfilePanel").then(module => ({ default: module.UserProfilePanel })));
-const AdminPanel = lazy(() => import("./components/AdminPanel").then((module) => ({ default: module.AdminPanel })));
-const ReportsPanel = lazy(() => import("./components/ReportsPanel").then((module) => ({ default: module.ReportsPanel })));
-const WhatsNewPanel = lazy(() => import("./components/WhatsNewPanel"));
+const SystemMaintenanceNotices = lazyModule(() =>
+  import("./components/SystemMaintenanceNotices").then((module) => ({
+    default: module.SystemMaintenanceNotices,
+  })),
+);
+const UserProfilePanel = lazyModule(() =>
+  import("./components/UserProfilePanel").then((module) => ({ default: module.UserProfilePanel })),
+);
+const AdminPanel = lazyModule(() =>
+  import("./components/AdminPanel").then((module) => ({ default: module.AdminPanel })),
+);
+const ReportsPanel = lazyModule(() =>
+  import("./components/ReportsPanel").then((module) => ({ default: module.ReportsPanel })),
+);
+const WhatsNewPanel = lazyModule(() => import("./components/WhatsNewPanel"));
 
-const allStatuses: GraveStatus[] = ["available", "reserved", "occupied", "sold", "needs_review", "unknown"];
+const allStatuses: GraveStatus[] = [
+  "available",
+  "reserved",
+  "occupied",
+  "sold",
+  "needs_review",
+  "unknown",
+];
 type PickedMarkerPoint = {
   latitude: number;
   longitude: number;
@@ -44,11 +62,26 @@ export default function App() {
   const [selectionVersion, setSelectionVersion] = useState(0);
   const [adminCemeteryScope, setAdminCemeteryScope] = useState("__default");
   const [query, setQuery] = useState("");
-  const [selectedStatuses, setSelectedStatuses] = useState<Set<GraveStatus>>(() => new Set(allStatuses));
+  const [selectedStatuses, setSelectedStatuses] = useState<Set<GraveStatus>>(
+    () => new Set(allStatuses),
+  );
   const [selectedGrave, setSelectedGrave] = useState<GraveSpaceSummary | undefined>();
   const [selectedLot, setSelectedLot] = useState<CemeteryLot | undefined>();
   const [selectedHeadstone, setSelectedHeadstone] = useState<HeadstoneSummary | undefined>();
-  const { refreshCemeteryData, refreshCurrentUser, data, setData, loadError, isLoading, currentUser, userError, headstoneLookups, lookupError, lookupLoading, retryLookups } = useApplicationData(setSelectedGrave);
+  const {
+    refreshCemeteryData,
+    refreshCurrentUser,
+    data,
+    setData,
+    loadError,
+    isLoading,
+    currentUser,
+    userError,
+    headstoneLookups,
+    lookupError,
+    lookupLoading,
+    retryLookups,
+  } = useApplicationData(setSelectedGrave);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [isReportsPanelOpen, setIsReportsPanelOpen] = useState(false);
   const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
@@ -69,12 +102,15 @@ export default function App() {
     refreshDetails,
   } = useSelectedRecordDetails({ selectedGrave, selectedHeadstone });
 
-  const { cemeteryScope, cemeteries, mapData, cemeteryScopeLabel } = useCemeteryScope(data, currentUser, adminCemeteryScope);
+  const { cemeteryScope, cemeteries, mapData, cemeteryScopeLabel } = useCemeteryScope(
+    data,
+    currentUser,
+    adminCemeteryScope,
+  );
   const { matches, searchResultIds, searchError, isSearching, hasMore, loadMore, retry } =
     useCemeterySearchResults(mapData, query, selectedStatuses, cemeteryScope);
   const isInitialMapFitReady = Boolean(currentUser) && cemeteryScope !== null && !isLoading;
-  const initialMapFitCemeteryIds =
-    cemeteryScope ? [cemeteryScope] : undefined;
+  const initialMapFitCemeteryIds = cemeteryScope ? [cemeteryScope] : undefined;
   const selectedLotGraves = useMemo(() => {
     if (!selectedLot) return [];
     return data.graves.filter(
@@ -85,12 +121,17 @@ export default function App() {
     );
   }, [data.graves, selectedLot]);
   const selectedCemeteryGraves = useMemo(
-    () => (selectedGrave ? data.graves.filter((grave) => grave.cemeteryId === selectedGrave.cemeteryId) : []),
+    () =>
+      selectedGrave
+        ? data.graves.filter((grave) => grave.cemeteryId === selectedGrave.cemeteryId)
+        : [],
     [data.graves, selectedGrave],
   );
   const selectedLotRestrictedAreas = useMemo(() => {
     if (!selectedLot) return [];
-    return (data.lotRestrictedAreas ?? []).filter((area) => area.cemeteryId === selectedLot.cemeteryId && area.lotId === selectedLot.id);
+    return (data.lotRestrictedAreas ?? []).filter(
+      (area) => area.cemeteryId === selectedLot.cemeteryId && area.lotId === selectedLot.id,
+    );
   }, [data.lotRestrictedAreas, selectedLot]);
   const selectedHeadstoneGraves = useMemo(() => {
     if (!selectedHeadstone) return [];
@@ -100,14 +141,27 @@ export default function App() {
         ? [selectedHeadstone.gravesiteId]
         : [];
     const associatedIdSet = new Set(associatedIds);
-    return data.graves.filter((grave) => grave.cemeteryId === selectedHeadstone.cemeteryId && associatedIdSet.has(grave.id));
+    return data.graves.filter(
+      (grave) => grave.cemeteryId === selectedHeadstone.cemeteryId && associatedIdSet.has(grave.id),
+    );
   }, [data.graves, selectedHeadstone, selectedHeadstoneDetails]);
-  const { canViewSelectedOwnership, canUpdateSelectedHeadstones, canUpdateSelectedGravesites, canManageSelectedGraveLot, canUpdateSelectedBurials } = selectionPermissions(currentUser, selectedGrave?.cemeteryId, selectedHeadstone?.cemeteryId);
+  const {
+    canViewSelectedOwnership,
+    canUpdateSelectedHeadstones,
+    canUpdateSelectedGravesites,
+    canManageSelectedGraveLot,
+    canUpdateSelectedBurials,
+  } = selectionPermissions(currentUser, selectedGrave?.cemeteryId, selectedHeadstone?.cemeteryId);
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const changeCemeteryScope = (id: string) => {
-    if (!currentUser || (currentUser.role !== "admin" && !currentUser.assignedCemeteryIds.includes(id)) || !confirmDiscardChanges()) return;
+    if (
+      !currentUser ||
+      (currentUser.role !== "admin" && !currentUser.assignedCemeteryIds.includes(id)) ||
+      !confirmDiscardChanges()
+    )
+      return;
     setAdminCemeteryScope(id);
     setSelectedGrave(undefined);
     setSelectedLot(undefined);
@@ -230,11 +284,14 @@ export default function App() {
     setIsPickingMarkerPoint(false);
   };
 
-
   return (
     <ConfirmationProvider>
       <div className="application-workspace">
-        {currentUser ? <Suspense fallback={null}><SystemMaintenanceNotices/></Suspense> : null}
+        {currentUser ? (
+          <Suspense fallback={null}>
+            <SystemMaintenanceNotices />
+          </Suspense>
+        ) : null}
         <ApplicationHeader
           cemeteryScopeLabel={cemeteryScopeLabel}
           cemeteries={cemeteries}
@@ -256,7 +313,16 @@ export default function App() {
         />
         <main className="app-shell" data-mobile-view={mobileView}>
           <nav className="mobile-workspace-nav" aria-label="Workspace views">
-            {(["search", "map", "details"] as const).map((view) => <button key={view} type="button" aria-pressed={mobileView === view} onClick={() => setMobileView(view)}>{view === "search" ? "Search" : view === "map" ? "Map" : "Details"}</button>)}
+            {(["search", "map", "details"] as const).map((view) => (
+              <button
+                key={view}
+                type="button"
+                aria-pressed={mobileView === view}
+                onClick={() => setMobileView(view)}
+              >
+                {view === "search" ? "Search" : view === "map" ? "Map" : "Details"}
+              </button>
+            ))}
           </nav>
           <SearchPanel
             hasMore={hasMore}
@@ -278,12 +344,25 @@ export default function App() {
             selectedLotKey={selectedLot ? lotSelectionKey(selectedLot) : undefined}
             onSelectMatch={selectMatch}
           />
-          <section className={`map-region ${isLoading || loadError || userError ? "has-data-status" : ""}`}>
+          <section
+            className={`map-region ${isLoading || loadError || userError ? "has-data-status" : ""}`}
+          >
             {isLoading || loadError || userError ? (
-              <div className={`data-status ${loadError || userError ? "is-error" : ""}`} role={loadError || userError ? "alert" : "status"}>
+              <div
+                className={`data-status ${loadError || userError ? "is-error" : ""}`}
+                role={loadError || userError ? "alert" : "status"}
+              >
                 {isLoading && !loadError ? <p>Loading cemetery records...</p> : null}
-                {loadError ? <p><strong>Cemetery data API:</strong> {loadError}</p> : null}
-                {userError ? <p><strong>Current user API:</strong> {userError}</p> : null}
+                {loadError ? (
+                  <p>
+                    <strong>Cemetery data API:</strong> {loadError}
+                  </p>
+                ) : null}
+                {userError ? (
+                  <p>
+                    <strong>Current user API:</strong> {userError}
+                  </p>
+                ) : null}
               </div>
             ) : null}
             <CemeteryMap
@@ -304,93 +383,213 @@ export default function App() {
               onPickMarkerPoint={pickMarkerPoint}
             />
           </section>
-          <EditingOptionsContext.Provider value={{ loading: lookupLoading, error: lookupError, retry: retryLookups }}>
-          <DetailPanel
-            selectionVersion={selectionVersion}
-            onSelectHeadstone={selectHeadstone}
-            owners={selectedGraveOwners}
-            summary={selectedGrave}
-            lot={selectedLot}
-            lotGraves={selectedLotGraves}
-            cemeteryGraves={selectedCemeteryGraves}
-            cemeteryLots={data.lots.filter((lot) => !selectedGrave || lot.cemeteryId === selectedGrave.cemeteryId)}
-            cemeteryHeadstones={data.headstones.filter((headstone) => !selectedGrave || headstone.cemeteryId === selectedGrave.cemeteryId)}
-            lotRestrictedAreas={selectedLotRestrictedAreas}
-            grave={selectedGraveDetails}
-            standaloneHeadstoneSummary={selectedHeadstone}
-            standaloneHeadstone={selectedHeadstoneDetails}
-            markerGraves={selectedHeadstoneGraves}
-            canViewOwnership={canViewSelectedOwnership}
-            canUpdateGravesites={canUpdateSelectedGravesites}
-            canManageLotAssignment={canManageSelectedGraveLot}
-            canUpdateBurials={canUpdateSelectedBurials}
-            canUpdateHeadstones={canUpdateSelectedHeadstones}
-            canEditInspections={canUpdateSelectedHeadstones && ["admin", "cemetery-admin"].includes(roleForCemetery(currentUser, selectedHeadstone?.cemeteryId))}
-            headstoneLookups={headstoneLookups}
-            pickedMarkerPoint={pickedMarkerPoint}
-            isPickingMarkerPoint={isPickingMarkerPoint}
-            onSaveGraveSpace={saveGraveSpace}
-            onSaveBurial={saveBurial}
-            onCreateBurial={addBurial}
-            onSaveHeadstone={saveHeadstone}
-            onCreateHeadstone={createHeadstoneForGrave}
-            onSaveHeadstoneRelationship={saveHeadstoneRelationship}
-            onUpdateHeadstoneRelationship={updateSavedHeadstoneRelationship}
-            onDeleteHeadstoneRelationship={deleteSavedHeadstoneRelationship}
-            onSaveHeadstoneGravesiteRelationship={saveHeadstoneGravesiteRelationship}
-            onUpdateHeadstoneGravesiteRelationship={updateSavedHeadstoneGravesiteRelationship}
-            onDeleteHeadstoneGravesiteRelationship={deleteSavedHeadstoneGravesiteRelationship}
-            onSaveGraveFeature={saveGraveFeature}
-            onUpdateGraveFeature={updateSavedGraveFeature}
-            onDeleteGraveFeature={deleteSavedGraveFeature}
-            onSaveMaintenanceRecord={saveMaintenanceRecord}
-            onUpdateMaintenanceRecord={updateSavedMaintenanceRecord}
-            onSaveOwnershipEvent={saveOwnershipEvent}
-            onUpdateOwner={saveOwner}
-            onRemoveOwnershipConnection={removeOwnershipConnection}
-            onUpdateGraveLot={saveGraveLot}
-            onSelectLotGrave={selectGrave}
-            onSelectMarkerGrave={selectGrave}
-            onUploadPhoto={saveMonumentPhoto}
-            onDeletePhoto={deletePhoto}
-            onMovePhoto={movePhoto}
-            onStartMarkerPointPick={startMarkerPointPick}
-            onCancelMarkerPointPick={cancelMarkerPointPick}
-            canDeleteGraveFeatures={["admin", "cemetery-admin"].includes(roleForCemetery(currentUser, selectedGrave?.cemeteryId ?? selectedHeadstone?.cemeteryId))}
-            canDeletePhotos={["admin", "cemetery-admin"].includes(roleForCemetery(currentUser, selectedHeadstone?.cemeteryId ?? selectedGrave?.cemeteryId))}
-            canReorderPhotos={canUpdateSelectedHeadstones}
-            isLoading={isDetailLoading}
-            error={detailError}
-            onRetry={refreshDetails}
-          />
+          <EditingOptionsContext.Provider
+            value={{ loading: lookupLoading, error: lookupError, retry: retryLookups }}
+          >
+            <DetailPanel
+              selectionVersion={selectionVersion}
+              onSelectHeadstone={selectHeadstone}
+              owners={selectedGraveOwners}
+              summary={selectedGrave}
+              lot={selectedLot}
+              lotGraves={selectedLotGraves}
+              cemeteryGraves={selectedCemeteryGraves}
+              cemeteryLots={data.lots.filter(
+                (lot) => !selectedGrave || lot.cemeteryId === selectedGrave.cemeteryId,
+              )}
+              cemeteryHeadstones={data.headstones.filter(
+                (headstone) => !selectedGrave || headstone.cemeteryId === selectedGrave.cemeteryId,
+              )}
+              lotRestrictedAreas={selectedLotRestrictedAreas}
+              grave={selectedGraveDetails}
+              standaloneHeadstoneSummary={selectedHeadstone}
+              standaloneHeadstone={selectedHeadstoneDetails}
+              markerGraves={selectedHeadstoneGraves}
+              canViewOwnership={canViewSelectedOwnership}
+              canUpdateGravesites={canUpdateSelectedGravesites}
+              canManageLotAssignment={canManageSelectedGraveLot}
+              canUpdateBurials={canUpdateSelectedBurials}
+              canUpdateHeadstones={canUpdateSelectedHeadstones}
+              canEditInspections={
+                canUpdateSelectedHeadstones &&
+                ["admin", "cemetery-admin"].includes(
+                  roleForCemetery(currentUser, selectedHeadstone?.cemeteryId),
+                )
+              }
+              headstoneLookups={headstoneLookups}
+              pickedMarkerPoint={pickedMarkerPoint}
+              isPickingMarkerPoint={isPickingMarkerPoint}
+              onSaveGraveSpace={saveGraveSpace}
+              onSaveBurial={saveBurial}
+              onCreateBurial={addBurial}
+              onSaveHeadstone={saveHeadstone}
+              onCreateHeadstone={createHeadstoneForGrave}
+              onSaveHeadstoneRelationship={saveHeadstoneRelationship}
+              onUpdateHeadstoneRelationship={updateSavedHeadstoneRelationship}
+              onDeleteHeadstoneRelationship={deleteSavedHeadstoneRelationship}
+              onSaveHeadstoneGravesiteRelationship={saveHeadstoneGravesiteRelationship}
+              onUpdateHeadstoneGravesiteRelationship={updateSavedHeadstoneGravesiteRelationship}
+              onDeleteHeadstoneGravesiteRelationship={deleteSavedHeadstoneGravesiteRelationship}
+              onSaveGraveFeature={saveGraveFeature}
+              onUpdateGraveFeature={updateSavedGraveFeature}
+              onDeleteGraveFeature={deleteSavedGraveFeature}
+              onSaveMaintenanceRecord={saveMaintenanceRecord}
+              onUpdateMaintenanceRecord={updateSavedMaintenanceRecord}
+              onSaveOwnershipEvent={saveOwnershipEvent}
+              onUpdateOwner={saveOwner}
+              onRemoveOwnershipConnection={removeOwnershipConnection}
+              onUpdateGraveLot={saveGraveLot}
+              onSelectLotGrave={selectGrave}
+              onSelectMarkerGrave={selectGrave}
+              onUploadPhoto={saveMonumentPhoto}
+              onDeletePhoto={deletePhoto}
+              onMovePhoto={movePhoto}
+              onStartMarkerPointPick={startMarkerPointPick}
+              onCancelMarkerPointPick={cancelMarkerPointPick}
+              canDeleteGraveFeatures={["admin", "cemetery-admin"].includes(
+                roleForCemetery(
+                  currentUser,
+                  selectedGrave?.cemeteryId ?? selectedHeadstone?.cemeteryId,
+                ),
+              )}
+              canDeletePhotos={["admin", "cemetery-admin"].includes(
+                roleForCemetery(
+                  currentUser,
+                  selectedHeadstone?.cemeteryId ?? selectedGrave?.cemeteryId,
+                ),
+              )}
+              canReorderPhotos={canUpdateSelectedHeadstones}
+              isLoading={isDetailLoading}
+              error={detailError}
+              onRetry={refreshDetails}
+            />
           </EditingOptionsContext.Provider>
         </main>
         <Suspense fallback={null}>
-          {isCreatingGravesite && (currentUser?.role === "admin" || currentUser?.role === "cemetery-admin") ? <CreateGraveSpaceForm cemeteryId={createGravesiteCemeteryId} cemeteries={cemeteries} monuments={data.headstones.filter((monument) => monument.cemeteryId === createGravesiteCemeteryId && (monument.id === pickedGravesiteMonumentId || !data.graves.find((grave) => grave.id === monument.gravesiteId && grave.cemeteryId === monument.cemeteryId)?.locationPolicies?.no_interactive_creation))} selectedMonumentId={pickedGravesiteMonumentId} isPickingMonument={isPickingGravesiteMonument} isPickingPoint={isPickingMarkerPoint} canChooseCemetery={currentUser.role === "admin"} onCemeteryChange={(id) => { setCreateGravesiteCemeteryId(id); setPickedMarkerPoint(undefined); }} onPickMonument={() => { setIsPickingGravesiteMonument(true); setMobileView("map"); }} point={pickedMarkerPoint} onPickPoint={() => { setMobileView("map"); setIsPickingMarkerPoint(true); }} onCancel={() => { setIsCreatingGravesite(false); setIsPickingGravesiteMonument(false); setPickedMarkerPoint(undefined); }} onSave={createGraveSpace} onSaved={async (grave, monumentChoice, coordinates) => {
-            setData((current) => ({ ...current, graves: [...current.graves, grave] }));
-            if (monumentChoice && monumentChoice !== "__new__") {
-              await createHeadstoneGravesiteRelationship(monumentChoice, { gravesiteId: grave.uuid ?? grave.id, relationshipType: "primary", notes: "Associated during gravesite creation." });
-            }
-            if (monumentChoice === "__new__") {
-              const option = (code: string, values: { code: string; id: string }[]) => values.find((value) => value.code === code)?.id ?? values[0]?.id ?? "";
-              const createdMonument: SaveHeadstoneCreateInput = {
-                headstoneId: "",
-                graveSpaceId: grave.id,
-                relationshipType: "primary",
-                relationshipNotes: "Created during gravesite creation.",
-                markerTypeId: option("upright", headstoneLookups.markerTypes), markerScopeId: option("unknown", headstoneLookups.markerScopes), materialId: option("unknown", headstoneLookups.materials), conditionId: option("unknown", headstoneLookups.conditions),
-                vaseTypeId: "", vaseMaterialId: "", vasePlacementId: "", vaseNotes: "", conditionNotes: "", inscription: "", inscriptionStatus: "not_recorded", designNotes: "", photoUrl: "", lastInspectedAt: "", dataConfidence: "unknown", reviewStatus: "needs_review", reviewNotes: "", sourceConflict: false, nhgInclusion: "not_checked", provenanceVerificationSource: "manual_review", provenanceVerifiedAt: "", applyNhgInclusionToBurials: false, latitude: coordinates.latitude.toString(), longitude: coordinates.longitude.toString(), reason: "Create monument with gravesite",
-              };
-              await createHeadstoneForGrave(grave, createdMonument);
-            }
-            setSelectedGrave(grave); setIsCreatingGravesite(false); setPickedMarkerPoint(undefined);
-          }} /> : null}
-          {isWhatsNewOpen ? <WhatsNewPanel version={appVersionMetadata.version} onClose={() => setIsWhatsNewOpen(false)} /> : null}
-          {isReportsPanelOpen && currentUser ? <ReportsPanel currentUser={currentUser} data={data} onOpenMonument={(monument) => {
-            if (selectHeadstone(monument)) setIsReportsPanelOpen(false);
-          }} onClose={() => setIsReportsPanelOpen(false)} /> : null}
-          {isProfileOpen && currentUser ? <UserProfilePanel user={currentUser} cemeteries={cemeteries} onClose={() => setIsProfileOpen(false)} onSaved={refreshCurrentUser} /> : null}
-          {isAdminPanelOpen && currentUser ? <AdminPanel currentUser={currentUser} onLookupsChanged={retryLookups} onClose={() => {setIsAdminPanelOpen(false);refreshCemeteryData();refreshDetails();}} /> : null}
+          {isCreatingGravesite &&
+          (currentUser?.role === "admin" || currentUser?.role === "cemetery-admin") ? (
+            <CreateGraveSpaceForm
+              cemeteryId={createGravesiteCemeteryId}
+              cemeteries={cemeteries}
+              monuments={data.headstones.filter(
+                (monument) =>
+                  monument.cemeteryId === createGravesiteCemeteryId &&
+                  (monument.id === pickedGravesiteMonumentId ||
+                    !data.graves.find(
+                      (grave) =>
+                        grave.id === monument.gravesiteId &&
+                        grave.cemeteryId === monument.cemeteryId,
+                    )?.locationPolicies?.no_interactive_creation),
+              )}
+              selectedMonumentId={pickedGravesiteMonumentId}
+              isPickingMonument={isPickingGravesiteMonument}
+              isPickingPoint={isPickingMarkerPoint}
+              canChooseCemetery={currentUser.role === "admin"}
+              onCemeteryChange={(id) => {
+                setCreateGravesiteCemeteryId(id);
+                setPickedMarkerPoint(undefined);
+              }}
+              onPickMonument={() => {
+                setIsPickingGravesiteMonument(true);
+                setMobileView("map");
+              }}
+              point={pickedMarkerPoint}
+              onPickPoint={() => {
+                setMobileView("map");
+                setIsPickingMarkerPoint(true);
+              }}
+              onCancel={() => {
+                setIsCreatingGravesite(false);
+                setIsPickingGravesiteMonument(false);
+                setPickedMarkerPoint(undefined);
+              }}
+              onSave={createGraveSpace}
+              onSaved={async (grave, monumentChoice, coordinates) => {
+                setData((current) => ({ ...current, graves: [...current.graves, grave] }));
+                if (monumentChoice && monumentChoice !== "__new__") {
+                  await createHeadstoneGravesiteRelationship(monumentChoice, {
+                    gravesiteId: grave.uuid ?? grave.id,
+                    relationshipType: "primary",
+                    notes: "Associated during gravesite creation.",
+                  });
+                }
+                if (monumentChoice === "__new__") {
+                  const option = (code: string, values: { code: string; id: string }[]) =>
+                    values.find((value) => value.code === code)?.id ?? values[0]?.id ?? "";
+                  const createdMonument: SaveHeadstoneCreateInput = {
+                    headstoneId: "",
+                    graveSpaceId: grave.id,
+                    relationshipType: "primary",
+                    relationshipNotes: "Created during gravesite creation.",
+                    markerTypeId: option("upright", headstoneLookups.markerTypes),
+                    markerScopeId: option("unknown", headstoneLookups.markerScopes),
+                    materialId: option("unknown", headstoneLookups.materials),
+                    conditionId: option("unknown", headstoneLookups.conditions),
+                    vaseTypeId: "",
+                    vaseMaterialId: "",
+                    vasePlacementId: "",
+                    vaseNotes: "",
+                    conditionNotes: "",
+                    inscription: "",
+                    inscriptionStatus: "not_recorded",
+                    designNotes: "",
+                    photoUrl: "",
+                    lastInspectedAt: "",
+                    dataConfidence: "unknown",
+                    reviewStatus: "needs_review",
+                    reviewNotes: "",
+                    sourceConflict: false,
+                    nhgInclusion: "not_checked",
+                    provenanceVerificationSource: "manual_review",
+                    provenanceVerifiedAt: "",
+                    applyNhgInclusionToBurials: false,
+                    latitude: coordinates.latitude.toString(),
+                    longitude: coordinates.longitude.toString(),
+                    reason: "Create monument with gravesite",
+                  };
+                  await createHeadstoneForGrave(grave, createdMonument);
+                }
+                setSelectedGrave(grave);
+                setIsCreatingGravesite(false);
+                setPickedMarkerPoint(undefined);
+              }}
+            />
+          ) : null}
+          {isWhatsNewOpen ? (
+            <WhatsNewPanel
+              version={appVersionMetadata.version}
+              onClose={() => setIsWhatsNewOpen(false)}
+            />
+          ) : null}
+          {isReportsPanelOpen && currentUser ? (
+            <ReportsPanel
+              currentUser={currentUser}
+              data={data}
+              onOpenMonument={(monument) => {
+                if (selectHeadstone(monument)) setIsReportsPanelOpen(false);
+              }}
+              onClose={() => setIsReportsPanelOpen(false)}
+            />
+          ) : null}
+          {isProfileOpen && currentUser ? (
+            <UserProfilePanel
+              user={currentUser}
+              cemeteries={cemeteries}
+              onClose={() => setIsProfileOpen(false)}
+              onSaved={refreshCurrentUser}
+            />
+          ) : null}
+          {isAdminPanelOpen && currentUser ? (
+            <AdminPanel
+              currentUser={currentUser}
+              onLookupsChanged={retryLookups}
+              onClose={() => {
+                setIsAdminPanelOpen(false);
+                refreshCemeteryData();
+                refreshDetails();
+              }}
+            />
+          ) : null}
         </Suspense>
       </div>
     </ConfirmationProvider>

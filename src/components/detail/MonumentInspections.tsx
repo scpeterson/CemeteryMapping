@@ -1,3 +1,4 @@
+import { lazyModule } from "../../lazyModule";
 import { InscriptionFields } from "./InscriptionFields";
 import { InspectionFaceReading, InspectionReading } from "./InspectionFaceReading";
 import {
@@ -12,16 +13,7 @@ import { inspectionFacePhotos } from "../../lib/inspectionPhotos";
 import { PhotoGalleryContext } from "./photoGalleryContext";
 import { RecordPhotos } from "./RecordPhotos";
 import type { ComponentProps } from "react";
-import {
-  lazy,
-  Suspense,
-  useContext,
-  useEffect,
-  useEffectEvent,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { Suspense, useContext, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import {
   requiredVisitLabels,
   useInspectionReviewNavigation,
@@ -33,11 +25,11 @@ import { InspectionDisplaySettings } from "./InspectionDisplaySettings";
 import type { Headstone, InspectionInput, InspectionFace, LookupOption } from "../../types";
 import { formatDate } from "../../lib/format";
 
-const InspectionFacePhotos = lazy(() =>
+const InspectionFacePhotos = lazyModule(() =>
   import("./InspectionFacePhotos").then((module) => ({ default: module.InspectionFacePhotos })),
 );
 
-const InspectionFacePhotoReview = lazy(() =>
+const InspectionFacePhotoReview = lazyModule(() =>
   import("./InspectionFacePhotos").then((module) => ({
     default: module.InspectionFacePhotoReview,
   })),

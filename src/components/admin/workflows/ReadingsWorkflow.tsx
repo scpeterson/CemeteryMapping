@@ -1,6 +1,6 @@
+import { lazyModule } from "../../../lazyModule";
 import type { AdminWorkflows } from "../useAdminWorkflows";
-import { lazy } from "react";
-const NorthHillsAdminTab = lazy(() =>
+const NorthHillsAdminTab = lazyModule(() =>
   import("../NorthHillsAdminTab").then((module) => ({ default: module.NorthHillsAdminTab })),
 );
 

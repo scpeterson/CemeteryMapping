@@ -1,0 +1,23 @@
+.module-recovery {
+  position: fixed;
+  z-index: 10000;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: 12px;
+  max-width: min(24rem, calc(100vw - 24px));
+  max-height: 90dvh;
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.module-recovery p {
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+/* Several modules can fail together when the connection drops. */
+.module-recovery:has(~ .module-recovery) {
+  display: none;
+}

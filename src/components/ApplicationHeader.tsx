@@ -1,6 +1,7 @@
+import { lazyModule } from "../lazyModule";
 import { TaskReminderLink } from "./TaskReminderLink";
 import { roleForCemetery } from "../lib/selectionPermissions";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Download, BarChart3, MapPinned, Menu, ShieldCheck, UserRound } from "lucide-react";
 import { useAccountSession } from "../auth/sessionContext";
 import type { CurrentUser } from "../types";
@@ -18,7 +19,7 @@ const helpLink = (
   </a>
 );
 
-const CemeteryRules = lazy(() => import("./CemeteryRules"));
+const CemeteryRules = lazyModule(() => import("./CemeteryRules"));
 
 type ApplicationHeaderProps = {
   cemeteryScopeLabel: string;
