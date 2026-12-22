@@ -73,7 +73,6 @@ export default function CemeteryRules({
     if (!editing) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
-      event.returnValue = ""; // Keep the legacy browser fallback used by the shared draft guard.
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
