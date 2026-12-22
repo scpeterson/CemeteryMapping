@@ -174,7 +174,7 @@ export function SystemEventsAdminTab({ onError, onMessage }: AdminEventTabProps)
         <h3>System Events</h3>
       </div>
 
-      <form className="audit-retention-panel" onSubmit={savePolicy}>
+      <form className="audit-retention-panel" onSubmit={(event) => void savePolicy(event)}>
         <div className="audit-retention-heading">
           <div>
             <h4>System Event Retention</h4>

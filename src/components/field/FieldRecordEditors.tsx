@@ -50,21 +50,21 @@ function PersonEditor({
         This person's queued change needs synchronization or review before another edit.
       </Notice>
     );
+
+  async function savePerson(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    try {
+      await queue("burial", person.id, form, base);
+      setForm(form);
+      setSaved(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to save the device draft.");
+    }
+  }
+
   return (
-    <form
-      className="admin-form"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        setError("");
-        try {
-          await queue("burial", person.id, form, base);
-          setForm(form);
-          setSaved(true);
-        } catch (e) {
-          setError(e instanceof Error ? e.message : "Unable to save the device draft.");
-        }
-      }}
-    >
+    <form className="admin-form" onSubmit={(event) => void savePerson(event)}>
       <h3>
         Person details: {person.person.firstName} {person.person.lastName}
       </h3>
@@ -184,27 +184,27 @@ function ObservationEditor({ snapshot, busy, queue }: Props) {
   const [form, setForm] = useDraftState(blank),
     [error, setError] = useState(""),
     [saved, setSaved] = useState(false);
+
+  async function saveObservation(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    const payload: SaveHeadstoneInput = {
+      ...markerEditPayload(snapshot.headstone),
+      inspectionChangesOnly: true,
+      newInspections: [{ ...form, inscription: "", sourceType: "field_survey" }],
+      reason: "Field observation collected offline",
+    };
+    try {
+      await queue("inspection", snapshot.headstone.id, payload);
+      setForm(blank());
+      setSaved(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to save the observation.");
+    }
+  }
+
   return (
-    <form
-      className="admin-form"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        setError("");
-        const payload: SaveHeadstoneInput = {
-          ...markerEditPayload(snapshot.headstone),
-          inspectionChangesOnly: true,
-          newInspections: [{ ...form, inscription: "", sourceType: "field_survey" }],
-          reason: "Field observation collected offline",
-        };
-        try {
-          await queue("inspection", snapshot.headstone.id, payload);
-          setForm(blank());
-          setSaved(true);
-        } catch (e) {
-          setError(e instanceof Error ? e.message : "Unable to save the observation.");
-        }
-      }}
-    >
+    <form className="admin-form" onSubmit={(event) => void saveObservation(event)}>
       <h3>New observation</h3>
       <p className="field-wide">
         Record what you observe during this visit. Previous readings remain separate.
@@ -314,6 +314,24 @@ export function FieldRecordEditors(props: Props) {
       setError(e instanceof Error ? e.message : "Unable to save marker details.");
     }
   }
+
+  async function saveLink(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    try {
+      await queue("link", snapshot.headstone.id, {
+        gravesiteId: graveId,
+        relationshipType: relationship as "secondary",
+        notes: linkNotes,
+        reason: "Existing gravesite link collected in the field",
+      });
+      setLinkNotes("");
+      setGraveId("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to queue this link.");
+    }
+  }
+
   return (
     <>
       <section className="admin-section">
@@ -411,25 +429,7 @@ export function FieldRecordEditors(props: Props) {
         </section>
       )}
       <section className="admin-section">
-        <form
-          className="admin-form"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            setError("");
-            try {
-              await queue("link", snapshot.headstone.id, {
-                gravesiteId: graveId,
-                relationshipType: relationship as "secondary",
-                notes: linkNotes,
-                reason: "Existing gravesite link collected in the field",
-              });
-              setLinkNotes("");
-              setGraveId("");
-            } catch (e) {
-              setError(e instanceof Error ? e.message : "Unable to queue this link.");
-            }
-          }}
-        >
+        <form className="admin-form" onSubmit={(event) => void saveLink(event)}>
           <h3>Link an existing gravesite</h3>
           <label>
             Downloaded nearby gravesite
