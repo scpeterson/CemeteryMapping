@@ -1,3 +1,4 @@
+import { lazyModule } from "../../lazyModule";
 import { MarkerDimensionFields } from "./MarkerDimensionFields";
 import { normalizeInscriptionPlaceholder } from "../../../shared/inscriptionStatus.mjs";
 import { markerEditPayload as blankHeadstoneForm } from "../../lib/recordEditPayloads";
@@ -9,7 +10,7 @@ import { isEmptyNewMarkerFace } from "../../lib/markerFaces";
 import { CurrentMarkerReading } from "./CurrentMarkerReading";
 import { MarkerFacesEditor, MarkerFacesView } from "./MarkerFaces";
 import { LookupForm, LookupSelect, LookupSaveButton } from "./EditingOptions";
-import { lazy, Suspense, useId } from "react";
+import { Suspense, useId } from "react";
 import { useDraftState } from "../../hooks/useDraftState";
 import { Info, Pencil } from "lucide-react";
 import {
@@ -38,7 +39,7 @@ import { NorthHillsEvidenceList } from "./NorthHillsEvidenceList";
 import { ReviewBadgeGroup } from "./RecordReview";
 import { dataConfidenceOptions, reviewStatusOptions } from "./reviewOptions";
 
-const MonumentInspections = lazy(() =>
+const MonumentInspections = lazyModule(() =>
   import("./MonumentInspections").then((module) => ({ default: module.MonumentInspections })),
 );
 

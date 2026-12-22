@@ -1,27 +1,28 @@
+import { lazyModule } from "./lazyModule";
 import { SystemMaintenanceNotices } from "./components/SystemMaintenanceNotices";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { authConfig } from "./config/environment";
 
-const MaintenanceTasksPage = lazy(() =>
+const MaintenanceTasksPage = lazyModule(() =>
   import("./components/MaintenanceTasksPage").then((module) => ({
     default: module.MaintenanceTasksPage,
   })),
 );
-const ExportRecordsPage = lazy(() =>
+const ExportRecordsPage = lazyModule(() =>
   import("./components/ExportRecordsPage").then((module) => ({
     default: module.ExportRecordsPage,
   })),
 );
-const App = lazy(() => import("./App"));
-const Auth0AppProvider = lazy(() =>
+const App = lazyModule(() => import("./App"));
+const Auth0AppProvider = lazyModule(() =>
   import("./auth/Auth0AppProvider").then((module) => ({ default: module.Auth0AppProvider })),
 );
-const RequestAccessPage = lazy(() =>
+const RequestAccessPage = lazyModule(() =>
   import("./components/RequestAccessPage").then((module) => ({
     default: module.RequestAccessPage,
   })),
 );
-const FieldCollectionPage = lazy(() =>
+const FieldCollectionPage = lazyModule(() =>
   import("./components/field/FieldCollectionPage").then((module) => ({
     default: module.FieldCollectionPage,
   })),

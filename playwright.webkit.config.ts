@@ -9,6 +9,7 @@ export default defineConfig({
   testMatch: [
     "security-headers.spec.ts",
     "auth-recovery.spec.ts",
+    "module-recovery.spec.ts",
     "map-controls.spec.ts",
     "search-mobile.spec.ts",
     "map-highlighting.spec.ts",
@@ -26,6 +27,7 @@ export default defineConfig({
       testMatch: [
         "security-headers.spec.ts",
         "auth-recovery.spec.ts",
+        "module-recovery.spec.ts",
         "map-controls.spec.ts",
         "search-mobile.spec.ts",
         "photo-orientation.spec.ts",

@@ -1,10 +1,11 @@
+import { lazyModule } from "../../lazyModule";
 import { isRecordConflict } from "../../api/apiClient";
 import { ConflictRecovery } from "../ui/ConflictRecovery";
 import { fetchOwnerEdit } from "../../api/ownershipApi";
 import { useDraftState } from "../../hooks/useDraftState";
-import { type SubmitEvent, lazy, Suspense, useState } from "react";
+import { type SubmitEvent, Suspense, useState } from "react";
 import type { DeedOwnershipReview } from "./DeedOwnershipAssist";
-const DeedOwnershipAssist = lazy(() => import("./DeedOwnershipAssist"));
+const DeedOwnershipAssist = lazyModule(() => import("./DeedOwnershipAssist"));
 import { Pencil, Trash2 } from "lucide-react";
 import { fetchOwnershipEditor, fetchDeedRegistrySuggestions } from "../../api/cemeteryApi";
 import { formatGraveLabel } from "../../lib/format";

@@ -1,6 +1,6 @@
+import { lazyModule } from "../../../lazyModule";
 import type { AdminWorkflows } from "../useAdminWorkflows";
-import { lazy } from "react";
-const BulkAdminTab = lazy(() =>
+const BulkAdminTab = lazyModule(() =>
   import("../BulkAdminTab").then((module) => ({ default: module.BulkAdminTab })),
 );
 
