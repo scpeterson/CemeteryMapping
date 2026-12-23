@@ -235,3 +235,47 @@ test("superseded or unmounted overlays skip stale retries and queued writes", as
   assert.deepEqual(source.calls, ["started", "full"]);
   assert.equal(source.listenerCount(), 0);
 });
+
+test("a superseded worker error skips recovery and rebuilds even when edits revert", async () => {
+  const source = harness();
+  const sync = createGeoJsonSourceUpdater();
+  const original = collection([feature("A")]);
+  await sync(source, original);
+  const started = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  const incremental = source.updateData;
+  let active = true;
+  source.updateData = async (diff) => {
+    source.updateData = incremental;
+    // The worker may have changed its records before reporting failure.
+    await incremental(diff);
+    started.resolve();
+    await release.promise;
+    source.fail();
+  };
+  const stale = sync(source, collection([feature("A", { status: "sold" })]), () => active);
+  await started.promise;
+  const queued = sync(source, collection([feature("other-cemetery:B")]), () => active);
+  active = false;
+  const latest = sync(source, original);
+  release.resolve();
+  await Promise.all([stale, queued, latest]);
+  assert.deepEqual(source.calls, ["full", "incremental", "full"]);
+  assert.deepEqual(source.records(), original.features);
+  assert.equal(source.listenerCount(), 0);
+});
+
+test("a rejected incremental update cannot write to a torn-down map", async () => {
+  const source = harness();
+  const sync = createGeoJsonSourceUpdater();
+  await sync(source, collection([feature("A")]));
+  let mounted = true;
+  source.updateData = async () => {
+    source.calls.push("incremental");
+    mounted = false;
+    throw new Error("map removed");
+  };
+  await sync(source, collection([feature("A", { status: "sold" })]), () => mounted);
+  assert.deepEqual(source.calls, ["full", "incremental"]);
+  assert.equal(source.listenerCount(), 0);
+});
