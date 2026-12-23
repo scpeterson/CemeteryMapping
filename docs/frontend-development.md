@@ -343,6 +343,15 @@ Only TypeScript and TSX files under `src/` use type information from
 errors, and misused promises and deprecated APIs as warnings. Handle rejections
 before using `void` to mark a promise as intentionally detached.
 
+### String conversions
+
+`@typescript-eslint/no-base-to-string` runs as an error with its default
+options in application TypeScript. Narrow unknown values before converting
+them to text. Use the report placeholder (—) for unsupported cell values
+and accept only strings for photo URLs, transcriptions and text form fields.
+Offline conflict reviews show lookup labels where available and preserve
+structured values as JSON so reviewers can compare the actual changes.
+
 ### Exhaustive switches
 
 `@typescript-eslint/switch-exhaustiveness-check` reports missing union cases

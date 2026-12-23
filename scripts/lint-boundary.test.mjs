@@ -33,6 +33,7 @@ test("only application TypeScript uses the typed lint project", async () => {
     const config = await eslint.calculateConfigForFile(path);
     assert.equal(config.languageOptions.parserOptions.project, "./tsconfig.app.json", path);
     assert.equal(config.rules["@typescript-eslint/no-floating-promises"][0], 2, path);
+    assert.equal(config.rules["@typescript-eslint/no-base-to-string"][0], 2, path);
     assert.equal(config.rules["@typescript-eslint/only-throw-error"][0], 2, path);
     assert.equal(config.rules["@typescript-eslint/no-confusing-void-expression"][0], 2, path);
     assert.equal(config.rules["@typescript-eslint/switch-exhaustiveness-check"][0], 2, path);
@@ -56,6 +57,7 @@ test("only application TypeScript uses the typed lint project", async () => {
     for (const rule of [
       "await-thenable",
       "no-floating-promises",
+      "no-base-to-string",
       "only-throw-error",
       "no-confusing-void-expression",
       "switch-exhaustiveness-check",
@@ -75,6 +77,20 @@ function typedESLint() {
     },
   });
 }
+
+test("string conversion requires a meaningful representation for objects", async () => {
+  const [result] = await typedESLint().lintText(
+    `const row = { label: "Vase" };
+     export const invalid = String(row);
+     export const valid = String(row.label);
+     export const count = String(0);`,
+    { filePath: "src/lib/geojson.ts" },
+  );
+  assert.deepEqual(
+    result.messages.map(({ line, ruleId, severity }) => [line, ruleId, severity]),
+    [[2, "@typescript-eslint/no-base-to-string", 2]],
+  );
+});
 
 test("union switches require all cases or an intentional default", async () => {
   const [result] = await typedESLint().lintText(

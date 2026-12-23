@@ -1,3 +1,4 @@
+import { formatConflictValue } from "./formatConflictValue";
 import { useState } from "react";
 import { fieldChanges, applyFieldChanges } from "../../lib/fieldConflictChanges";
 import { burialEditPayload, markerEditPayload } from "../../lib/recordEditPayloads";
@@ -35,14 +36,12 @@ export function FieldConflictReview({
       ? `${snapshot.headstone.faces?.find((f) => f.id === path[1])?.label ?? "Recorded face"} ${name}`
       : name;
   }
-  const display = (value: unknown) =>
-    typeof value === "string"
-      ? ([
-          ...(snapshot.lookups.conditions ?? []),
-          ...(snapshot.lookups.markerTypes ?? []),
-          ...(snapshot.lookups.materials ?? []),
-        ].find((o) => o.id === value)?.label ?? value)
-      : String(value ?? "(blank)");
+  const options = [
+    ...(snapshot.lookups.conditions ?? []),
+    ...(snapshot.lookups.markerTypes ?? []),
+    ...(snapshot.lookups.materials ?? []),
+  ];
+  const display = (value: unknown) => formatConflictValue(value, options);
 
   async function queueChanges() {
     if (!latest) return;
