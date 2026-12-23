@@ -32,7 +32,13 @@ permission when deriving the initial tab and Users visibility; it is not inferre
 solely from the role name.
 
 To add a workflow, update the `AdminTab` type, the navigation definition and the
-explicit renderer. Add state/loading callbacks to orchestration only when they
+explicit renderer. Give each tab its own `case` in `renderWorkflow`. Keep the
+switch free of a `default` so ESLint flags missing workflows. A blocked tab
+shows an unavailable message. Only the explicit `audit` case opens the Audit
+Log, which requires system administrator access and preserves filters passed
+from Lookups.
+
+Add state/loading callbacks to orchestration only when they
 need the panel lifetime or cross-workflow coordination. Keep view-specific prop
 mapping in a focused adapter and preserve existing lazy-import boundaries.
 Records and Lookups remain eagerly included in the lazy Admin shell for shared

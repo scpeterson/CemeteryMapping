@@ -57,6 +57,10 @@ export default [
         { allowThrowingAny: false, allowThrowingUnknown: false },
       ],
       "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
+      "@typescript-eslint/switch-exhaustiveness-check": [
+        "error",
+        { considerDefaultExhaustiveForUnions: true },
+      ],
       "@typescript-eslint/no-misused-promises": "warn",
       "@typescript-eslint/no-deprecated": "warn",
       // Keep assertion removal out of editor fixes. See npm run lint:assertions.

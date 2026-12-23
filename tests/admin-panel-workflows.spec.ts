@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { defaultAuditRetentionPolicy } from "../src/components/AdminEventDefaults";
 import { cemeteryId, fixture } from "./fixtures/cemetery";
 
 async function stubAdminEndpoints(page: Page) {
@@ -107,6 +108,47 @@ for (const [role, canManageUsers, names, initial] of [
     );
   });
 }
+
+test("opening Audit from Lookups preserves the table and record filters", async ({ page }) => {
+  const admin = await openAdmin(page);
+  const table = "grave_feature_types";
+  await page.route("**/api/admin/audit-retention-policy", (route) =>
+    route.fulfill({ json: defaultAuditRetentionPolicy }),
+  );
+  const id = "00000000-0000-4000-8000-000000000001";
+  await page.route("**/api/admin/lookups", (route) =>
+    route.fulfill({
+      json: {
+        tables: [{ table, label: "Grave feature types", hasSourceFields: false }],
+        lookups: {
+          [table]: [
+            {
+              id,
+              code: "vase",
+              label: "Vase",
+              description: "",
+              isActive: true,
+              usageCount: 0,
+              sortOrder: 1,
+            },
+          ],
+        },
+      },
+    }),
+  );
+  await admin.getByRole("button", { name: "Lookups", exact: true }).click();
+  await admin.getByRole("combobox", { name: "Lookup table", exact: true }).selectOption(table);
+  const requested = page.waitForRequest("**/api/admin/audit-events**");
+  await admin.getByRole("button", { name: "View audit log for Vase" }).click();
+  await expect(admin.getByRole("heading", { name: "Audit Log" })).toBeVisible();
+  await expect(admin.getByRole("button", { name: "Audit", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const params = new URL((await requested).url()).searchParams;
+  expect(params.get("targetTable")).toBe(table);
+  expect(params.get("targetRecordId")).toBe(id);
+});
 
 test("Records state and selection survive a round trip through another workflow", async ({
   page,
