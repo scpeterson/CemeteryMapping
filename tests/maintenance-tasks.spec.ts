@@ -1,3 +1,4 @@
+import { holdRead } from "./fixtures/pendingRead";
 import { expect, test } from "@playwright/test";
 import { fixture, cemeteryId, showApplicationActions } from "./fixtures/cemetery";
 const actorId = "22222222-2222-4222-8222-222222222222",
@@ -250,4 +251,47 @@ test("standalone task navigation preserves unsaved record edits when navigation 
   page.once("dialog", (d) => d.accept());
   await page.getByRole("link", { name: /^Open maintenance tasks/ }).click();
   await expect(page.getByRole("heading", { name: "Maintenance tasks", exact: true })).toBeVisible();
+});
+
+test("new task, cemetery and member searches abort obsolete reads", async ({ page }) => {
+  await fixtures(page);
+  await page.route("**/api/maintenance-notices", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/maintenance-tasks?**", (route) =>
+    route.fulfill({
+      json: {
+        rows: [{ ...task, overdue: false, reminderDue: false }],
+        summary: { total: 1, overdue: 0, reminders: 0 },
+        today: "2026-11-05",
+      },
+    }),
+  );
+  await page.goto("/tasks/");
+  const edit = page.getByRole("button", { name: "Edit task A-1" });
+  await expect(edit).toBeVisible();
+  for (const [label, path] of [
+    ["Search tasks", "/maintenance-tasks"],
+    ["Find task cemetery", "/task-cemeteries"],
+    ["Find assigned member", "/task-assignees"],
+  ]) {
+    if (path === "/task-assignees") await edit.click();
+    const input = page.getByLabel(label, { exact: true });
+    const pending = await holdRead(page, path, "old");
+    await input.fill("old");
+    await pending.started();
+    const replacement = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return url.pathname.endsWith(path) && url.searchParams.get("q") === "new";
+    });
+    await input.fill("new");
+    await pending.aborted();
+    expect((await replacement).ok()).toBe(true);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  }
+  await expect(page.getByRole("combobox", { name: /^Assigned member/ })).toBeEnabled();
+  const closing = await holdRead(page, "/task-assignees", "closing");
+  await page.getByLabel("Find assigned member").fill("closing");
+  await closing.started();
+  await page.getByRole("button", { name: "Cancel task edit" }).click();
+  await closing.aborted();
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });

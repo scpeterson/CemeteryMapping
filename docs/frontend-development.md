@@ -303,6 +303,14 @@ submissions. Both accept `timeoutMs` and a caller's `signal`. Reads default to
 The deadline includes waiting for a token and reading the response body.
 Cancelling a request stops that caller without cancelling shared sign-in work.
 
+Maintenance task, cemetery and assignee searches cancel outstanding reads
+when their filters change or the view closes. Keep the debounce for searches
+and clear its timer during cleanup. The Policies tab cancels initial loads,
+history pages and post-save reads when the tab closes or its administrative
+scope changes. Keep preview and save requests independent of read cancellation.
+Check the caller’s signal before updating results, errors or loading indicators
+so cancelled requests stay silent and genuine timeouts remain visible.
+
 Only the startup map GET retries automatically. It allows five attempts,
 up to 20 seconds each, within 45 seconds including delays. Network failures,
 request timeouts and HTTP 408, 429, 500, 502, 503 and 504 use delays of
