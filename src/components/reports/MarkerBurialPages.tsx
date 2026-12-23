@@ -5,7 +5,7 @@ function reportText(row: Record<string, unknown>, key: string) {
   return formatReportValue(row[key]);
 }
 
-function locationText(value: unknown) {
+function textOrNumber(value: unknown) {
   return typeof value === "string" || typeof value === "number" ? String(value) : "";
 }
 
@@ -49,13 +49,23 @@ function DetailItem({
   );
 }
 
+function burialKey(value: unknown, index: number) {
+  const id = textOrNumber(value).trim();
+  return id ? `burial:${id}` : `row:${index}`;
+}
+
 function groupMarkerBurials(rows: Record<string, unknown>[]) {
   const groups = new Map<string, Record<string, unknown>[]>();
-  rows.forEach((row) => {
-    const markerKey = String(row.marker_uuid ?? row.marker_id);
-    groups.set(markerKey, [...(groups.get(markerKey) ?? []), row]);
+  rows.forEach((row, index) => {
+    const uuid = textOrNumber(row.marker_uuid).trim();
+    const id = textOrNumber(row.marker_id).trim();
+    // Keep unidentified markers separate, even if a real ID matches a row number.
+    const key = uuid ? `uuid:${uuid}` : id ? `marker:${id}` : `row:${index}`;
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
   });
-  return [...groups.values()];
+  return [...groups.entries()];
 }
 
 type ReportMarkerFeature = {
@@ -109,14 +119,14 @@ export function MarkerBurialPages({ rows }: { rows: Record<string, unknown>[] })
 
   return (
     <div className="marker-burial-pages">
-      {markerGroups.map((burials, markerIndex) => {
+      {markerGroups.map(([markerKey, burials], markerIndex) => {
         const marker = burials[0];
         const locations = [
           ...new Set(
             burials
               .map((burial) => {
-                const section = locationText(burial.section);
-                return [section ? `Section ${section}` : "", locationText(burial.grave)]
+                const section = textOrNumber(burial.section);
+                return [section ? `Section ${section}` : "", textOrNumber(burial.grave)]
                   .filter(Boolean)
                   .join(" · ");
               })
@@ -127,15 +137,12 @@ export function MarkerBurialPages({ rows }: { rows: Record<string, unknown>[] })
         const markerFeatures = reportMarkerFeatures(marker.marker_features);
 
         return (
-          <article
-            className="marker-burial-page"
-            key={String(marker.marker_uuid ?? marker.marker_id)}
-          >
+          <article className="marker-burial-page" key={markerKey}>
             <header className="marker-burial-marker-header">
               <div>
                 <p className="marker-burial-kicker">Marker burial records</p>
                 <h1>{reportText(marker, "marker_id")}</h1>
-                <p>{[locationText(marker.cemetery), ...locations].filter(Boolean).join(" · ")}</p>
+                <p>{[textOrNumber(marker.cemetery), ...locations].filter(Boolean).join(" · ")}</p>
               </div>
               <span>
                 Marker {markerIndex + 1} of {markerGroups.length}
@@ -189,7 +196,10 @@ export function MarkerBurialPages({ rows }: { rows: Record<string, unknown>[] })
               ) : null}
             </section>
             {burials.map((burial, burialIndex) => (
-              <section className="marker-burial-person" key={String(burial.burial_uuid)}>
+              <section
+                className="marker-burial-person"
+                key={burialKey(burial.burial_uuid, burialIndex)}
+              >
                 <h2>
                   Burial {burialIndex + 1} of {burials.length}
                 </h2>

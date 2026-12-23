@@ -14,7 +14,31 @@ type ReportsPanelProps = {
 };
 
 export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: ReportsPanelProps) {
-  const { catalogError, staleResult, selectedReportId, parameters, setParameters, selectedCemeteryId, setSelectedCemeteryId, question, setQuestion, result, message, messageTone, error, isLoading, selectedReport, cemeteryOptions, sectionOptions, canFilterCemetery, groupedReports, selectReport, executeReport, askQuestion, retryCatalog } = useReportWorkflow(currentUser, data);
+  const {
+    catalogError,
+    staleResult,
+    selectedReportId,
+    parameters,
+    setParameters,
+    selectedCemeteryId,
+    setSelectedCemeteryId,
+    question,
+    setQuestion,
+    result,
+    message,
+    messageTone,
+    error,
+    isLoading,
+    selectedReport,
+    cemeteryOptions,
+    sectionOptions,
+    canFilterCemetery,
+    groupedReports,
+    selectReport,
+    executeReport,
+    askQuestion,
+    retryCatalog,
+  } = useReportWorkflow(currentUser, data);
 
   return (
     <Modal className="reports-panel" label="Reports" onClose={onClose}>
@@ -23,7 +47,13 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
           <h2>Reports</h2>
           <p>{result?.summary ?? "Run approved cemetery reports."}</p>
         </div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Close reports" title="Close reports">
+        <button
+          type="button"
+          className="icon-button"
+          onClick={onClose}
+          aria-label="Close reports"
+          title="Close reports"
+        >
           <X size={18} aria-hidden="true" />
         </button>
       </header>
@@ -38,7 +68,12 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
           }}
           placeholder="Ask a cemetery question"
         />
-        <button type="button" onClick={() => void askQuestion()} disabled={isLoading || !question.trim()} title="Find a matching report">
+        <button
+          type="button"
+          onClick={() => void askQuestion()}
+          disabled={isLoading || !question.trim()}
+          title="Find a matching report"
+        >
           Ask
         </button>
       </div>
@@ -46,8 +81,13 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
       {canFilterCemetery ? (
         <label className="report-scope">
           <span>Cemetery</span>
-          <select value={selectedCemeteryId} onChange={(event) => setSelectedCemeteryId(event.target.value)}>
-            <option value="__all">{currentUser.role === "admin" ? "All cemeteries" : "All permitted cemeteries"}</option>
+          <select
+            value={selectedCemeteryId}
+            onChange={(event) => setSelectedCemeteryId(event.target.value)}
+          >
+            <option value="__all">
+              {currentUser.role === "admin" ? "All cemeteries" : "All permitted cemeteries"}
+            </option>
             {cemeteryOptions.map((cemetery) => (
               <option key={cemetery.id} value={cemetery.id}>
                 {cemetery.name}
@@ -57,7 +97,14 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
         </label>
       ) : null}
 
-      {message ? <div className={`report-message ${messageTone === "error" ? "is-error" : ""}`} role={messageTone === "error" ? "alert" : "status"}>{message}</div> : null}
+      {message ? (
+        <div
+          className={`report-message ${messageTone === "error" ? "is-error" : ""}`}
+          role={messageTone === "error" ? "alert" : "status"}
+        >
+          {message}
+        </div>
+      ) : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
 
       <div className="reports-layout">
@@ -89,7 +136,12 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
                   <h3>{selectedReport.title}</h3>
                   <p>{selectedReport.description}</p>
                 </div>
-                <button type="button" onClick={() => void executeReport()} disabled={isLoading} title="Run selected report">
+                <button
+                  type="button"
+                  onClick={() => void executeReport()}
+                  disabled={isLoading}
+                  title="Run selected report"
+                >
                   <Play size={15} aria-hidden="true" />
                   Run
                 </button>
@@ -103,16 +155,34 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
                       {parameter.type !== "text" ? (
                         <select
                           value={parameters[parameter.name] ?? ""}
-                          onChange={(event) => setParameters((current) => ({ ...current, [parameter.name]: event.target.value }))}
+                          onChange={(event) =>
+                            setParameters((current) => ({
+                              ...current,
+                              [parameter.name]: event.target.value,
+                            }))
+                          }
                           required={parameter.required}
                         >
-                          {(parameter.type === "section" ? sectionOptions : parameter.options)?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                          {(parameter.type === "section" ? sectionOptions : parameter.options)?.map(
+                            (option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ),
+                          )}
                         </select>
-                      ) : <input
-                        value={parameters[parameter.name] ?? ""}
-                        onChange={(event) => setParameters((current) => ({ ...current, [parameter.name]: event.target.value }))}
-                        required={parameter.required}
-                      />}
+                      ) : (
+                        <input
+                          value={parameters[parameter.name] ?? ""}
+                          onChange={(event) =>
+                            setParameters((current) => ({
+                              ...current,
+                              [parameter.name]: event.target.value,
+                            }))
+                          }
+                          required={parameter.required}
+                        />
+                      )}
                     </label>
                   ))}
                 </div>
@@ -129,16 +199,28 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
               ) : null}
             </>
           ) : isLoading ? (
-            <div className="report-empty" role="status">Loading reports...</div>
+            <div className="report-empty" role="status">
+              Loading reports...
+            </div>
           ) : catalogError ? (
-            <div role="alert"><p>Reports couldn't be loaded.</p><button type="button" onClick={() => retryCatalog()}>Retry loading reports</button></div>
+            <div role="alert">
+              <p>Reports couldn't be loaded.</p>
+              <button type="button" onClick={() => retryCatalog()}>
+                Retry loading reports
+              </button>
+            </div>
           ) : (
             <EmptyState title="No reports available" />
           )}
 
           {result ? (
             <div className="report-result">
-              {staleResult ? <p role="status">Previous results—{error ? "latest request failed" : "filters changed"}. Run the report again to refresh them.</p> : null}
+              {staleResult ? (
+                <p role="status">
+                  Previous results—{error ? "latest request failed" : "filters changed"}. Run the
+                  report again to refresh them.
+                </p>
+              ) : null}
               <div className="report-result-meta">
                 <div className="report-result-heading">
                   <strong>{result.report.title}</strong>
@@ -147,45 +229,67 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
                 <div className="report-result-actions">
                   <span>{new Date(result.generatedAt).toLocaleString()}</span>
                   {result.layout === "marker-burial-pages" ? (
-                    <button type="button" className="report-print-button" onClick={() => window.print()}>
+                    <button
+                      type="button"
+                      className="report-print-button"
+                      onClick={() => window.print()}
+                    >
                       <Printer size={15} aria-hidden="true" />
                       Print
                     </button>
                   ) : null}
                 </div>
               </div>
-              {result.layout === "marker-burial-pages" ? <MarkerBurialPages rows={result.rows} /> : <div className="report-table-wrap" role="region" aria-label="Report results table" tabIndex={0}>
-                <table className="report-table">
-                  <thead>
-                    <tr>
-                      {result.columns.map((column) => (
-                        <th key={column.key}>{column.label}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.rows.length ? (
-                      result.rows.map((row, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {result.columns.map((column) => (
-                            <td key={column.key}>{column.key === "monument" && row.monumentRecord ? (
-                              <button type="button" className="report-record-link"
-                                aria-label={`Open monument ${String(row[column.key])}`}
-                                onClick={() => onOpenMonument(row.monumentRecord as HeadstoneSummary)}>
-                                {formatReportValue(row[column.key])}
-                              </button>
-                            ) : formatReportValue(row[column.key])}</td>
-                          ))}
-                        </tr>
-                      ))
-                    ) : (
+              {result.layout === "marker-burial-pages" ? (
+                <MarkerBurialPages rows={result.rows} />
+              ) : (
+                <div
+                  className="report-table-wrap"
+                  role="region"
+                  aria-label="Report results table"
+                  tabIndex={0}
+                >
+                  <table className="report-table">
+                    <thead>
                       <tr>
-                        <td colSpan={result.columns.length}>No rows returned.</td>
+                        {result.columns.map((column) => (
+                          <th key={column.key}>{column.label}</th>
+                        ))}
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>}
+                    </thead>
+                    <tbody>
+                      {result.rows.length ? (
+                        result.rows.map((row, rowIndex) => (
+                          <tr key={rowIndex}>
+                            {result.columns.map((column) => (
+                              <td key={column.key}>
+                                {column.key === "monument" && row.monumentRecord ? (
+                                  <button
+                                    type="button"
+                                    className="report-record-link"
+                                    aria-label={`Open monument ${formatReportValue(row[column.key])}`}
+                                    onClick={() =>
+                                      onOpenMonument(row.monumentRecord as HeadstoneSummary)
+                                    }
+                                  >
+                                    {formatReportValue(row[column.key])}
+                                  </button>
+                                ) : (
+                                  formatReportValue(row[column.key])
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan={result.columns.length}>No rows returned.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               {result.notes.length ? (
                 <ul className="report-notes">
                   {result.notes.map((note) => (

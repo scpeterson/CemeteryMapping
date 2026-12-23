@@ -353,10 +353,14 @@ before using `void` to mark a promise as intentionally detached.
 
 ### String conversions
 
-`@typescript-eslint/no-base-to-string` runs as an error with its default
-options in application TypeScript. Narrow unknown values before converting
+`@typescript-eslint/no-base-to-string` runs as an error with `checkUnknown: true`
+in application TypeScript. Narrow unknown values before converting
 them to text. Use the report placeholder (—) for unsupported cell values
 and accept only strings for photo URLs, transcriptions and text form fields.
+Marker reports group by marker UUID, then fall back to a marker ID. Keep
+rows without either identifier separate. Use only string IDs for nested
+offline conflict paths and validate inspection source types before restoring drafts.
+
 Offline conflict reviews show lookup labels where available and preserve
 structured values as JSON so reviewers can compare the actual changes.
 
