@@ -6,7 +6,8 @@ export function CreateGraveSpaceForm({
   cemeteryId,
   cemeteries,
   monuments,
-  selectedMonumentId,
+  monumentChoice,
+  onMonumentChange,
   isPickingMonument = false,
   isPickingPoint = false,
   canChooseCemetery,
@@ -21,7 +22,8 @@ export function CreateGraveSpaceForm({
   cemeteryId: string;
   cemeteries?: { id: string; name: string }[];
   monuments?: HeadstoneSummary[];
-  selectedMonumentId?: string;
+  monumentChoice: string;
+  onMonumentChange: (choice: string) => void;
   isPickingMonument?: boolean;
   isPickingPoint?: boolean;
   canChooseCemetery?: boolean;
@@ -38,11 +40,10 @@ export function CreateGraveSpaceForm({
   onSave: (cemeteryId: string, input: CreateGraveSpaceInput) => Promise<GraveSpace>;
 }) {
   const [form, setForm] = useState({ status: "unknown", cost: "" });
-  const [monumentChoice, setMonumentChoice] = useState("");
-  useEffect(() => {
-    if (selectedMonumentId) setMonumentChoice(selectedMonumentId);
-  }, [selectedMonumentId]);
-  const selectedMonument = (monuments ?? []).find((monument) => monument.id === monumentChoice);
+  const hasExistingMonument = Boolean(monumentChoice && monumentChoice !== "__new__");
+  const selectedMonument = monuments?.find(
+    (monument) => monument.id === monumentChoice && monument.cemeteryId === cemeteryId,
+  );
   const cemeterySelected = Boolean(cemeteryId);
   const [coordinates, setCoordinates] = useState({ latitude: "", longitude: "" });
   const [saving, setSaving] = useState(false);
@@ -50,20 +51,29 @@ export function CreateGraveSpaceForm({
   const update = (key: string, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
   useEffect(() => {
-    if (point)
-      setCoordinates({
-        latitude: point.latitude.toFixed(7),
-        longitude: point.longitude.toFixed(7),
-      });
-  }, [point]);
+    setError("");
+    setCoordinates(
+      point && !hasExistingMonument
+        ? {
+            latitude: point.latitude.toFixed(7),
+            longitude: point.longitude.toFixed(7),
+          }
+        : { latitude: "", longitude: "" },
+    );
+  }, [cemeteryId, point, hasExistingMonument]);
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const latitude = Number(coordinates.latitude);
     const longitude = Number(coordinates.longitude);
-    const hasExistingMonument = Boolean(monumentChoice && monumentChoice !== "__new__");
+    if (hasExistingMonument && !selectedMonument) {
+      setError("Choose a monument in the selected cemetery.");
+      return;
+    }
     if (
       !hasExistingMonument &&
-      (!Number.isFinite(latitude) ||
+      (!coordinates.latitude.trim() ||
+        !coordinates.longitude.trim() ||
+        !Number.isFinite(latitude) ||
         latitude < -90 ||
         latitude > 90 ||
         !Number.isFinite(longitude) ||
@@ -141,11 +151,7 @@ export function CreateGraveSpaceForm({
             disabled={!cemeterySelected}
             aria-describedby="monument-help"
             value={monumentChoice}
-            onChange={(event) => {
-              setMonumentChoice(event.target.value);
-              if (event.target.value && event.target.value !== "__new__")
-                setCoordinates({ latitude: "", longitude: "" });
-            }}
+            onChange={(event) => onMonumentChange(event.target.value)}
           >
             <option value="">
               {cemeterySelected ? "No monument for this gravesite" : "Select a cemetery first"}
@@ -173,11 +179,9 @@ export function CreateGraveSpaceForm({
             Choose an existing monument on the map
           </button>
         ) : null}
-        {monumentChoice && monumentChoice !== "__new__" ? (
+        {hasExistingMonument ? (
           <div className="create-gravesite-selected-monument create-gravesite-wide">
-            <strong>
-              Selected monument: {selectedMonument?.headstoneId ?? "Monument selected from map"}
-            </strong>
+            <strong>Selected monument: {selectedMonument?.headstoneId ?? "Unavailable"}</strong>
             <span>This monument supplies the gravesite’s coordinates, section, and lot.</span>
           </div>
         ) : null}
@@ -199,7 +203,7 @@ export function CreateGraveSpaceForm({
             )}
           </select>
         </label>
-        {monumentChoice && monumentChoice !== "__new__" ? (
+        {hasExistingMonument ? (
           <div className="create-gravesite-location">
             <strong>Existing monument selected</strong>
             <span>The monument’s stored coordinates, section, and lot will be used.</span>

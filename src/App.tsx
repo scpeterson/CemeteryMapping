@@ -90,7 +90,7 @@ export default function App() {
   const [isCreatingGravesite, setIsCreatingGravesite] = useState(false);
   const [createGravesiteCemeteryId, setCreateGravesiteCemeteryId] = useState("");
   const [isPickingGravesiteMonument, setIsPickingGravesiteMonument] = useState(false);
-  const [pickedGravesiteMonumentId, setPickedGravesiteMonumentId] = useState("");
+  const [gravesiteMonumentChoice, setGravesiteMonumentChoice] = useState("");
   const {
     selectedGraveDetails,
     setSelectedGraveDetails,
@@ -216,10 +216,15 @@ export default function App() {
     setSelectedLot(lot);
   };
 
+  function changeGravesiteCemetery(id: string, monument = "") {
+    setCreateGravesiteCemeteryId(id);
+    setGravesiteMonumentChoice(monument);
+    setPickedMarkerPoint(undefined);
+  }
+
   const selectHeadstone = (headstone: HeadstoneSummary) => {
     if (isCreatingGravesite && isPickingGravesiteMonument) {
-      setPickedGravesiteMonumentId(headstone.id);
-      setCreateGravesiteCemeteryId(headstone.cemeteryId);
+      changeGravesiteCemetery(headstone.cemeteryId, headstone.id);
       setIsPickingGravesiteMonument(false);
       setMobileView("details");
       return true;
@@ -304,8 +309,7 @@ export default function App() {
           onOpenAdmin={() => setIsAdminPanelOpen(true)}
           onOpenCreateGravesite={() => {
             const isSystemAdmin = currentUser?.role === "admin";
-            setCreateGravesiteCemeteryId(isSystemAdmin ? "" : (cemeteryScope ?? ""));
-            setPickedGravesiteMonumentId("");
+            changeGravesiteCemetery(isSystemAdmin ? "" : (cemeteryScope ?? ""));
             setIsPickingGravesiteMonument(false);
             setIsCreatingGravesite(true);
             setMobileView("details");
@@ -474,21 +478,22 @@ export default function App() {
               monuments={data.headstones.filter(
                 (monument) =>
                   monument.cemeteryId === createGravesiteCemeteryId &&
-                  (monument.id === pickedGravesiteMonumentId ||
+                  (monument.id === gravesiteMonumentChoice ||
                     !data.graves.find(
                       (grave) =>
                         grave.id === monument.gravesiteId &&
                         grave.cemeteryId === monument.cemeteryId,
                     )?.locationPolicies?.no_interactive_creation),
               )}
-              selectedMonumentId={pickedGravesiteMonumentId}
+              monumentChoice={gravesiteMonumentChoice}
+              onMonumentChange={(choice) => {
+                setGravesiteMonumentChoice(choice);
+                if (choice && choice !== "__new__") setPickedMarkerPoint(undefined);
+              }}
               isPickingMonument={isPickingGravesiteMonument}
               isPickingPoint={isPickingMarkerPoint}
               canChooseCemetery={currentUser.role === "admin"}
-              onCemeteryChange={(id) => {
-                setCreateGravesiteCemeteryId(id);
-                setPickedMarkerPoint(undefined);
-              }}
+              onCemeteryChange={changeGravesiteCemetery}
               onPickMonument={() => {
                 setIsPickingGravesiteMonument(true);
                 setMobileView("map");
