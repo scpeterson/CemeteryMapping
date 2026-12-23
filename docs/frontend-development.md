@@ -75,6 +75,14 @@ Prefer a component with one editing or review responsibility over extending a co
 
 ## Feature Summaries And Marker Quick Actions
 
+After a marker menu jump, `HeadstoneRecord` records the focused heading’s
+distance from the sticky menu. When lazy content changes the layout, its
+resize observer adjusts only the detail panel and only while the jump is
+still active. A changed scroll position with an unchanged heading offset
+can be browser scroll anchoring. Leave manual scrolling and focus changes
+alone. Run `npm run test:inspections:browser -- marker-sections.spec.ts`
+to exercise both delayed loading and ordinary navigation on desktop and phone.
+
 `GraveOverview` and `MarkerOverview` present names, dates, owner names, related features, and `OverviewPhoto`. Marker Overview also presents its latest inspection and permission-aware launch actions; the actual editors remain in Details or the shared photo gallery. `overviewImages.ts` combines and deduplicates photo assets, then uses the gallery's shared ordering in `src/lib/media.ts`. The preview uses `useMediaUrl` for protected media and a read-only modal for enlargement. A missing photo and a failed photo load have distinct messages.
 
 Marker summaries fetch associated gravesite details through the existing authorized API, with at most four requests in flight and stale results discarded on selection changes. The overview shares an AbortController across its bounded request pool, aborts in-flight requests on cleanup or retry, and stops dequeuing linked graves after cancellation. Cancellation does not appear as a failed record. Honor explicit burial links, group people/owners by gravesite, and keep errors distinct from empty records. The API remains responsible for data access; the UI also hides ownership sections unless the selected cemetery is permitted.

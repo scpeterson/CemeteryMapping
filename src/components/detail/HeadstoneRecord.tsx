@@ -83,6 +83,31 @@ function headstoneRelationshipDetails(relationshipType: string) {
   );
 }
 
+const sectionLabels = {
+  inspections: "Inspections",
+  photos: "Photos",
+  maintenance: "Maintenance",
+  information: "Marker information",
+  review: "Sources & review",
+};
+function MarkerSection({ id, children }: { id: keyof typeof sectionLabels; children: ReactNode }) {
+  return (
+    <section className="marker-workflow-section" data-marker-section={id}>
+      <h3 tabIndex={-1}>{sectionLabels[id]}</h3>
+      {children}
+    </section>
+  );
+}
+
+function focusFirstControl(container: HTMLElement) {
+  container.scrollIntoView({ block: "start" });
+  container
+    .querySelector<HTMLElement>(
+      "input:not(:disabled), select:not(:disabled), textarea:not(:disabled)",
+    )
+    ?.focus({ preventScroll: true });
+}
+
 export function HeadstoneRecord({
   headstone,
   lookups,
@@ -153,34 +178,62 @@ export function HeadstoneRecord({
   const [error, setError] = useState<string>();
   const [conflict, setConflict] = useState(false);
   const errorId = useId();
-  const sectionPrefix = useId();
   const sectionNavRef = useRef<HTMLElement>(null);
+  const jumpToSection = useRef<((id: string) => void) | null>(null);
   const [currentSection, setCurrentSection] = useState("inspections");
   useEffect(() => {
     const nav = sectionNavRef.current;
     const panel = nav?.closest(".detail-panel");
     const tabs = panel?.querySelector<HTMLElement>(".detail-tabs");
-    if (!nav || !tabs || !panel) return;
+    const article = nav?.parentElement;
+    if (!nav || !tabs || !panel || !article) return;
+    // Search from the bottom for the last section to reach the reading line.
+    const sections = Array.from(
+      article.querySelectorAll<HTMLElement>(":scope > [data-marker-section]"),
+    ).reverse();
     let frame = 0;
+    let maintainJump: (() => void) | undefined;
+    jumpToSection.current = (id) => {
+      const heading = sections
+        .find((section) => section.dataset.markerSection === id)
+        ?.querySelector("h3");
+      if (!heading) return;
+      setCurrentSection(id);
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+      const gap = () => heading.getBoundingClientRect().top - nav.getBoundingClientRect().bottom;
+      const offset = gap();
+      let position = panel.scrollTop;
+      maintainJump = () => {
+        // Native scroll anchoring can move the panel without moving the heading.
+        // Give control back as soon as the reader moves focus or scrolls away.
+        const shift = gap() - offset;
+        if (
+          document.activeElement !== heading ||
+          (position !== panel.scrollTop && Math.abs(shift) > 1)
+        ) {
+          maintainJump = undefined;
+          return;
+        }
+        if (Math.abs(shift) > 1) panel.scrollTop += shift;
+        position = panel.scrollTop;
+      };
+    };
     const track = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const sections = Array.from(
-          nav.parentElement?.querySelectorAll<HTMLElement>(":scope > [data-marker-section]") ?? [],
-        );
+        maintainJump?.();
         const line = nav.getBoundingClientRect().bottom + 64;
-        let current = sections[0];
-        for (const section of sections) {
-          if (section.getBoundingClientRect().top <= line) current = section;
-        }
-        const last = sections.at(-1);
-        if (
+        const last = sections[0];
+        const atEnd =
           last &&
           panel.scrollHeight - panel.scrollTop - panel.clientHeight <= 2 &&
-          last.getBoundingClientRect().top < panel.getBoundingClientRect().bottom
-        )
-          current = last;
-        if (current?.dataset.markerSection) setCurrentSection(current.dataset.markerSection);
+          last.getBoundingClientRect().top < panel.getBoundingClientRect().bottom;
+        const current = atEnd
+          ? last
+          : (sections.find((section) => section.getBoundingClientRect().top <= line) ??
+            sections.at(-1));
+        setCurrentSection(current?.dataset.markerSection ?? "inspections");
       });
     };
     const update = () => {
@@ -188,73 +241,47 @@ export function HeadstoneRecord({
         0,
         tabs.getBoundingClientRect().height + (parseFloat(getComputedStyle(tabs).top) || 0),
       );
-      nav.parentElement?.style.setProperty("--marker-section-nav-top", `${top}px`);
+      article.style.setProperty("--marker-section-nav-top", `${top}px`);
       const padding = parseFloat(getComputedStyle(panel).paddingTop) || 0;
-      nav.parentElement?.style.setProperty(
+      article.style.setProperty(
         "--marker-section-scroll-margin",
         `${top + nav.getBoundingClientRect().height + padding + 12}px`,
       );
       track();
     };
     const observer = new ResizeObserver(update);
-    observer.observe(tabs);
-    observer.observe(nav);
-    observer.observe(panel);
-    if (nav.parentElement) observer.observe(nav.parentElement);
+    for (const element of [tabs, nav, panel, article]) observer.observe(element);
     panel.addEventListener("scroll", track, { passive: true });
     update();
     return () => {
+      jumpToSection.current = null;
       observer.disconnect();
       panel.removeEventListener("scroll", track);
       cancelAnimationFrame(frame);
     };
   }, [isEditing]);
-  const sections = [
-    { id: "inspections", label: "Inspections" },
-    { id: "photos", label: "Photos" },
-    { id: "maintenance", label: "Maintenance" },
-    { id: "information", label: "Marker information" },
-    { id: "review", label: "Sources & review" },
-  ];
   const editorRef = useRef<HTMLFormElement>(null);
   const maintenanceRef = useRef<HTMLDetailsElement>(null);
   const launched = useRef(false);
   useEffect(() => {
-    if (!initialAction || initialAction === "new-inspection" || launched.current) return;
+    if (launched.current) return;
     if (initialAction === "edit-information" && canUpdate && editorRef.current) {
-      launched.current = true;
-      editorRef.current.scrollIntoView({ block: "start" });
-      editorRef.current
-        .querySelector<HTMLElement>(
-          "input:not(:disabled), select:not(:disabled), textarea:not(:disabled)",
-        )
-        ?.focus({ preventScroll: true });
+      focusFirstControl(editorRef.current);
     } else if (initialAction === "new-maintenance" && canUpdate && maintenanceRef.current) {
-      launched.current = true;
       maintenanceRef.current.open = true;
-      maintenanceRef.current.scrollIntoView({ block: "start" });
-      maintenanceRef.current
-        .querySelector<HTMLElement>(
-          "input:not(:disabled), select:not(:disabled), textarea:not(:disabled)",
-        )
-        ?.focus({ preventScroll: true });
+      focusFirstControl(maintenanceRef.current);
     } else if (initialAction === "view-inspections") {
-      launched.current = true;
-      const heading = document.getElementById(`${sectionPrefix}-inspections`);
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView({ block: "start" });
-    }
-    if (launched.current) onInitialActionHandled?.();
-  }, [initialAction, canUpdate, lookups, sectionPrefix, onInitialActionHandled]);
+      jumpToSection.current?.("inspections");
+    } else return;
+    launched.current = true;
+    onInitialActionHandled?.();
+  }, [initialAction, canUpdate, lookups, onInitialActionHandled]);
   const [returnFocus, setReturnFocus] = useState<"information" | "review" | null>(null);
   useEffect(() => {
     if (isEditing || !returnFocus) return;
-    const heading = document.getElementById(`${sectionPrefix}-${returnFocus}`);
-    if (!heading) return;
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: "start" });
+    jumpToSection.current?.(returnFocus);
     setReturnFocus(null);
-  }, [isEditing, returnFocus, sectionPrefix]);
+  }, [isEditing, returnFocus]);
   const finishEditing = () => {
     setReturnFocus(editArea === "review" ? "review" : "information");
     setIsEditing(false);
@@ -270,10 +297,7 @@ export function HeadstoneRecord({
     setConflict(false);
     setIsEditing(true);
     requestAnimationFrame(() => {
-      editorRef.current?.scrollIntoView({ block: "start" });
-      editorRef.current
-        ?.querySelector<HTMLElement>("input, select, textarea")
-        ?.focus({ preventScroll: true });
+      if (editorRef.current) focusFirstControl(editorRef.current);
     });
   };
 
@@ -675,24 +699,18 @@ export function HeadstoneRecord({
           <select
             value={currentSection}
             onChange={(event) => {
-              setCurrentSection(event.target.value);
-              const heading = document.getElementById(`${sectionPrefix}-${event.target.value}`);
-              heading?.focus({ preventScroll: true });
-              heading?.scrollIntoView({ block: "start" });
+              jumpToSection.current?.(event.target.value);
             }}
           >
-            {sections.map((section) => (
-              <option key={section.id} value={section.id}>
-                {section.label}
+            {Object.entries(sectionLabels).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
               </option>
             ))}
           </select>
         </label>
       </nav>
-      <section className="marker-workflow-section" data-marker-section="inspections">
-        <h3 id={`${sectionPrefix}-inspections`} tabIndex={-1}>
-          Inspections
-        </h3>
+      <MarkerSection id="inspections">
         <p className="muted">
           Dated observations of condition, inscriptions, and supporting photos.
         </p>
@@ -740,11 +758,8 @@ export function HeadstoneRecord({
             }
           />
         </Suspense>
-      </section>
-      <section className="marker-workflow-section" data-marker-section="photos">
-        <h3 id={`${sectionPrefix}-photos`} tabIndex={-1}>
-          Photos
-        </h3>
+      </MarkerSection>
+      <MarkerSection id="photos">
         <p className="muted">
           One gallery for marker, inspection, and maintenance photos. Filter by record, face, or
           timing.
@@ -755,11 +770,8 @@ export function HeadstoneRecord({
             {headstone.mediaAssets?.filter((asset) => asset.assetType === "photo").length ?? 0})
           </button>
         </div>
-      </section>
-      <section className="marker-workflow-section" data-marker-section="maintenance">
-        <h3 id={`${sectionPrefix}-maintenance`} tabIndex={-1}>
-          Maintenance
-        </h3>
+      </MarkerSection>
+      <MarkerSection id="maintenance">
         <p className="muted">Issues, planned work, completed actions, and their photo evidence.</p>
         <MaintenanceRecordList
           records={headstone.maintenanceRecords ?? []}
@@ -783,11 +795,8 @@ export function HeadstoneRecord({
             />
           </details>
         ) : null}
-      </section>
-      <section className="marker-workflow-section" data-marker-section="information">
-        <h3 id={`${sectionPrefix}-information`} tabIndex={-1}>
-          Marker information
-        </h3>
+      </MarkerSection>
+      <MarkerSection id="information">
         <p className="muted">
           Physical attributes, face records, features, and related markers or gravesites.
         </p>
@@ -896,11 +905,8 @@ export function HeadstoneRecord({
           </p>
         ) : null}
         {markerInformationContent}
-      </section>
-      <section className="marker-workflow-section" data-marker-section="review">
-        <h3 id={`${sectionPrefix}-review`} tabIndex={-1}>
-          Sources &amp; review
-        </h3>
+      </MarkerSection>
+      <MarkerSection id="review">
         <p className="muted">Source evidence, verification, confidence, and unresolved concerns.</p>
         {canUpdate ? (
           <button
@@ -974,7 +980,7 @@ export function HeadstoneRecord({
         ) : (
           <p className="muted">No NHG source evidence is linked to this marker.</p>
         )}
-      </section>
+      </MarkerSection>
     </article>
   );
 }
