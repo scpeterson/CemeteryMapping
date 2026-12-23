@@ -214,8 +214,8 @@ export async function fetchSearchMatches(
   return (await fetchSearchPage(query, statuses, signal)).matches;
 }
 
-export async function fetchCurrentUser(): Promise<CurrentUser> {
-  const response = await authorizedFetch(`${normalizeBaseUrl(apiBaseUrl)}/me`);
+export async function fetchCurrentUser(signal?: AbortSignal): Promise<CurrentUser> {
+  const response = await authorizedFetch(`${normalizeBaseUrl(apiBaseUrl)}/me`, { signal });
   return jsonResponse<CurrentUser>(response, "Current user API");
 }
 
