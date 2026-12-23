@@ -52,7 +52,7 @@ export default [
     rules: {
       "@typescript-eslint/await-thenable": "error",
       "@typescript-eslint/no-floating-promises": "error",
-      "@typescript-eslint/no-base-to-string": "error",
+      "@typescript-eslint/no-base-to-string": ["error", { checkUnknown: true }],
       "@typescript-eslint/only-throw-error": [
         "error",
         { allowThrowingAny: false, allowThrowingUnknown: false },

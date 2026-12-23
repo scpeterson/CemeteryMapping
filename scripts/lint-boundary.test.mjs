@@ -33,7 +33,11 @@ test("only application TypeScript uses the typed lint project", async () => {
     const config = await eslint.calculateConfigForFile(path);
     assert.equal(config.languageOptions.parserOptions.project, "./tsconfig.app.json", path);
     assert.equal(config.rules["@typescript-eslint/no-floating-promises"][0], 2, path);
-    assert.equal(config.rules["@typescript-eslint/no-base-to-string"][0], 2, path);
+    assert.deepEqual(
+      config.rules["@typescript-eslint/no-base-to-string"],
+      [2, { checkUnknown: true }],
+      path,
+    );
     assert.equal(config.rules["@typescript-eslint/only-throw-error"][0], 2, path);
     assert.equal(config.rules["@typescript-eslint/no-confusing-void-expression"][0], 2, path);
     assert.equal(config.rules["@typescript-eslint/switch-exhaustiveness-check"][0], 2, path);
@@ -78,17 +82,22 @@ function typedESLint() {
   });
 }
 
-test("string conversion requires a meaningful representation for objects", async () => {
+test("string conversion requires narrowing unknown values and handling objects", async () => {
   const [result] = await typedESLint().lintText(
     `const row = { label: "Vase" };
      export const invalid = String(row);
      export const valid = String(row.label);
-     export const count = String(0);`,
+     export const count = String(0);
+     export const unsafe = (value:unknown) => String(value);
+     export const safe = (value:unknown) => typeof value === "number" ? String(value) : "";`,
     { filePath: "src/lib/geojson.ts" },
   );
   assert.deepEqual(
     result.messages.map(({ line, ruleId, severity }) => [line, ruleId, severity]),
-    [[2, "@typescript-eslint/no-base-to-string", 2]],
+    [
+      [2, "@typescript-eslint/no-base-to-string", 2],
+      [5, "@typescript-eslint/no-base-to-string", 2],
+    ],
   );
 });
 
