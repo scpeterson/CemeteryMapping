@@ -396,6 +396,13 @@ under `test-results/` (including `fixture`, `fixture-1` through `fixture-4`,
 or running two copies of the same suite at once. Run the default suite and
 `BROWSER_SUITE=database` separately because they share a real API and database.
 
+For responsive Admin tests, wait for the expected records or edit form before
+calling `expectAdminLayout` from `tests/fixtures/adminLayout.ts`. At each of
+five viewport widths, the helper polls for horizontal fit, unclipped controls
+and at least 10 pixels of clearance below the scrolled workspace. Avoid fixed
+waits after resizing. The six-second delays in `tests/map-controls.spec.ts`
+deliberately simulate slow module and worker downloads.
+
 Failed tests retain screenshots and traces without automatic retries. Open a
 trace with `npx playwright show-trace <path-to-trace.zip>`. The map benchmark
 also keeps traces for successful runs.
