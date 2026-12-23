@@ -343,6 +343,15 @@ Only TypeScript and TSX files under `src/` use type information from
 errors, and misused promises and deprecated APIs as warnings. Handle rejections
 before using `void` to mark a promise as intentionally detached.
 
+### Exceptions and void expressions
+
+- `@typescript-eslint/only-throw-error` requires an error object for new
+  throws. Narrow `any` or `unknown` values before throwing them. You can
+  rethrow a caught exception directly to preserve its original stack.
+- `@typescript-eslint/no-confusing-void-expression` rejects using a
+  `void` result as a value, such as `const result = setOpen(true)`.
+  Shorthand callbacks such as `onClick={() => setOpen(true)}` remain valid.
+
 ### Asynchronous callbacks
 
 Phase 4 cleared all 32 `@typescript-eslint/no-misused-promises` warnings

@@ -52,6 +52,11 @@ export default [
     rules: {
       "@typescript-eslint/await-thenable": "error",
       "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/only-throw-error": [
+        "error",
+        { allowThrowingAny: false, allowThrowingUnknown: false },
+      ],
+      "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
       "@typescript-eslint/no-misused-promises": "warn",
       "@typescript-eslint/no-deprecated": "warn",
       // Keep assertion removal out of editor fixes. See npm run lint:assertions.
