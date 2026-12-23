@@ -3,6 +3,23 @@
 
 # Release status and deployment checks
 
+## December 22, 2026: Application recovery and API deadlines
+
+Both changes merged into `main` after all 12 pull request checks passed for
+each. These results cover CI. The last verified deployment is recorded in the
+December 21 entry below.
+
+- [PR #1075](https://github.com/scpeterson/CemeteryMapping/pull/1075)
+  (`dbc31e77`) added recovery for 35 lazy-loaded components. Users can save
+  work before refreshing after a failed download.
+- [PR #1076](https://github.com/scpeterson/CemeteryMapping/pull/1076)
+  (`15b98a3e`) added request deadlines and bounded map startup retries.
+  Writes and uploads are never automatically replayed by the API client.
+
+Neither change requires a database migration or a bundle limit increase.
+See [operator recovery guidance](operator-workflows.md#recovering-from-load-and-save-errors)
+and [API deadlines and retries](frontend-development.md#api-deadlines-and-retries).
+
 ## December 21, 2026: MapLibre GL JS 6.23.0 rollout
 
 [PR #1061](https://github.com/scpeterson/CemeteryMapping/pull/1061) upgraded

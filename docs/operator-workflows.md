@@ -139,7 +139,26 @@ Preserve the precision of known dates: a year such as `1929` should remain a yea
 
 ### Recovering from Load and Save Errors
 
-A failed load is not evidence that a record, photo, or report is absent. Read the message and use the relevant retry control. Copy any unsaved values you need before signing out, reloading, or leaving the page; most drafts are not saved across browser sessions; inspections offer browser-local recovery.
+A failed load does not mean a record, photo or report is missing. Before
+refreshing, signing out or leaving the page, save your edits or copy the values
+you need. Most drafts do not survive a reload.
+
+**If a save or upload times out**, the server may have received it even though
+the confirmation never arrived. The application won't resend it automatically.
+Keep the editor open and check the record or photo list in a new tab after
+reconnecting. Only repeat the action if you can confirm it did not complete.
+If you're unsure, give an administrator the record, action and approximate time.
+For saved fieldwork, use the [original device workspace](#offline-field-collection).
+
+**If you see “This feature couldn’t load,”** choose **Minimize** to keep
+working. Save your edits, then select **Feature unavailable** to reopen the
+notice. Choose **Refresh page** and confirm when ready. While offline, keep
+the page open. Reconnecting enables refresh without reloading the page.
+
+**If the map is still loading**, allow up to 45 seconds for automatic retries.
+If a **Cemetery data API** error remains, follow the message. For a connection
+problem, reconnect and refresh after saving your work. For an access error,
+sign in again or ask an administrator to check your permissions.
 
 | Situation                                                  | Recovery                                                                                                                                                                                    |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -148,7 +167,6 @@ A failed load is not evidence that a record, photo, or report is absent. Read th
 | Reports fail to load or run                                | Use `Retry loading reports` for the catalog, or run the report again. Previously retained results are labeled as stale; do not treat them as the latest successful run.                     |
 | Death-place search or verification fails                   | Use `Retry place search` or `Retry place verification`. Locally stored verified places and other burial fields remain available when the external service is unavailable.                   |
 | A connection, session, permission, or upload error appears | Restore connectivity, sign in again, request the appropriate access, or reduce the upload size as directed. Correct the cause before retrying.                                              |
-| Saved control points cannot be read                        | Select `Retry loading control points` before editing. The application protects unreadable stored data from replacement. A storage-write warning means changes may not survive a reload.     |
 | An unexpected server error includes `Reference: …`         | Record the reference ID, time, action, and affected record and give them to an administrator. See [error references](database-auditing.md#unexpected-error-references) for log correlation. |
 
 For stale gravesite edits, follow the reconciliation steps below rather than repeatedly retrying the same save.
@@ -1596,9 +1614,12 @@ workspace recovery requires it. Lock the workspace before sharing the device.
 Use the same browser and account when returning. Browser data clearing or a lost
 passphrase cannot be repaired by resetting your application password.
 
-Reconnect the original account and choose **Synchronize saved work**. Pending,
-retry, review-required and synchronized statuses distinguish outcomes. Interrupted
-requests can safely retry. Review changed records against latest values before
+Reconnect the original account and choose **Synchronize saved work**. Check
+each item under **Saved work and synchronization**. If synchronization times
+out, reconnect and choose **Synchronize saved work** again in the same
+workspace. This reuses the saved action and photo IDs so the server can
+recognize completed work. Avoid creating a second copy of the action or photo.
+Review changed records against latest values before
 replacing a conflicted proposal. Stopping retries keeps device history and does
 not undo a server change. Save a photo copy before removing device work, and keep
 original files until synchronization is confirmed. Delete a workspace only after
