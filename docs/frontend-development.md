@@ -289,7 +289,7 @@ Run `tests/map-highlighting.spec.ts` to check real MapLibre source-update counts
 
 MapLibre GL JS 6.23.0 can emit a source `error` event and still resolve the worker update promise. In `geoJsonSourceUpdates.ts`, listen on the individual source during each write and unsubscribe in `finally`. Treat an error event or a rejected promise as a failure. Only advance the snapshot after a successful write.
 
-For graves, lots, and markers, a failed `updateData` triggers one full `setData` with the same collection. A failed full write invalidates the snapshot. The next attempt rebuilds the source even if its input matches the previous snapshot. Each source has its own queue. Only the current effect can change its warning, so an earlier save cannot override the result of a later cemetery switch.
+For graves, lots, and markers, a failed `updateData` invalidates the snapshot because the worker may have applied part of the change. Retry once with a full `setData` only if the update is still current. If another edit, a cemetery switch, or map teardown supersedes the update, skip recovery. The next current write rebuilds the source even if its input matches the old snapshot. A failed full write also invalidates the snapshot. Each source has its own queue. Only the current effect can change its warning.
 
 `useMapSource` uses full replacements for boundaries, sections, restricted areas, measurements, and control points. Each write gets one automatic retry while still current. If both attempts fail, the user can retry just that layer. The retired control-point collector is tested in isolation. Retrying its map does not write to browser storage.
 

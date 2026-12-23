@@ -95,6 +95,10 @@ export function createGeoJsonSourceUpdater(mode: "incremental" | "replace" = "in
         try {
           await applyUpdate(source, () => source.updateData(diff));
         } catch {
+          // A failed diff may have partially changed the worker's records.
+          // If superseded, let the next current write rebuild from scratch.
+          current.previous = undefined;
+          if (!isCurrent()) return;
           await applyUpdate(source, () => source.setData(data));
         }
       }
