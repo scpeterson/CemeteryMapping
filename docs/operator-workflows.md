@@ -1575,7 +1575,7 @@ Reset display preferences restores all defaults: remaining items shown, both key
 
 ### Compact marker section navigation
 
-Use Jump to section beneath the marker ID to reach Inspections, Photos, Maintenance, Marker information or Sources & review. It stays below the detail tabs while scrolling and shows the currently viewed section. Choosing a destination focuses its heading without discarding inspection drafts or photo selections. The menu adapts to wrapped tabs on phones and gravesite views.
+Use Jump to section beneath the marker ID to reach Inspections, Photos, Maintenance, Marker information or Sources & review. It stays below the detail tabs while scrolling and shows the currently viewed section. Choosing a destination focuses its heading without discarding inspection drafts or photo selections. If gravesite links finish loading after you jump, the heading stays in view. Scrolling away or moving focus lets you continue reading elsewhere. The menu adapts to wrapped tabs on phones and gravesite views.
 
 ### Resume an unfinished inspection
 
