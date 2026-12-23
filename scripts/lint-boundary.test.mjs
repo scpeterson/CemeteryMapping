@@ -33,6 +33,8 @@ test("only application TypeScript uses the typed lint project", async () => {
     const config = await eslint.calculateConfigForFile(path);
     assert.equal(config.languageOptions.parserOptions.project, "./tsconfig.app.json", path);
     assert.equal(config.rules["@typescript-eslint/no-floating-promises"][0], 2, path);
+    assert.equal(config.rules["@typescript-eslint/only-throw-error"][0], 2, path);
+    assert.equal(config.rules["@typescript-eslint/no-confusing-void-expression"][0], 2, path);
     assert.equal(
       config.rules["@typescript-eslint/no-unnecessary-type-assertion"]?.[0] ?? 0,
       0,
@@ -53,6 +55,8 @@ test("only application TypeScript uses the typed lint project", async () => {
     for (const rule of [
       "await-thenable",
       "no-floating-promises",
+      "only-throw-error",
+      "no-confusing-void-expression",
       "no-misused-promises",
       "no-deprecated",
     ]) {
@@ -61,14 +65,17 @@ test("only application TypeScript uses the typed lint project", async () => {
   }
 });
 
-test("invalid awaits and floating promises fail lint while callbacks and deprecations warn", async () => {
+function typedESLint() {
   // CI single-run mode reads the project file from disk instead of the lintText example.
-  const eslint = new ESLint({
+  return new ESLint({
     overrideConfig: {
       languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } },
     },
   });
-  const [result] = await eslint.lintText(
+}
+
+test("invalid awaits and floating promises are errors while callbacks and deprecations warn", async () => {
+  const [result] = await typedESLint().lintText(
     `export async function invalidAwait() { await 42; }
      Promise.resolve(1);
      void Promise.resolve(2);
@@ -85,6 +92,29 @@ test("invalid awaits and floating promises fail lint while callbacks and depreca
       ["@typescript-eslint/no-floating-promises", 2],
       ["@typescript-eslint/no-misused-promises", 1],
       ["@typescript-eslint/no-deprecated", 1],
+    ],
+  );
+});
+
+test("typed lint rejects unsafe throws and void results while allowing shorthand callbacks", async () => {
+  const [result] = await typedESLint().lintText(
+    `declare function setOpen(open: boolean): void;
+     export const onClick = () => setOpen(true);
+     export const result = setOpen(false);
+     export function fail() { throw "invalid"; }
+     export function failUnknown(reason: unknown) { throw reason; }
+     export function failAny(text: string) { throw JSON.parse(text); }
+     export function valid() { throw new Error("invalid"); }
+     export function rethrow() { try { valid(); } catch (error) { setOpen(false); throw error; } }`,
+    { filePath: "src/lib/geojson.ts" },
+  );
+  assert.deepEqual(
+    result.messages.map(({ line, ruleId, severity }) => [line, ruleId, severity]),
+    [
+      [3, "@typescript-eslint/no-confusing-void-expression", 2],
+      [4, "@typescript-eslint/only-throw-error", 2],
+      [5, "@typescript-eslint/only-throw-error", 2],
+      [6, "@typescript-eslint/only-throw-error", 2],
     ],
   );
 });
