@@ -35,6 +35,7 @@ test("only application TypeScript uses the typed lint project", async () => {
     assert.equal(config.rules["@typescript-eslint/no-floating-promises"][0], 2, path);
     assert.equal(config.rules["@typescript-eslint/only-throw-error"][0], 2, path);
     assert.equal(config.rules["@typescript-eslint/no-confusing-void-expression"][0], 2, path);
+    assert.equal(config.rules["@typescript-eslint/switch-exhaustiveness-check"][0], 2, path);
     assert.equal(
       config.rules["@typescript-eslint/no-unnecessary-type-assertion"]?.[0] ?? 0,
       0,
@@ -57,6 +58,7 @@ test("only application TypeScript uses the typed lint project", async () => {
       "no-floating-promises",
       "only-throw-error",
       "no-confusing-void-expression",
+      "switch-exhaustiveness-check",
       "no-misused-promises",
       "no-deprecated",
     ]) {
@@ -73,6 +75,27 @@ function typedESLint() {
     },
   });
 }
+
+test("union switches require all cases or an intentional default", async () => {
+  const [result] = await typedESLint().lintText(
+    `type Tab = "audit" | "records";
+     export function missing(tab: Tab) {
+       switch (tab) { case "records": return 1; }
+       return 0;
+     }
+     export function complete(tab: Tab) {
+       switch (tab) { case "records": return 1; case "audit": return 2; }
+     }
+     export function shared(tab: Tab) {
+       switch (tab) { case "records": return 1; default: return 0; }
+     }`,
+    { filePath: "src/lib/geojson.ts" },
+  );
+  assert.deepEqual(
+    result.messages.map(({ line, ruleId, severity }) => [line, ruleId, severity]),
+    [[3, "@typescript-eslint/switch-exhaustiveness-check", 2]],
+  );
+});
 
 test("invalid awaits and floating promises are errors while callbacks and deprecations warn", async () => {
   const [result] = await typedESLint().lintText(

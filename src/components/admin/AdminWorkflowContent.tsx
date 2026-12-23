@@ -110,10 +110,20 @@ function renderWorkflow(model: AdminWorkflows) {
       return <SourcePeopleWorkflow model={model} />;
     case "readings":
       return <ReadingsWorkflow model={model} />;
+    case "audit":
+      if (access.canUseSystemAdminTabs)
+        return (
+          <AuditAdminTab seedFilters={auditSeedFilters} onError={setError} onMessage={setMessage} />
+        );
+      break;
     case "system":
       return <SystemEventsAdminTab onError={setError} onMessage={setMessage} />;
   }
-  return <AuditAdminTab seedFilters={auditSeedFilters} onError={setError} onMessage={setMessage} />;
+  return (
+    <p className="admin-message" role="alert">
+      This section is unavailable. Choose another Admin section.
+    </p>
+  );
 }
 
 export function AdminWorkflowContent({ model }: { model: AdminWorkflows }) {

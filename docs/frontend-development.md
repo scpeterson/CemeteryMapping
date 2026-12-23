@@ -343,6 +343,14 @@ Only TypeScript and TSX files under `src/` use type information from
 errors, and misused promises and deprecated APIs as warnings. Handle rejections
 before using `void` to mark a promise as intentionally detached.
 
+### Exhaustive switches
+
+`@typescript-eslint/switch-exhaustiveness-check` reports missing union cases
+as errors. Use a `default` only when every remaining value should share the
+same behavior. For example, Admin navigation can select most tabs directly,
+but the [workflow renderer](admin-panel-development.md) needs an explicit
+case for each tab. A return after the switch does not cover omitted cases.
+
 ### Exceptions and void expressions
 
 - `@typescript-eslint/only-throw-error` requires an error object for new
