@@ -9,7 +9,12 @@ export default defineConfig({
     ...suite.webServer,
     command: `./node_modules/.bin/tsc -b && ${suite.webServer.command}`,
   },
-  testMatch: ["offline-fieldwork.spec.ts", "map-worker.spec.ts", "module-recovery.spec.ts"],
+  testMatch: [
+    "offline-fieldwork.spec.ts",
+    "field-cache.spec.ts",
+    "map-worker.spec.ts",
+    "module-recovery.spec.ts",
+  ],
   grepInvert: /vault rejects competing tabs/,
   workers: 1,
   timeout: 60000,

@@ -78,8 +78,13 @@ test("encrypted device drafts and original photos survive reload; retries keep s
   expect(persisted).not.toContain("fixture|field");
   expect(persisted).not.toContain("field.png");
   if (process.env.FIELD_BUILD === "1") {
+    let manifests = 0;
+    context.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/field-assets.json") manifests++;
+    });
     await page.getByRole("button", { name: "Prepare offline page loading" }).click();
     await expect(page.getByText(/Offline page loading is ready/)).toBeVisible();
+    expect(manifests).toBe(1);
     await context.setOffline(true);
   }
   await page.reload();

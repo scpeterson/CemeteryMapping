@@ -239,6 +239,21 @@ imports, styles and assets from `index.html` and `FieldCollectionPage.tsx`.
 Other lazy routes stay online. If a field feature needs a new dynamic import
 offline, include it explicitly and exercise it in the disconnected browser test.
 
+The manifest includes SHA-256 digests for the built HTML and each listed
+asset. Serve the exact build output with the correct content types. An HTML
+rewrite, login redirect or mixed deployment can prevent preparation. The
+worker checks the manifest revision, response type and bytes before publishing
+a new cache. It reuses matching files from the current and previous versions
+and processes at most four files at once. Concurrent requests share the same
+preparation within a worker.
+
+New versions are staged separately. The worker updates the cache pointer only
+after every file is ready. A failed update leaves the prior version available.
+Preparing the same version again repairs missing or invalid files. Offline
+navigation can fall back to the previous version if the active cache has
+lost entries. Keep API responses, authenticated media and device drafts out
+of the shell cache.
+
 Import MapLibre styles first in `src/styles.css`. A direct CSS import in
 `src/main.tsx` grouped the map worker URL with the shared entry and added the
 worker to the offline download. Keep shared chunks even when their names

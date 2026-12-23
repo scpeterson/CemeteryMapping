@@ -35,15 +35,18 @@ export function fieldAssets(manifest: Manifest) {
 
 export function writeFieldAssets(directory: string, manifest: Manifest) {
   const files = fieldAssets(manifest);
-  const bytes = files.reduce(
-    (total, file) => total + gzipSync(readFileSync(join(directory, file))).byteLength,
-    0,
-  );
+  const hashes: Record<string, string> = {};
+  let bytes = 0;
+  for (const path of ["/field/", ...files]) {
+    const content = readFileSync(join(directory, path === "/field/" ? "index.html" : path));
+    hashes[path] = createHash("sha256").update(content).digest("hex");
+    if (path !== "/field/") bytes += gzipSync(content).byteLength;
+  }
   const size = (bytes / 1024).toFixed(2);
   if (bytes > budgetKiB * 1024)
     throw new Error(`Offline field assets: ${size} KiB gzip exceeds ${budgetKiB} KiB`);
-  const revision = createHash("sha256").update(files.join("\n")).digest("hex").slice(0, 16);
-  writeFileSync(join(directory, "field-assets.json"), JSON.stringify({ revision, files }));
+  const revision = createHash("sha256").update(JSON.stringify(hashes)).digest("hex").slice(0, 16);
+  writeFileSync(join(directory, "field-assets.json"), JSON.stringify({ revision, files, hashes }));
   console.log(`Offline field assets: ${files.length} files, ${size} / ${budgetKiB} KiB gzip`);
 }
 
