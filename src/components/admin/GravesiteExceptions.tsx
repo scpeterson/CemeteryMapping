@@ -30,10 +30,15 @@ export function ExceptionForm({
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const approval = form.get("approval");
+    if (approval !== null && typeof approval !== "string") {
+      setError("Enter a written approval reference as text.");
+      return;
+    }
     const common = {
       cemeteryId,
       graveId: plot.id,
-      approval: String(form.get("approval") ?? "").trim() || defaultApproval,
+      approval: approval?.trim() || defaultApproval,
     };
     setBusy(true);
     setError("");
@@ -152,7 +157,12 @@ export function GravesiteExceptionsPanel({ cemeteryId }: { cemeteryId: string })
 
   async function search(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const query = String(new FormData(event.currentTarget).get("plotId") ?? "").trim();
+    const plotId = new FormData(event.currentTarget).get("plotId");
+    if (typeof plotId !== "string" || !plotId.trim()) {
+      setError("Enter a gravesite ID.");
+      return;
+    }
+    const query = plotId.trim();
     setBusy(true);
     setError("");
     setMessage("");
