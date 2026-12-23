@@ -4,6 +4,13 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ## Unreleased
 
+- Keep the current editor open when a feature fails to download. Users can
+  minimize the notice, save their work and refresh after reconnecting
+  ([PR #1075](https://github.com/scpeterson/CemeteryMapping/pull/1075)).
+- Limit how long API requests wait and respect server guidance when retrying
+  map startup. A timed-out save or upload prompts users to check the result
+  before trying again ([PR #1076](https://github.com/scpeterson/CemeteryMapping/pull/1076)).
+
 - Add a release selector to **What's new**, showing each available version and
   release date. Open on the installed version and browse historical release notes.
 
