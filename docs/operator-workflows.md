@@ -1608,6 +1608,14 @@ and test reopening it before leaving connectivity. Shell preparation requires a
 built HTTPS deployment; the development server supports drafts but not offline
 page refresh.
 
+After an application update, choose **Prepare offline page loading** again
+while connected. If the download stops, keep the page open, reconnect and
+try again. A failed update leaves the last prepared version in place. Before
+leaving, wait for **Offline page loading is ready** and test the bookmark
+offline. If this is your first download, the page may need a connection
+until preparation succeeds. Keep the browser's site data and your saved
+workspace intact.
+
 Each form's **Save … on this device** action encrypts its draft or original photo
 file locally. This does not update the server. Keep your offline passphrase;
 workspace recovery requires it. Lock the workspace before sharing the device.
