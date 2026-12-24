@@ -418,6 +418,25 @@ remain available. An explicit map pick can include a restricted monument
 only within the selected cemetery. The module recovery and map controls
 Playwright tests cover these behaviors.
 
+## Saving a gravesite and monument
+
+Add Gravesite sends one POST to `/api/cemeteries/:cemeteryId/grave-spaces`.
+Each open form keeps one UUID in `operationId`. Use `anchorMode: "gravesite"`
+for a standalone record. With `anchorMode: "monument"`, send either
+`monumentId` for an existing monument or `createMonument: true` for a new one.
+The server resolves existing coordinates and cemetery membership. New monuments
+require active `upright_headstone` and `unknown` scope, material and condition
+options. Missing defaults stop creation.
+
+The gravesite, optional monument, primary link and request receipt commit
+together. After an interrupted response, retry unchanged in the same form.
+The server checks the actor and cemetery access before replaying a saved
+request. Changing an already committed request returns HTTP 409. Closing or
+reloading starts a new request, so check for the saved record before re-entering it.
+The PostgreSQL regression in `scripts/gravesite-monument.integration.mjs`
+exercises rollback and replay. The Chromium and WebKit suites run
+`tests/gravesite-creation.spec.ts` against mocked responses.
+
 ## Recovering from failed module downloads
 
 Use `lazyModule` from `src/lazyModule.ts` for new lazy components and keep
