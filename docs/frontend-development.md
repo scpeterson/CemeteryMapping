@@ -330,6 +330,19 @@ stop immediately.
 A timed-out write may have reached the server. Check the saved record before
 submitting again. Never replay a save or upload automatically.
 
+## Gravesite detail performance
+
+Keep graves, lots, and monument summaries scoped to the selected gravesite’s
+cemetery. `useGraveCemeteryRecords` skips filtering without a selection and
+memoizes each collection independently. Replace changed arrays when saving
+records so the relevant collection refreshes.
+
+Only the Location tab needs lot suggestions. For an unassigned gravesite,
+prefer a unique lot containing a linked marker, then try the gravesite
+center. Keep the suggestion advisory until the user saves an assignment.
+`tests/grave-lot-inference.spec.ts` checks when inference runs and covers
+overlapping lots and matching gravesite IDs in different cemeteries.
+
 ## Add Gravesite performance
 
 The Add Gravesite form downloads on first use by an administrator or

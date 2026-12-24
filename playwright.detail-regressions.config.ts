@@ -10,6 +10,7 @@ export default defineConfig({
     "improvements.spec.ts",
     "overview.spec.ts",
     "grave-lot-assignment.spec.ts",
+    "grave-lot-inference.spec.ts",
     "edit-ownership.spec.ts",
     "marker-overview-actions.spec.ts",
     "saved-drafts.spec.ts",
