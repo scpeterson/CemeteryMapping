@@ -15,7 +15,7 @@ import { SearchPanel } from "./components/SearchPanel";
 import { graveSelectionKey, lotSelectionKey } from "./lib/format";
 import { useSelectedRecordDetails } from "./hooks/useSelectedRecordDetails";
 import { createGraveSpace, createHeadstoneGravesiteRelationship } from "./api/cemeteryApi";
-import { CreateGraveSpaceForm } from "./components/CreateGraveSpaceForm";
+import { Modal } from "./components/ui/Modal";
 import { useRecordMutations } from "./hooks/useRecordMutations";
 import type {
   CemeterySearchMatch,
@@ -26,6 +26,7 @@ import type {
   SaveHeadstoneCreateInput,
 } from "./types";
 
+const CreateGraveSpaceForm = lazyModule(() => import("./components/CreateGraveSpaceForm"));
 const SystemMaintenanceNotices = lazyModule(() =>
   import("./components/SystemMaintenanceNotices").then((module) => ({
     default: module.SystemMaintenanceNotices,
@@ -215,6 +216,12 @@ export default function App() {
     setSelectedGrave(undefined);
     setSelectedLot(lot);
   };
+
+  function closeGravesiteForm() {
+    setIsCreatingGravesite(false);
+    setIsPickingGravesiteMonument(false);
+    setPickedMarkerPoint(undefined);
+  }
 
   function changeGravesiteCemetery(id: string, monument = "") {
     setCreateGravesiteCemeteryId(id);
@@ -469,22 +476,23 @@ export default function App() {
             />
           </EditingOptionsContext.Provider>
         </main>
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <Modal label="Loading gravesite form" onClose={closeGravesiteForm}>
+              <p role="status">Loading gravesite form…</p>
+              <button type="button" onClick={closeGravesiteForm}>
+                Cancel
+              </button>
+            </Modal>
+          }
+        >
           {isCreatingGravesite &&
           (currentUser?.role === "admin" || currentUser?.role === "cemetery-admin") ? (
             <CreateGraveSpaceForm
               cemeteryId={createGravesiteCemeteryId}
               cemeteries={cemeteries}
-              monuments={data.headstones.filter(
-                (monument) =>
-                  monument.cemeteryId === createGravesiteCemeteryId &&
-                  (monument.id === gravesiteMonumentChoice ||
-                    !data.graves.find(
-                      (grave) =>
-                        grave.id === monument.gravesiteId &&
-                        grave.cemeteryId === monument.cemeteryId,
-                    )?.locationPolicies?.no_interactive_creation),
-              )}
+              headstones={data.headstones}
+              graves={data.graves}
               monumentChoice={gravesiteMonumentChoice}
               onMonumentChange={(choice) => {
                 setGravesiteMonumentChoice(choice);
@@ -503,11 +511,7 @@ export default function App() {
                 setMobileView("map");
                 setIsPickingMarkerPoint(true);
               }}
-              onCancel={() => {
-                setIsCreatingGravesite(false);
-                setIsPickingGravesiteMonument(false);
-                setPickedMarkerPoint(undefined);
-              }}
+              onCancel={closeGravesiteForm}
               onSave={createGraveSpace}
               onSaved={async (grave, monumentChoice, coordinates) => {
                 setData((current) => ({ ...current, graves: [...current.graves, grave] }));
@@ -560,6 +564,8 @@ export default function App() {
               }}
             />
           ) : null}
+        </Suspense>
+        <Suspense fallback={null}>
           {isWhatsNewOpen ? (
             <WhatsNewPanel
               version={appVersionMetadata.version}

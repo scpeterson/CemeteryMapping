@@ -330,6 +330,20 @@ stop immediately.
 A timed-out write may have reached the server. Check the saved record before
 submitting again. Never replay a save or upload automatically.
 
+## Add Gravesite performance
+
+The Add Gravesite form downloads on first use by an administrator or
+cemetery administrator. Users can cancel while it loads. Reopening the
+form reuses the downloaded module. Keep filtering inside the lazy form
+so the map does no work preparing these options while the form is closed.
+
+The form indexes restricted gravesite IDs for the selected cemetery in a
+memoized set, then filters monuments in one pass. This keeps the work
+linear in the number of gravesites and monuments. Unlinked monuments
+remain available. An explicit map pick can include a restricted monument
+only within the selected cemetery. The module recovery and map controls
+Playwright tests cover these behaviors.
+
 ## Recovering from failed module downloads
 
 Use `lazyModule` from `src/lazyModule.ts` for new lazy components and keep

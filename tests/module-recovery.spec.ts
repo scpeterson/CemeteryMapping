@@ -81,3 +81,63 @@ test("interrupted field loading disables refresh until reconnection", async ({ p
   await refresh.click();
   await expect(page.getByRole("heading", { name: "Field collection", exact: true })).toBeVisible();
 });
+
+const gravesiteModule = built
+  ? "**/assets/CreateGraveSpaceForm-*.js"
+  : "**/src/components/CreateGraveSpaceForm.tsx*";
+
+test("Add Gravesite downloads only on demand and reuses the module", async ({ page }) => {
+  await fixture(page);
+  let requests = 0;
+  await page.route(gravesiteModule, (route) => {
+    requests++;
+    return route.continue();
+  });
+  await page.goto("/");
+  const open = page.getByRole("button", { name: /Add gravesite/ });
+  const dialog = page.getByRole("dialog", { name: "Add gravesite", exact: true });
+  await showApplicationActions(page);
+  await expect(open).toBeVisible();
+  expect(requests).toBe(0);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await open.click();
+    await expect(dialog).toBeVisible();
+    expect(requests).toBe(1);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toHaveCount(0);
+    await showApplicationActions(page);
+  }
+});
+
+test("a missing Add Gravesite module offers download recovery", async ({ page }) => {
+  await fixture(page);
+  await page.goto("/");
+  await showApplicationActions(page);
+  await page.route(gravesiteModule, (route) => route.abort());
+  await page.getByRole("button", { name: /Add gravesite/ }).click();
+  await expect(page.getByRole("complementary", { name: "Download recovery" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Add gravesite", exact: true })).toHaveCount(0);
+});
+
+test("a slow Add Gravesite download can be cancelled", async ({ page }) => {
+  await fixture(page);
+  await page.goto("/");
+  const release = Promise.withResolvers<void>();
+  await page.route(gravesiteModule, async (route) => {
+    await release.promise;
+    await route.continue();
+  });
+  await showApplicationActions(page);
+  const open = page.getByRole("button", { name: /Add gravesite/ });
+  const loading = page.getByRole("dialog", { name: "Loading gravesite form" });
+  try {
+    await open.click();
+    await loading.getByRole("button", { name: "Cancel" }).click();
+    await expect(loading).toHaveCount(0);
+  } finally {
+    release.resolve();
+  }
+  await showApplicationActions(page);
+  await open.click();
+  await expect(page.getByRole("dialog", { name: "Add gravesite", exact: true })).toBeVisible();
+});

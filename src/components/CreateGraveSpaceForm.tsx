@@ -1,11 +1,17 @@
-import { useEffect, useState, type SubmitEvent } from "react";
-import type { CreateGraveSpaceInput, GraveSpace, HeadstoneSummary } from "../types";
+import { useEffect, useMemo, useState, type SubmitEvent } from "react";
+import type {
+  CreateGraveSpaceInput,
+  GraveSpace,
+  GraveSpaceSummary,
+  HeadstoneSummary,
+} from "../types";
 import { Modal } from "./ui/Modal";
 
-export function CreateGraveSpaceForm({
+export default function CreateGraveSpaceForm({
   cemeteryId,
   cemeteries,
-  monuments,
+  headstones,
+  graves,
   monumentChoice,
   onMonumentChange,
   isPickingMonument = false,
@@ -21,7 +27,8 @@ export function CreateGraveSpaceForm({
 }: {
   cemeteryId: string;
   cemeteries?: { id: string; name: string }[];
-  monuments?: HeadstoneSummary[];
+  graves: GraveSpaceSummary[];
+  headstones: HeadstoneSummary[];
   monumentChoice: string;
   onMonumentChange: (choice: string) => void;
   isPickingMonument?: boolean;
@@ -41,7 +48,30 @@ export function CreateGraveSpaceForm({
 }) {
   const [form, setForm] = useState({ status: "unknown", cost: "" });
   const hasExistingMonument = Boolean(monumentChoice && monumentChoice !== "__new__");
-  const selectedMonument = monuments?.find(
+  const restrictedGraves = useMemo(() => {
+    const ids = new Set<string>();
+    if (!cemeteryId) return ids;
+    for (const grave of graves) {
+      if (grave.cemeteryId === cemeteryId && grave.locationPolicies?.no_interactive_creation) {
+        ids.add(grave.id);
+      }
+    }
+    return ids;
+  }, [cemeteryId, graves]);
+  const monuments = useMemo(
+    () =>
+      cemeteryId
+        ? headstones.filter(
+            (monument) =>
+              monument.cemeteryId === cemeteryId &&
+              (monument.id === monumentChoice ||
+                monument.gravesiteId === null ||
+                !restrictedGraves.has(monument.gravesiteId)),
+          )
+        : [],
+    [cemeteryId, headstones, monumentChoice, restrictedGraves],
+  );
+  const selectedMonument = monuments.find(
     (monument) => monument.id === monumentChoice && monument.cemeteryId === cemeteryId,
   );
   const cemeterySelected = Boolean(cemeteryId);
@@ -156,12 +186,12 @@ export function CreateGraveSpaceForm({
             <option value="">
               {cemeterySelected ? "No monument for this gravesite" : "Select a cemetery first"}
             </option>
-            {(monuments ?? []).length ? (
+            {monuments.length ? (
               <option disabled value="__existing__">
                 Select an existing monument:
               </option>
             ) : null}
-            {(monuments ?? []).map((monument) => (
+            {monuments.map((monument) => (
               <option key={monument.id} value={monument.id}>
                 {monument.headstoneId}
               </option>
