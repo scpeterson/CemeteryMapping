@@ -424,9 +424,18 @@ Add Gravesite sends one POST to `/api/cemeteries/:cemeteryId/grave-spaces`.
 Each open form keeps one UUID in `operationId`. Use `anchorMode: "gravesite"`
 for a standalone record. With `anchorMode: "monument"`, send either
 `monumentId` for an existing monument or `createMonument: true` for a new one.
-The server resolves existing coordinates and cemetery membership. New monuments
-require active `upright_headstone` and `unknown` scope, material and condition
-options. Missing defaults stop creation.
+The server resolves existing coordinates and cemetery membership. For a new monument,
+the server resolves `flat_markers_only` and `single_primary_marker` from the
+new gravesite inside the transaction. Either policy requires `flat_marker`.
+Otherwise the default is `upright_headstone`. Use the database policy resolver
+so block overrides apply and section labels never determine the result.
+Prohibitions on interactive creation still take precedence. Missing or inactive
+marker types or `unknown` scope, material or condition options roll back the save.
+
+The separate Add Marker form retains its flat first marker and optional
+footstone defaults. It limits choices to permitted types and requires an
+explicit selection when a preferred lookup is missing. If a flat marker is
+required and unavailable, saving stays disabled.
 
 The gravesite, optional monument, primary link and request receipt commit
 together. After an interrupted response, retry unchanged in the same form.

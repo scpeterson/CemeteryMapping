@@ -236,8 +236,9 @@ export default function CreateGraveSpaceForm({
           </div>
         ) : null}
         <p id="monument-help" className="create-gravesite-help create-gravesite-wide">
-          Choose an existing monument if this gravesite belongs with it. Otherwise leave this as “No
-          monument” or create a new monument.
+          {monumentChoice === "__new__"
+            ? "The new monument will be upright unless the location requires a flat marker."
+            : "Choose an existing monument if this gravesite belongs with it. Otherwise leave this as “No monument” or create a new monument."}
         </p>
         <label>
           Status

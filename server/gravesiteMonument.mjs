@@ -3,15 +3,22 @@ import { createHeadstoneGravesiteRelationship } from "./cemeteryHeadstoneGravesi
 import { fieldTransactionPool } from "./fieldOperationReceipts.mjs";
 import { ConflictError } from "./requestValidation.mjs";
 
-export async function monumentDefaults(client) {
+// Read the new row inside the transaction so defaults use its actual section and block.
+async function monumentDefaults(client, graveUuid) {
   const {
     rows: [defaults],
-  } = await client.query(`
+  } = await client.query(
+    `
     SELECT t.id AS "markerTypeId", s.id AS "markerScopeId", m.id AS "materialId", c.id AS "conditionId"
     FROM marker_types t, marker_scope_types s, marker_material_types m, headstone_condition_types c
-    WHERE t.code='upright_headstone' AND s.code='unknown' AND m.code='unknown' AND c.code='unknown'
+    WHERE t.code = CASE WHEN gravesite_location_policy($1, 'flat_markers_only')
+                             OR gravesite_location_policy($1, 'single_primary_marker')
+                        THEN 'flat_marker' ELSE 'upright_headstone' END
+      AND s.code='unknown' AND m.code='unknown' AND c.code='unknown'
       AND t.is_active AND s.is_active AND m.is_active AND c.is_active
-    FOR SHARE OF t,s,m,c`);
+    FOR SHARE OF t,s,m,c`,
+    [graveUuid],
+  );
   if (!defaults)
     throw new ConflictError(
       "Required monument defaults are unavailable. No gravesite was created.",
@@ -19,23 +26,16 @@ export async function monumentDefaults(client) {
   return defaults;
 }
 
-export async function saveGravesiteMonument(
-  client,
-  created,
-  placement,
-  defaults,
-  actorUser,
-  reason,
-) {
+export async function saveGravesiteMonument(client, created, placement, actorUser, reason) {
   const pool = fieldTransactionPool(client);
   const options = { actorUser, reason, allowedCemeteryIds: [created.cemetery_id] };
-  const saved = defaults
+  const saved = placement.createMonument
     ? await createHeadstoneForGrave(
         pool,
         created.cemetery_id,
         created.gravesite_id,
         {
-          ...defaults,
+          ...(await monumentDefaults(client, created.uuid)),
           headstoneId: "",
           relationshipType: "primary",
           relationshipNotes: "Created during gravesite creation.",

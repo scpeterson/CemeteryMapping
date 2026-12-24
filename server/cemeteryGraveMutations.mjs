@@ -4,11 +4,7 @@ import {
   fieldRequestHash,
 } from "./fieldOperationReceipts.mjs";
 import { headstoneCemeteryIdSql, headstoneCemeteryJoinsSql } from "./headstoneCemeterySql.mjs";
-import {
-  confirmGravesiteMonument,
-  monumentDefaults,
-  saveGravesiteMonument,
-} from "./gravesiteMonument.mjs";
+import { confirmGravesiteMonument, saveGravesiteMonument } from "./gravesiteMonument.mjs";
 import { saveGraveStack } from "./graveStacks.mjs";
 import { BadRequestError, ConflictError } from "./requestValidation.mjs";
 import { withAuditContext } from "./auditContext.mjs";
@@ -130,7 +126,6 @@ export async function createGraveSpaceMutation(
         return confirmGravesiteMonument(client, grave, receipt.response.monumentId);
       }
     }
-    const defaults = graveSpace.createMonument ? await monumentDefaults(client) : undefined;
     if (graveSpace.monumentId) {
       const monumentResult = await client.query(
         `SELECT ST_X(headstones.geometry) AS longitude, ST_Y(headstones.geometry) AS latitude,
@@ -255,8 +250,8 @@ export async function createGraveSpaceMutation(
       reason,
     });
     const monumentId =
-      defaults || graveSpace.monumentId
-        ? await saveGravesiteMonument(client, created, graveSpace, defaults, actorUser, reason)
+      graveSpace.createMonument || graveSpace.monumentId
+        ? await saveGravesiteMonument(client, created, graveSpace, actorUser, reason)
         : undefined;
     const detailedGrave = await loadDetailedGrave(client, cemeteryId, created.gravesite_id);
     if (!detailedGrave) throw new ConflictError("Could not load the new gravesite.");

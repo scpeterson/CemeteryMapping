@@ -14,7 +14,7 @@ import type {
 import { PickedMarkerPoint } from "./detailTypes";
 
 function defaultLookupId(options: HeadstoneLookups["materials"]) {
-  return (options.find((option) => option.code === "unknown") ?? options[0])?.id ?? "";
+  return options.find((option) => option.code === "unknown")?.id ?? "";
 }
 
 function blankCreateHeadstoneForm(
@@ -27,9 +27,7 @@ function blankCreateHeadstoneForm(
     ? undefined
     : lookups.markerTypes.find((option) => option.code === "footstone");
   const defaultMarkerType =
-    footstoneType ??
-    lookups.markerTypes.find((option) => option.code === "flat_marker") ??
-    lookups.markerTypes[0];
+    footstoneType ?? lookups.markerTypes.find((option) => option.code === "flat_marker");
 
   return {
     headstoneId: "",
@@ -118,8 +116,22 @@ export function CreateHeadstoneForm({
     }));
   }, [isAdding, pickedMarkerPoint, setForm]);
 
+  const validType = markerTypeOptions.some((option) => option.id === form.markerTypeId);
+  const validScope = lookups.markerScopes.some((option) => option.id === form.markerScopeId);
+  const validMaterial = lookups.materials.some((option) => option.id === form.materialId);
+  const validCondition = lookups.conditions.some((option) => option.id === form.conditionId);
+  const canSave =
+    !isSaving &&
+    !markerLimitReached &&
+    validType &&
+    validScope &&
+    validMaterial &&
+    validCondition &&
+    (!singlePrimary || form.relationshipType === "primary" || form.relationshipType === "spans");
+
   const save = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!canSave) return;
     setIsSaving(true);
     setMessage(undefined);
     setError(undefined);
@@ -171,6 +183,11 @@ export function CreateHeadstoneForm({
       <div className="headstone-record-header">
         <strong>New marker</strong>
       </div>
+      {flatMarkersOnly && markerTypeOptions.length === 0 ? (
+        <p role="alert">
+          This location requires a flat marker, but that marker type is unavailable.
+        </p>
+      ) : null}
       <label>
         Marker ID
         <input
@@ -184,7 +201,7 @@ export function CreateHeadstoneForm({
       <label>
         Marker type
         <LookupSelect
-          value={form.markerTypeId}
+          value={validType ? form.markerTypeId : ""}
           onChange={(event) => {
             const selectedType = markerTypeOptions.find(
               (option) => option.id === event.target.value,
@@ -197,6 +214,11 @@ export function CreateHeadstoneForm({
             }));
           }}
         >
+          {!validType ? (
+            <option disabled value="">
+              Choose a marker type
+            </option>
+          ) : null}
           {markerTypeOptions.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -211,11 +233,16 @@ export function CreateHeadstoneForm({
       <label>
         Marker scope
         <LookupSelect
-          value={form.markerScopeId}
+          value={validScope ? form.markerScopeId : ""}
           onChange={(event) =>
             setForm((current) => ({ ...current, markerScopeId: event.target.value }))
           }
         >
+          {!validScope ? (
+            <option disabled value="">
+              Choose a marker scope
+            </option>
+          ) : null}
           {lookups.markerScopes.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -249,11 +276,16 @@ export function CreateHeadstoneForm({
       <label>
         Material
         <LookupSelect
-          value={form.materialId}
+          value={validMaterial ? form.materialId : ""}
           onChange={(event) =>
             setForm((current) => ({ ...current, materialId: event.target.value }))
           }
         >
+          {!validMaterial ? (
+            <option disabled value="">
+              Choose a material
+            </option>
+          ) : null}
           {lookups.materials.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -264,11 +296,16 @@ export function CreateHeadstoneForm({
       <label>
         Condition
         <LookupSelect
-          value={form.conditionId}
+          value={validCondition ? form.conditionId : ""}
           onChange={(event) =>
             setForm((current) => ({ ...current, conditionId: event.target.value }))
           }
         >
+          {!validCondition ? (
+            <option disabled value="">
+              Choose a condition
+            </option>
+          ) : null}
           {lookups.conditions.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -363,18 +400,7 @@ export function CreateHeadstoneForm({
         <button type="button" className="secondary-button" onClick={cancel} disabled={isSaving}>
           Cancel
         </button>
-        <LookupSaveButton
-          type="submit"
-          disabled={
-            isSaving ||
-            markerLimitReached ||
-            !form.markerTypeId ||
-            !form.markerScopeId ||
-            !form.materialId ||
-            !form.conditionId ||
-            markerTypeOptions.length === 0
-          }
-        >
+        <LookupSaveButton type="submit" disabled={!canSave}>
           <MapPinned size={15} aria-hidden="true" />
           {isSaving ? "Saving..." : "Save marker"}
         </LookupSaveButton>
