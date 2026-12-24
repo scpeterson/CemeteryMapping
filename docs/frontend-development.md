@@ -345,6 +345,22 @@ stop immediately.
 A timed-out write may have reached the server. Check the saved record before
 submitting again. Never replay a save or upload automatically.
 
+## Local cemetery search
+
+Local search uses the same cemetery-scoped collections as the map.
+The first nonblank query indexes gravesite labels and former labels,
+section/block/lot identifiers, lot names, and monument IDs. Each collection
+has its own weakly keyed cache. Replace the affected array when updating
+records so the next query sees the change. Query strings and result lists
+are never stored in the indexes.
+
+Keep status filtering separate from normalized text. Monuments use the
+latest grave lookup keyed by cemetery and gravesite ID. Unlinked markers
+use the unknown status. An empty successful API result takes precedence
+over local gravesite matches. A failed request restores local fallback.
+Run the map regression suite for cache reuse, scope, ordering, and fallback
+coverage.
+
 ## Gravesite detail performance
 
 Keep graves, lots, and monument summaries scoped to the selected gravesite’s
