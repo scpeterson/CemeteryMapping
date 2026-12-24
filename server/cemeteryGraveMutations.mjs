@@ -1,4 +1,15 @@
-import { saveGraveStack } from './graveStacks.mjs';
+import {
+  beginFieldOperation,
+  completeFieldOperation,
+  fieldRequestHash,
+} from "./fieldOperationReceipts.mjs";
+import { headstoneCemeteryIdSql, headstoneCemeteryJoinsSql } from "./headstoneCemeterySql.mjs";
+import {
+  confirmGravesiteMonument,
+  monumentDefaults,
+  saveGravesiteMonument,
+} from "./gravesiteMonument.mjs";
+import { saveGraveStack } from "./graveStacks.mjs";
 import { BadRequestError, ConflictError } from "./requestValidation.mjs";
 import { withAuditContext } from "./auditContext.mjs";
 import { auditEventIdForMutation } from "./cemeteryAudit.mjs";
@@ -45,7 +56,8 @@ export async function updateGraveSpaceMutation(
 
     // The row lock serializes writers; the version check also rejects forms
     // loaded before an earlier writer committed.
-    if (!graveSpace.expectedVersion || graveSpace.expectedVersion !== existing.version) throw new ConflictError();
+    if (!graveSpace.expectedVersion || graveSpace.expectedVersion !== existing.version)
+      throw new ConflictError();
 
     await saveGraveStack(client, existing, graveSpace.stack, actorUser);
 
@@ -90,22 +102,52 @@ export async function updateGraveSpaceMutation(
     const detailedGrave = await loadDetailedGrave(client, cemeteryId, gravesiteId);
 
     return { ...detailedGrave, auditEventId };
-
   });
 }
 
-export async function createGraveSpaceMutation(pool, cemeteryId, graveSpace, { actorUser, reason, allowedCemeteryIds } = {}, loadDetailedGrave) {
-  return withAuditContext(pool, { actorUser, reason }, async (client) => {
-    if (Array.isArray(allowedCemeteryIds) && !allowedCemeteryIds.includes(cemeteryId)) return undefined;
+export async function createGraveSpaceMutation(
+  pool,
+  cemeteryId,
+  graveSpace,
+  { actorUser, reason, allowedCemeteryIds } = {},
+  loadDetailedGrave,
+) {
+  return withAuditContext(pool, { actorUser, reason }, async (client, rollback) => {
+    if (Array.isArray(allowedCemeteryIds) && !allowedCemeteryIds.includes(cemeteryId))
+      return undefined;
+    const { operationId } = graveSpace;
+    if (operationId) {
+      const receipt = await beginFieldOperation(
+        client,
+        actorUser,
+        operationId,
+        fieldRequestHash({ kind: "create-gravesite", cemeteryId, graveSpace }),
+      );
+      if (receipt.replayed) {
+        const grave = await loadDetailedGrave(client, cemeteryId, receipt.response.id);
+        if (grave?.uuid !== receipt.response.uuid)
+          throw new ConflictError("The previously created gravesite is no longer available.");
+        return confirmGravesiteMonument(client, grave, receipt.response.monumentId);
+      }
+    }
+    const defaults = graveSpace.createMonument ? await monumentDefaults(client) : undefined;
     if (graveSpace.monumentId) {
       const monumentResult = await client.query(
         `SELECT ST_X(headstones.geometry) AS longitude, ST_Y(headstones.geometry) AS latitude,
                 NULLIF(headstones.source_properties->'MonumentOrientation'->>'bearingDegrees', '')::double precision AS bearing_degrees
-         FROM headstones WHERE headstones.id = $1 AND headstones.cemetery_id = $2 AND headstones.deleted_at IS NULL`,
+         FROM headstones ${headstoneCemeteryJoinsSql}
+         WHERE headstones.id = $1 AND ${headstoneCemeteryIdSql} = $2 AND headstones.deleted_at IS NULL
+           AND headstones.geometry IS NOT NULL FOR UPDATE OF headstones`,
         [graveSpace.monumentId, cemeteryId],
       );
-      if (!monumentResult.rowCount) return { invalid: "monument_not_found" };
-      graveSpace = { ...graveSpace, longitude: Number(monumentResult.rows[0].longitude), latitude: Number(monumentResult.rows[0].latitude), bearingDegrees: monumentResult.rows[0].bearing_degrees, anchorMode: "monument" };
+      if (!monumentResult.rowCount) return rollback({ invalid: "monument_not_found" });
+      graveSpace = {
+        ...graveSpace,
+        longitude: Number(monumentResult.rows[0].longitude),
+        latitude: Number(monumentResult.rows[0].latitude),
+        bearingDegrees: monumentResult.rows[0].bearing_degrees,
+        anchorMode: "monument",
+      };
     }
     const sectionResult = await client.query(
       `SELECT section_id, name FROM sections WHERE cemetery_id = $1 AND deleted_at IS NULL
@@ -113,8 +155,10 @@ export async function createGraveSpaceMutation(pool, cemeteryId, graveSpace, { a
        ORDER BY ST_Area(geometry::geography) LIMIT 1`,
       [cemeteryId, graveSpace.longitude, graveSpace.latitude],
     );
-    if (!sectionResult.rowCount) return { invalid: "no_section" };
-    const section = String(sectionResult.rows[0].name ?? sectionResult.rows[0].section_id ?? "").trim();
+    if (!sectionResult.rowCount) return rollback({ invalid: "no_section" });
+    const section = String(
+      sectionResult.rows[0].name ?? sectionResult.rows[0].section_id ?? "",
+    ).trim();
     const lotResult = await client.query(
       `SELECT resolve_location_policy(cemetery_id, $4::uuid, block_uuid, 'no_interactive_creation')
          OR resolve_location_policy(cemetery_id, $4::uuid, block_uuid, 'no_gravesites') AS creation_prohibited
@@ -122,12 +166,16 @@ export async function createGraveSpaceMutation(pool, cemeteryId, graveSpace, { a
        AND ST_Covers(geometry, ST_SetSRID(ST_MakePoint($2, $3), 4326)) ORDER BY ST_Area(geometry::geography), id LIMIT 1`,
       [cemeteryId, graveSpace.longitude, graveSpace.latitude, sectionResult.rows[0].section_id],
     );
-    if (!lotResult.rowCount) return { invalid: "no_burial_lot" };
-    if (lotResult.rows[0].creation_prohibited) return { invalid: "section_not_allowed", section };
+    if (!lotResult.rowCount) return rollback({ invalid: "no_burial_lot" });
+    if (lotResult.rows[0].creation_prohibited)
+      return rollback({ invalid: "section_not_allowed", section });
     // IDs are unique across the cemetery, including retained soft-deleted rows.
     // Lock in a separate statement so the allocation below sees commits from a
     // concurrent creator after waiting (the pool uses READ COMMITTED).
-    await client.query("SELECT pg_advisory_xact_lock(hashtextextended('gravesite-id:' || $1::text, 0))", [cemeteryId]);
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtextextended('gravesite-id:' || $1::text, 0))",
+      [cemeteryId],
+    );
     const result = await client.query(
       `
         WITH next_number AS (
@@ -183,53 +231,139 @@ export async function createGraveSpaceMutation(pool, cemeteryId, graveSpace, { a
         )
         RETURNING id::text AS uuid, cemetery_id::text, gravesite_id, updated_at
       `,
-      [cemeteryId, section, null, graveSpace.status, graveSpace.cost || null, graveSpace.longitude, graveSpace.latitude, graveSpace.anchorMode || "gravesite", graveSpace.bearingDegrees ?? null, sectionResult.rows[0].section_id],
+      [
+        cemeteryId,
+        section,
+        null,
+        graveSpace.status,
+        graveSpace.cost || null,
+        graveSpace.longitude,
+        graveSpace.latitude,
+        graveSpace.anchorMode || "gravesite",
+        graveSpace.bearingDegrees ?? null,
+        sectionResult.rows[0].section_id,
+      ],
     );
     const created = result.rows[0];
     await auditEventIdForMutation(client, {
-      actorUser, action: "create", targetTable: "gravesites", targetRecordId: created.uuid,
-      previousValues: null, newValues: created, reason,
+      actorUser,
+      action: "create",
+      targetTable: "gravesites",
+      targetRecordId: created.uuid,
+      previousValues: null,
+      newValues: created,
+      reason,
     });
+    const monumentId =
+      defaults || graveSpace.monumentId
+        ? await saveGravesiteMonument(client, created, graveSpace, defaults, actorUser, reason)
+        : undefined;
     const detailedGrave = await loadDetailedGrave(client, cemeteryId, created.gravesite_id);
-    return { ...detailedGrave, uuid: created.uuid };
+    if (!detailedGrave) throw new ConflictError("Could not load the new gravesite.");
+    const response = await confirmGravesiteMonument(
+      client,
+      { ...detailedGrave, uuid: created.uuid },
+      monumentId,
+    );
+    if (operationId)
+      await completeFieldOperation(client, actorUser, operationId, {
+        id: created.gravesite_id,
+        uuid: created.uuid,
+        monumentId,
+      });
+    return response;
   });
 }
 
-export async function updateGraveLotAssignment(pool, cemeteryId, gravesiteId, lotId, { actorUser, reason, allowedCemeteryIds, lotUuid } = {}) {
+export async function updateGraveLotAssignment(
+  pool,
+  cemeteryId,
+  gravesiteId,
+  lotId,
+  { actorUser, reason, allowedCemeteryIds, lotUuid } = {},
+) {
   let selectedLotLabel;
   try {
-    return await withAuditContext(pool, { actorUser, reason: reason ?? "Gravesite lot assignment update" }, async (client, rollback) => {
-      if (Array.isArray(allowedCemeteryIds) && !allowedCemeteryIds.includes(cemeteryId)) return rollback(undefined);
-      const lotResult = lotUuid || lotId
-        ? await client.query(`SELECT id, lot_id, section_id, section_uuid, block_id, block_uuid, burial_use_status, area_type FROM lots
-            WHERE cemetery_id=$1 AND ${lotUuid ? "id=$2::uuid" : "lot_id=$2"} AND deleted_at IS NULL`, [cemeteryId, lotUuid || lotId])
-        : { rows: [{ id: null, lot_id: null, section_id: null, section_uuid: null, block_id: null, block_uuid: null }] };
-      if (!lotResult.rows.length) return rollback({ invalid: "lot_not_found" });
-      if (lotResult.rows.length > 1) throw new BadRequestError("This lot number occurs in more than one section. Reload and select the section-specific lot.");
-      const lot = lotResult.rows[0];
-      selectedLotLabel = [lot.section_id, lot.lot_id].filter(Boolean).join("-");
-      if (lot.burial_use_status === "non_burial") throw new ConflictError(`Lot ${[lot.section_id,lot.lot_id].filter(Boolean).join("-")} cannot contain gravesites or markers.`);
-      const result = await client.query(
-        `UPDATE gravesites SET lot_uuid=$3::uuid, lot_id=$4, section_id=COALESCE($5::text, section_id),
+    return await withAuditContext(
+      pool,
+      { actorUser, reason: reason ?? "Gravesite lot assignment update" },
+      async (client, rollback) => {
+        if (Array.isArray(allowedCemeteryIds) && !allowedCemeteryIds.includes(cemeteryId))
+          return rollback(undefined);
+        const lotResult =
+          lotUuid || lotId
+            ? await client.query(
+                `SELECT id, lot_id, section_id, section_uuid, block_id, block_uuid, burial_use_status, area_type FROM lots
+            WHERE cemetery_id=$1 AND ${lotUuid ? "id=$2::uuid" : "lot_id=$2"} AND deleted_at IS NULL`,
+                [cemeteryId, lotUuid || lotId],
+              )
+            : {
+                rows: [
+                  {
+                    id: null,
+                    lot_id: null,
+                    section_id: null,
+                    section_uuid: null,
+                    block_id: null,
+                    block_uuid: null,
+                  },
+                ],
+              };
+        if (!lotResult.rows.length) return rollback({ invalid: "lot_not_found" });
+        if (lotResult.rows.length > 1)
+          throw new BadRequestError(
+            "This lot number occurs in more than one section. Reload and select the section-specific lot.",
+          );
+        const lot = lotResult.rows[0];
+        selectedLotLabel = [lot.section_id, lot.lot_id].filter(Boolean).join("-");
+        if (lot.burial_use_status === "non_burial")
+          throw new ConflictError(
+            `Lot ${[lot.section_id, lot.lot_id].filter(Boolean).join("-")} cannot contain gravesites or markers.`,
+          );
+        const result = await client.query(
+          `UPDATE gravesites SET lot_uuid=$3::uuid, lot_id=$4, section_id=COALESCE($5::text, section_id),
            section_uuid=CASE WHEN $3::uuid IS NULL THEN section_uuid ELSE $6::uuid END,
            block_id=CASE WHEN $3::uuid IS NULL THEN block_id ELSE $7::text END,
            block_uuid=CASE WHEN $3::uuid IS NULL THEN block_uuid ELSE $8::uuid END, updated_at=now()
          WHERE cemetery_id=$1 AND gravesite_id=$2 AND deleted_at IS NULL RETURNING gravesite_id, lot_id, section_id`,
-        [cemeteryId, gravesiteId, lot.id, lot.lot_id, lot.section_id, lot.section_uuid, lot.block_id, lot.block_uuid],
-      );
-      if (!result.rowCount) return rollback(undefined);
-      return { id: gravesiteId, lotId: result.rows[0].lot_id ?? "", areaType: lot.area_type ?? "lot", section: result.rows[0].section_id ?? "" };
-    });
+          [
+            cemeteryId,
+            gravesiteId,
+            lot.id,
+            lot.lot_id,
+            lot.section_id,
+            lot.section_uuid,
+            lot.block_id,
+            lot.block_uuid,
+          ],
+        );
+        if (!result.rowCount) return rollback(undefined);
+        return {
+          id: gravesiteId,
+          lotId: result.rows[0].lot_id ?? "",
+          areaType: lot.area_type ?? "lot",
+          section: result.rows[0].section_id ?? "",
+        };
+      },
+    );
   } catch (error) {
     if (error.code === "23514" && error.where?.includes("enforce_lot_gravesite_limit")) {
-      throw new ConflictError(`Lot ${selectedLotLabel} already has the maximum of five active gravesites. Review its existing assignments before adding another.`);
+      throw new ConflictError(
+        `Lot ${selectedLotLabel} already has the maximum of five active gravesites. Review its existing assignments before adding another.`,
+      );
     }
-    if (error.code === "23514" && error.where?.includes("enforce_lot_burial_use_restrictions")) throw new ConflictError(error.message);
+    if (error.code === "23514" && error.where?.includes("enforce_lot_burial_use_restrictions"))
+      throw new ConflictError(error.message);
     throw error;
   }
 }
 
-export async function softDeleteGraveSpace(pool, cemeteryId, gravesiteId, { actorUser, reason } = {}) {
+export async function softDeleteGraveSpace(
+  pool,
+  cemeteryId,
+  gravesiteId,
+  { actorUser, reason } = {},
+) {
   return withAuditContext(pool, { actorUser, reason }, async (client, rollback) => {
     const existing = await selectGraveMutationState(client, cemeteryId, gravesiteId);
     if (!existing) {
@@ -237,7 +371,6 @@ export async function softDeleteGraveSpace(pool, cemeteryId, gravesiteId, { acto
     }
 
     if (existing.deleted_at) {
-
       return {
         graveSpaceId: existing.gravesite_id,
         cemeteryId: existing.cemetery_id,
@@ -275,7 +408,6 @@ export async function softDeleteGraveSpace(pool, cemeteryId, gravesiteId, { acto
       auditEventId,
       alreadyDeleted: false,
     };
-
   });
 }
 
@@ -287,7 +419,6 @@ export async function restoreGraveSpace(pool, cemeteryId, gravesiteId, { actorUs
     }
 
     if (!existing.deleted_at) {
-
       return {
         graveSpaceId: existing.gravesite_id,
         cemeteryId: existing.cemetery_id,
@@ -325,6 +456,5 @@ export async function restoreGraveSpace(pool, cemeteryId, gravesiteId, { actorUs
       auditEventId,
       alreadyActive: false,
     };
-
   });
 }

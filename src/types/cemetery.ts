@@ -83,6 +83,8 @@ export type SaveGraveSpaceInput = {
 };
 
 export type CreateGraveSpaceInput = {
+  operationId: string;
+  createMonument?: boolean;
   status: GraveStatus;
   cost: string;
   latitude: number;

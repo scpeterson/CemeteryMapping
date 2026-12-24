@@ -10,6 +10,7 @@ export default defineConfig({
     "map-layer-errors.spec.ts",
     "map-worker.spec.ts",
     "map-controls.spec.ts",
+    "gravesite-creation.spec.ts",
     "stable-scoped-collections.spec.ts",
     "section-cemetery-scope.spec.ts",
     "scoped-local-search.spec.ts",

@@ -1,13 +1,45 @@
-import { createGravesiteHeadstone, createHeadstoneRelationship, createHeadstoneGravesiteRelationship, deleteHeadstoneRelationship, deleteHeadstoneGravesiteRelationship, fetchHeadstone, updateHeadstone, updateHeadstoneRelationship, updateHeadstoneGravesiteRelationship } from "../api/cemeteryApi";
+import {
+  createGravesiteHeadstone,
+  createHeadstoneRelationship,
+  createHeadstoneGravesiteRelationship,
+  deleteHeadstoneRelationship,
+  deleteHeadstoneGravesiteRelationship,
+  fetchHeadstone,
+  updateHeadstone,
+  updateHeadstoneRelationship,
+  updateHeadstoneGravesiteRelationship,
+} from "../api/cemeteryApi";
 import { graveSelectionKey } from "../lib/format";
-import { appendHeadstoneSummary, replaceHeadstoneInGrave, replaceHeadstoneSummary } from "./recordMutationState";
-import type { GraveSpace, Headstone, HeadstoneSummary, SaveHeadstoneInput, SaveHeadstoneGravesiteRelationshipInput, SaveHeadstoneCreateInput, SaveHeadstoneRelationshipInput } from "../types";
+import {
+  appendHeadstoneSummary,
+  replaceHeadstoneInGrave,
+  replaceHeadstoneSummary,
+} from "./recordMutationState";
+import type {
+  GraveSpace,
+  Headstone,
+  HeadstoneSummary,
+  SaveHeadstoneInput,
+  SaveHeadstoneGravesiteRelationshipInput,
+  SaveHeadstoneCreateInput,
+  SaveHeadstoneRelationshipInput,
+} from "../types";
 import type { RecordMutationContext } from "./recordMutationContext";
 
-function headstoneSummaryFromCreate(saved: Headstone, grave: GraveSpace, input: SaveHeadstoneCreateInput): HeadstoneSummary | undefined {
+export function headstoneSummaryFromCreate(
+  saved: Headstone,
+  grave: GraveSpace,
+  input: Pick<SaveHeadstoneCreateInput, "latitude" | "longitude">,
+): HeadstoneSummary | undefined {
   const latitude = Number(input.latitude);
   const longitude = Number(input.longitude);
-  if (!input.latitude.trim() || !input.longitude.trim() || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return undefined;
+  if (
+    !input.latitude.trim() ||
+    !input.longitude.trim() ||
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude)
+  )
+    return undefined;
 
   return {
     id: saved.id,
@@ -29,7 +61,12 @@ function headstoneSummaryFromCreate(saved: Headstone, grave: GraveSpace, input: 
   };
 }
 
-export function createMarkerMutations({ setData, setSelectedGraveDetails, setSelectedHeadstoneDetails, refreshDetails }: RecordMutationContext) {
+export function createMarkerMutations({
+  setData,
+  setSelectedGraveDetails,
+  setSelectedHeadstoneDetails,
+  refreshDetails,
+}: RecordMutationContext) {
   const saveHeadstone = async (id: string, headstone: SaveHeadstoneInput): Promise<Headstone> => {
     const saved = await updateHeadstone(id, headstone);
     setSelectedGraveDetails((current) => replaceHeadstoneInGrave(current, saved));
@@ -41,7 +78,10 @@ export function createMarkerMutations({ setData, setSelectedGraveDetails, setSel
     return saved;
   };
 
-  const createHeadstoneForGrave = async (grave: GraveSpace, headstone: SaveHeadstoneCreateInput): Promise<Headstone> => {
+  const createHeadstoneForGrave = async (
+    grave: GraveSpace,
+    headstone: SaveHeadstoneCreateInput,
+  ): Promise<Headstone> => {
     const saved = await createGravesiteHeadstone(grave.cemeteryId, grave.id, headstone);
     const summary = headstoneSummaryFromCreate(saved, grave, headstone);
     setSelectedGraveDetails((current) =>
@@ -65,42 +105,75 @@ export function createMarkerMutations({ setData, setSelectedGraveDetails, setSel
       current
         ? {
             ...current,
-            headstones: current.headstones.map((candidate) => (candidate.id === refreshed.id ? refreshed : candidate)),
+            headstones: current.headstones.map((candidate) =>
+              candidate.id === refreshed.id ? refreshed : candidate,
+            ),
           }
         : current,
     );
     return refreshed;
   };
 
-  const saveHeadstoneRelationship = async (headstoneId: string, relationship: SaveHeadstoneRelationshipInput) => {
+  const saveHeadstoneRelationship = async (
+    headstoneId: string,
+    relationship: SaveHeadstoneRelationshipInput,
+  ) => {
     await createHeadstoneRelationship(headstoneId, relationship);
     return refreshHeadstoneDetails(headstoneId);
   };
 
-  const updateSavedHeadstoneRelationship = async (headstoneId: string, relationshipId: string, relationship: SaveHeadstoneRelationshipInput) => {
+  const updateSavedHeadstoneRelationship = async (
+    headstoneId: string,
+    relationshipId: string,
+    relationship: SaveHeadstoneRelationshipInput,
+  ) => {
     await updateHeadstoneRelationship(relationshipId, relationship);
     return refreshHeadstoneDetails(headstoneId);
   };
 
-  const deleteSavedHeadstoneRelationship = async (headstoneId: string, relationshipId: string, reason?: string) => {
+  const deleteSavedHeadstoneRelationship = async (
+    headstoneId: string,
+    relationshipId: string,
+    reason?: string,
+  ) => {
     await deleteHeadstoneRelationship(relationshipId, reason);
     await refreshHeadstoneDetails(headstoneId);
   };
 
-  const saveHeadstoneGravesiteRelationship = async (headstoneId: string, relationship: SaveHeadstoneGravesiteRelationshipInput) => {
+  const saveHeadstoneGravesiteRelationship = async (
+    headstoneId: string,
+    relationship: SaveHeadstoneGravesiteRelationshipInput,
+  ) => {
     await createHeadstoneGravesiteRelationship(headstoneId, relationship);
     return refreshHeadstoneDetails(headstoneId);
   };
 
-  const updateSavedHeadstoneGravesiteRelationship = async (headstoneId: string, relationshipId: string, relationship: SaveHeadstoneGravesiteRelationshipInput) => {
+  const updateSavedHeadstoneGravesiteRelationship = async (
+    headstoneId: string,
+    relationshipId: string,
+    relationship: SaveHeadstoneGravesiteRelationshipInput,
+  ) => {
     await updateHeadstoneGravesiteRelationship(relationshipId, relationship);
     return refreshHeadstoneDetails(headstoneId);
   };
 
-  const deleteSavedHeadstoneGravesiteRelationship = async (headstoneId: string, relationshipId: string, reason?: string) => {
+  const deleteSavedHeadstoneGravesiteRelationship = async (
+    headstoneId: string,
+    relationshipId: string,
+    reason?: string,
+  ) => {
     await deleteHeadstoneGravesiteRelationship(relationshipId, reason);
     await refreshHeadstoneDetails(headstoneId);
   };
 
-  return { saveHeadstone, createHeadstoneForGrave, saveHeadstoneRelationship, updateSavedHeadstoneRelationship, deleteSavedHeadstoneRelationship, saveHeadstoneGravesiteRelationship, updateSavedHeadstoneGravesiteRelationship, deleteSavedHeadstoneGravesiteRelationship };
+  return {
+    saveHeadstone,
+    createHeadstoneForGrave,
+    saveHeadstoneRelationship,
+    updateSavedHeadstoneRelationship,
+    deleteSavedHeadstoneRelationship,
+    saveHeadstoneGravesiteRelationship,
+    updateSavedHeadstoneGravesiteRelationship,
+    deleteSavedHeadstoneGravesiteRelationship,
+  };
 }

@@ -5,6 +5,7 @@ import type {
   GraveSpaceSummary,
   HeadstoneSummary,
 } from "../types";
+import { headstoneSummaryFromCreate } from "../hooks/markerMutations";
 import { Modal } from "./ui/Modal";
 
 export default function CreateGraveSpaceForm({
@@ -39,13 +40,10 @@ export default function CreateGraveSpaceForm({
   point?: { latitude: number; longitude: number };
   onPickPoint: () => void;
   onCancel: () => void;
-  onSaved: (
-    grave: GraveSpace,
-    monumentChoice: string,
-    coordinates: { latitude: number; longitude: number },
-  ) => Promise<void> | void;
+  onSaved: (grave: GraveSpace, newMarker?: HeadstoneSummary) => void;
   onSave: (cemeteryId: string, input: CreateGraveSpaceInput) => Promise<GraveSpace>;
 }) {
+  const [operationId] = useState(() => crypto.randomUUID());
   const [form, setForm] = useState({ status: "unknown", cost: "" });
   const hasExistingMonument = Boolean(monumentChoice && monumentChoice !== "__new__");
   const restrictedGraves = useMemo(() => {
@@ -93,6 +91,7 @@ export default function CreateGraveSpaceForm({
   }, [cemeteryId, point, hasExistingMonument]);
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     const latitude = Number(coordinates.latitude);
     const longitude = Number(coordinates.longitude);
     if (hasExistingMonument && !selectedMonument) {
@@ -118,13 +117,27 @@ export default function CreateGraveSpaceForm({
     try {
       const saved = await onSave(cemeteryId, {
         ...form,
+        operationId,
+        ...(monumentChoice === "__new__" ? { createMonument: true } : {}),
         status: form.status as CreateGraveSpaceInput["status"],
         latitude: hasExistingMonument ? 0 : latitude,
         longitude: hasExistingMonument ? 0 : longitude,
         anchorMode: monumentChoice ? "monument" : "gravesite",
         ...(hasExistingMonument ? { monumentId: monumentChoice } : {}),
       });
-      await onSaved(saved, monumentChoice, { latitude, longitude });
+      const marker = saved.headstones?.[0];
+      if (monumentChoice && (!marker || (hasExistingMonument && marker.id !== monumentChoice))) {
+        setError(
+          "Could not confirm the monument link. Retry this save before starting another gravesite.",
+        );
+        return;
+      }
+      onSaved(
+        saved,
+        monumentChoice === "__new__" && marker
+          ? headstoneSummaryFromCreate(marker, saved, coordinates)
+          : undefined,
+      );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to create gravesite.");
     } finally {
@@ -136,7 +149,9 @@ export default function CreateGraveSpaceForm({
       open={!isPickingMonument && !isPickingPoint}
       className="create-gravesite-modal"
       label="Add gravesite"
-      onClose={onCancel}
+      onClose={() => {
+        if (!saving) onCancel();
+      }}
     >
       <header className="create-gravesite-header">
         <div>
@@ -148,12 +163,17 @@ export default function CreateGraveSpaceForm({
           type="button"
           className="ui-button ui-button--secondary"
           onClick={onCancel}
+          disabled={saving}
           aria-label="Close"
         >
           Close
         </button>
       </header>
-      <form className="create-gravesite-form" onSubmit={(event) => void submit(event)}>
+      <form
+        inert={saving}
+        className="create-gravesite-form"
+        onSubmit={(event) => void submit(event)}
+      >
         {canChooseCemetery ? (
           <label>
             Cemetery

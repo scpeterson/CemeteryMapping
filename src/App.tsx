@@ -14,7 +14,7 @@ import { DetailPanel } from "./components/DetailPanel";
 import { SearchPanel } from "./components/SearchPanel";
 import { graveSelectionKey, lotSelectionKey } from "./lib/format";
 import { useSelectedRecordDetails } from "./hooks/useSelectedRecordDetails";
-import { createGraveSpace, createHeadstoneGravesiteRelationship } from "./api/cemeteryApi";
+import { createGraveSpace } from "./api/cemeteryApi";
 import { Modal } from "./components/ui/Modal";
 import { useRecordMutations } from "./hooks/useRecordMutations";
 import type {
@@ -23,7 +23,6 @@ import type {
   GraveSpaceSummary,
   GraveStatus,
   HeadstoneSummary,
-  SaveHeadstoneCreateInput,
 } from "./types";
 
 const CreateGraveSpaceForm = lazyModule(() => import("./components/CreateGraveSpaceForm"));
@@ -516,54 +515,30 @@ export default function App() {
               }}
               onCancel={closeGravesiteForm}
               onSave={createGraveSpace}
-              onSaved={async (grave, monumentChoice, coordinates) => {
-                setData((current) => ({ ...current, graves: [...current.graves, grave] }));
-                if (monumentChoice && monumentChoice !== "__new__") {
-                  await createHeadstoneGravesiteRelationship(monumentChoice, {
-                    gravesiteId: grave.uuid ?? grave.id,
-                    relationshipType: "primary",
-                    notes: "Associated during gravesite creation.",
-                  });
-                }
-                if (monumentChoice === "__new__") {
-                  const option = (code: string, values: { code: string; id: string }[]) =>
-                    values.find((value) => value.code === code)?.id ?? values[0]?.id ?? "";
-                  const createdMonument: SaveHeadstoneCreateInput = {
-                    headstoneId: "",
-                    graveSpaceId: grave.id,
-                    relationshipType: "primary",
-                    relationshipNotes: "Created during gravesite creation.",
-                    markerTypeId: option("upright", headstoneLookups.markerTypes),
-                    markerScopeId: option("unknown", headstoneLookups.markerScopes),
-                    materialId: option("unknown", headstoneLookups.materials),
-                    conditionId: option("unknown", headstoneLookups.conditions),
-                    vaseTypeId: "",
-                    vaseMaterialId: "",
-                    vasePlacementId: "",
-                    vaseNotes: "",
-                    conditionNotes: "",
-                    inscription: "",
-                    inscriptionStatus: "not_recorded",
-                    designNotes: "",
-                    photoUrl: "",
-                    lastInspectedAt: "",
-                    dataConfidence: "unknown",
-                    reviewStatus: "needs_review",
-                    reviewNotes: "",
-                    sourceConflict: false,
-                    nhgInclusion: "not_checked",
-                    provenanceVerificationSource: "manual_review",
-                    provenanceVerifiedAt: "",
-                    applyNhgInclusionToBurials: false,
-                    latitude: coordinates.latitude.toString(),
-                    longitude: coordinates.longitude.toString(),
-                    reason: "Create monument with gravesite",
-                  };
-                  await createHeadstoneForGrave(grave, createdMonument);
-                }
-                setSelectedGrave(grave);
-                setIsCreatingGravesite(false);
-                setPickedMarkerPoint(undefined);
+              onSaved={(grave, newMarker) => {
+                setData((current) => {
+                  const key = graveSelectionKey(grave);
+                  const graves = [
+                    ...current.graves.filter((item) => graveSelectionKey(item) !== key),
+                    grave,
+                  ];
+                  let headstones = current.headstones;
+                  if (newMarker) {
+                    headstones = [
+                      ...headstones.filter((item) => item.id !== newMarker.id),
+                      newMarker,
+                    ];
+                  } else if (gravesiteMonumentChoice) {
+                    headstones = headstones.map((item) =>
+                      item.id === gravesiteMonumentChoice && item.gravesiteId === null
+                        ? { ...item, gravesiteId: grave.id, graveKey: key }
+                        : item,
+                    );
+                  }
+                  return { ...current, graves, headstones };
+                });
+                closeGravesiteForm();
+                selectGrave(grave);
               }}
             />
           ) : null}
