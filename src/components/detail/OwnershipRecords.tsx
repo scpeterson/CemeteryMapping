@@ -6,7 +6,7 @@ import { useDraftState } from "../../hooks/useDraftState";
 import { type SubmitEvent, Suspense, useState } from "react";
 import type { DeedOwnershipReview } from "./DeedOwnershipAssist";
 const DeedOwnershipAssist = lazyModule(() => import("./DeedOwnershipAssist"));
-import { Pencil, Trash2 } from "lucide-react";
+import { Landmark, Pencil, Trash2 } from "lucide-react";
 import { fetchOwnershipEditor, fetchDeedRegistrySuggestions } from "../../api/cemeteryApi";
 import { formatGraveLabel } from "../../lib/format";
 import type {
@@ -20,6 +20,87 @@ import type {
   SaveOwnershipEventInput,
   UpdateOwnerInput,
 } from "../../types";
+
+export default function OwnershipRecords({
+  grave,
+  ownersById,
+  cemeteryGraves,
+  canUpdateGravesites,
+  canManageLotAssignment,
+  onUpdateOwner,
+  onRemoveOwnershipConnection,
+  onSaveOwnershipEvent,
+}: {
+  grave: GraveSpace;
+  ownersById: Map<string, Owner>;
+  cemeteryGraves: GraveSpaceSummary[];
+  canUpdateGravesites: boolean;
+  canManageLotAssignment: boolean;
+  onUpdateOwner: (partyId: string, eventId: string, owner: UpdateOwnerInput) => Promise<void>;
+  onRemoveOwnershipConnection: (rightId: string) => Promise<void>;
+  onSaveOwnershipEvent: (event: SaveOwnershipEventInput) => Promise<void>;
+}) {
+  return (
+    <section className="detail-section">
+      <div className="section-title">
+        <Landmark size={17} aria-hidden="true" />
+        <h3>Current Owner</h3>
+      </div>
+      <div className="owner-list">
+        {grave.currentOwnerIds.length ? (
+          grave.currentOwnerIds.map((id, index) => {
+            const owner = ownersById.get(id);
+            const isFirstOwnerForRight = owner?.ownershipEventRightId
+              ? grave.currentOwnerIds.findIndex(
+                  (candidateId) =>
+                    ownersById.get(candidateId)?.ownershipEventRightId ===
+                    owner.ownershipEventRightId,
+                ) === index
+              : false;
+            return owner ? (
+              <OwnerRecord
+                key={id}
+                owner={owner}
+                hasDeedDocument={grave.hasDeedDocument}
+                canUpdate={canUpdateGravesites}
+                canRemove={canManageLotAssignment && isFirstOwnerForRight}
+                onSave={onUpdateOwner}
+                onRemove={onRemoveOwnershipConnection}
+              />
+            ) : null;
+          })
+        ) : (
+          <p className="muted">No current ownership is recorded.</p>
+        )}
+      </div>
+      {canManageLotAssignment
+        ? [
+            ...new Set(
+              grave.currentOwnerIds.flatMap((id) => {
+                const eventId = ownersById.get(id)?.ownershipEventId;
+                return eventId ? [eventId] : [];
+              }),
+            ),
+          ].map((eventId) => (
+            <EditOwnershipRecord
+              key={`${grave.id}:${eventId}`}
+              eventId={eventId}
+              grave={grave}
+              cemeteryGraves={cemeteryGraves}
+              onSave={onSaveOwnershipEvent}
+            />
+          ))
+        : null}
+      {canUpdateGravesites ? (
+        <OwnershipEventForm
+          grave={grave}
+          cemeteryGraves={cemeteryGraves}
+          onSave={onSaveOwnershipEvent}
+        />
+      ) : null}
+    </section>
+  );
+}
 
 const ownershipEventOptions: { value: OwnershipEventType; label: string }[] = [
   { value: "deed", label: "Deed (new or historical)" },
@@ -241,7 +322,7 @@ function OwnershipPartyFields({
   );
 }
 
-export function OwnershipEventForm({
+function OwnershipEventForm({
   grave,
   cemeteryGraves,
   onSave,
@@ -773,7 +854,7 @@ function ownerEditForm(owner: Owner): UpdateOwnerInput {
   };
 }
 
-export function OwnerRecord({
+function OwnerRecord({
   owner,
   hasDeedDocument,
   canUpdate,
@@ -1028,7 +1109,7 @@ export function OwnerRecord({
   );
 }
 
-export function EditOwnershipRecord({
+function EditOwnershipRecord({
   eventId,
   grave,
   cemeteryGraves,

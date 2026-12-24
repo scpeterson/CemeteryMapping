@@ -35,12 +35,12 @@ import { GraveSpaceRecord } from "./GraveSpaceRecord";
 import { HeadstoneRecord } from "./HeadstoneRecord";
 import { MaintenanceRecordForm, MaintenanceRecordList } from "./MaintenanceRecords";
 import { NorthHillsEvidenceList } from "./NorthHillsEvidenceList";
-import { EditOwnershipRecord, OwnerRecord, OwnershipEventForm } from "./OwnershipRecords";
 import { PickedMarkerPoint } from "./detailTypes";
 
 const ownerName = (ownersById: Map<string, Owner>, ownerId: string) =>
   ownersById.get(ownerId)?.displayName ?? "Unknown owner";
 
+const OwnershipRecords = lazyModule(() => import("./OwnershipRecords"));
 const GraveExceptions = lazyModule(() => import("./GraveExceptions"));
 const CreateHeadstoneForm = lazyModule(() =>
   import("./CreateHeadstoneForm").then((module) => ({ default: module.CreateHeadstoneForm })),
@@ -286,64 +286,18 @@ export function GraveDetailPanel({
             {activeTab === "people" ? (
               <>
                 {canViewOwnership ? (
-                  <section className="detail-section">
-                    <div className="section-title">
-                      <Landmark size={17} aria-hidden="true" />
-                      <h3>Current Owner</h3>
-                    </div>
-                    <div className="owner-list">
-                      {grave.currentOwnerIds.length ? (
-                        grave.currentOwnerIds.map((id, index) => {
-                          const owner = ownersById.get(id);
-                          const isFirstOwnerForRight = owner?.ownershipEventRightId
-                            ? grave.currentOwnerIds.findIndex(
-                                (candidateId) =>
-                                  ownersById.get(candidateId)?.ownershipEventRightId ===
-                                  owner.ownershipEventRightId,
-                              ) === index
-                            : false;
-                          return owner ? (
-                            <OwnerRecord
-                              key={id}
-                              owner={owner}
-                              hasDeedDocument={grave.hasDeedDocument}
-                              canUpdate={canUpdateGravesites}
-                              canRemove={canManageLotAssignment && isFirstOwnerForRight}
-                              onSave={onUpdateOwner}
-                              onRemove={onRemoveOwnershipConnection}
-                            />
-                          ) : null;
-                        })
-                      ) : (
-                        <p className="muted">No current ownership is recorded.</p>
-                      )}
-                    </div>
-                    {canManageLotAssignment
-                      ? [
-                          ...new Set(
-                            grave.currentOwnerIds.flatMap((id) => {
-                              const eventId = ownersById.get(id)?.ownershipEventId;
-                              return eventId ? [eventId] : [];
-                            }),
-                          ),
-                        ].map((eventId) => (
-                          <EditOwnershipRecord
-                            key={`${grave.id}:${eventId}`}
-                            eventId={eventId}
-                            grave={grave}
-                            cemeteryGraves={cemeteryGraves}
-                            onSave={onSaveOwnershipEvent}
-                          />
-                        ))
-                      : null}
-                    {canUpdateGravesites ? (
-                      <OwnershipEventForm
-                        grave={grave}
-                        cemeteryGraves={cemeteryGraves}
-                        onSave={onSaveOwnershipEvent}
-                      />
-                    ) : null}
-                  </section>
+                  <Suspense fallback={<p role="status">Loading ownership records…</p>}>
+                    <OwnershipRecords
+                      grave={grave}
+                      ownersById={ownersById}
+                      cemeteryGraves={cemeteryGraves}
+                      canUpdateGravesites={canUpdateGravesites}
+                      canManageLotAssignment={canManageLotAssignment}
+                      onUpdateOwner={onUpdateOwner}
+                      onRemoveOwnershipConnection={onRemoveOwnershipConnection}
+                      onSaveOwnershipEvent={onSaveOwnershipEvent}
+                    />
+                  </Suspense>
                 ) : null}
 
                 {grave.uuid && (canViewOwnership || grave.canManageExceptions) && (
