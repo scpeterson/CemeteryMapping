@@ -2,11 +2,18 @@ import { Button } from "../ui/Button";
 import { TextField } from "../ui/TextField";
 import { useDraftState } from "../../hooks/useDraftState";
 import { Pencil } from "lucide-react";
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useMemo, useState } from "react";
 import { ApiError } from "../../api/apiClient";
 import { fetchGraveSpace } from "../../api/cemeteryApi";
 import { formatGraveLabel } from "../../lib/format";
-import type { CemeteryLot, GraveSpace, GraveStatus, SaveGraveSpaceInput } from "../../types";
+import { inferredLotForGrave } from "./lotInference";
+import type {
+  HeadstoneSummary,
+  CemeteryLot,
+  GraveSpace,
+  GraveStatus,
+  SaveGraveSpaceInput,
+} from "../../types";
 
 const lotKey = (lot: CemeteryLot) => lot.uuid ?? JSON.stringify([lot.section, lot.id]);
 
@@ -33,10 +40,10 @@ function blankGraveSpaceForm(grave: GraveSpace): SaveGraveSpaceInput {
   };
 }
 
-export function GraveSpaceRecord({
+export default function GraveSpaceRecord({
   grave,
   lots,
-  inferredLot,
+  headstones,
   canUpdate,
   canManageLot,
   onSave,
@@ -44,12 +51,16 @@ export function GraveSpaceRecord({
 }: {
   grave: GraveSpace;
   lots: CemeteryLot[];
-  inferredLot?: { lot: CemeteryLot; source: string; confidence: "high" | "review" };
+  headstones: HeadstoneSummary[];
   canUpdate: boolean;
   canManageLot: boolean;
   onSave: (graveSpace: SaveGraveSpaceInput) => Promise<GraveSpace>;
   onUpdateLot: (lotId: string, lotUuid?: string) => Promise<void>;
 }) {
+  const inferredLot = useMemo(
+    () => inferredLotForGrave(grave, lots, headstones),
+    [grave, lots, headstones],
+  );
   const [hasConflict, setHasConflict] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useDraftState<SaveGraveSpaceInput>(() => blankGraveSpaceForm(grave));

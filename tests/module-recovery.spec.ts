@@ -234,3 +234,155 @@ test("a failed ownership download offers recovery alongside burials and the time
   await page.getByRole("button", { name: "Add burial" }).click();
   await expect(page.getByRole("region", { name: "Add burial" })).toBeVisible();
 });
+
+const locationModule = built
+  ? "**/assets/GraveSpaceRecord-*.js"
+  : "**/src/components/detail/GraveSpaceRecord.tsx*";
+const addBurialModule = built
+  ? "**/assets/CreateBurialForm-*.js"
+  : "**/src/components/detail/CreateBurialForm.tsx*";
+
+test("gravesite editors download independently on first use and reuse their modules", async ({
+  page,
+}) => {
+  await fixture(page);
+  const requests = { location: 0, burial: 0 };
+  await page.route(locationModule, (route) => {
+    requests.location++;
+    return route.continue();
+  });
+  await page.route(addBurialModule, (route) => {
+    requests.burial++;
+    return route.continue();
+  });
+  await page.goto("/");
+  await select(page, "A-TEST");
+  const location = page.getByRole("tab", { name: "Location and geometry" });
+  const people = page.getByRole("tab", { name: "People and ownership" });
+  await expect(location).toBeVisible();
+  expect(requests).toEqual({ location: 0, burial: 0 });
+  for (const visit of [0, 1]) {
+    await location.click();
+    await expect(page.getByRole("button", { name: /Edit gravesite/ })).toBeVisible();
+    await people.click();
+    await expect(page.getByRole("heading", { name: "Current Owner" })).toBeVisible();
+    const add = page.getByRole("button", { name: "Add burial", exact: true });
+    await expect(add).toBeVisible();
+    expect(requests).toEqual({ location: 1, burial: visit });
+    await add.click();
+    const form = page.getByRole("region", { name: "Add burial" });
+    await expect(form.getByLabel("First name", { exact: true })).toBeVisible();
+    await form.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(form).toHaveCount(0);
+    expect(requests).toEqual({ location: 1, burial: 1 });
+  }
+});
+
+test("readers see gravesite location and existing burials without downloading Add Burial", async ({
+  page,
+}) => {
+  await overviewFixture(page);
+  await page.route("**/api/me", (route) =>
+    route.fulfill({ json: { role: "reader", assignedCemeteryIds: [cemeteryId], permissions: {} } }),
+  );
+  let requests = 0;
+  await page.route(addBurialModule, (route) => {
+    requests++;
+    return route.continue();
+  });
+  await page.goto("/");
+  await select(page, "A-TEST");
+  await page.getByRole("tab", { name: "Location and geometry" }).click();
+  await expect(page.locator(".grave-record-header")).toContainText("A-TEST");
+  await expect(page.getByRole("button", { name: /Edit gravesite/ })).toHaveCount(0);
+  await page.getByRole("tab", { name: "People and ownership" }).click();
+  await expect(page.locator(".burial-list")).toContainText("Alice Example");
+  await expect(page.getByRole("button", { name: "Add burial" })).toHaveCount(0);
+  expect(requests).toBe(0);
+});
+
+test("a delayed gravesite editor follows the current selection and leaves geometry visible", async ({
+  page,
+}) => {
+  await fixture(page);
+  await page.goto("/");
+  await select(page, "A-TEST");
+  const release = Promise.withResolvers<void>();
+  await page.route(locationModule, async (route) => {
+    await release.promise;
+    await route.continue();
+  });
+  const location = page.getByRole("tab", { name: "Location and geometry" });
+  try {
+    await location.click();
+    await expect(page.getByText("Loading gravesite record…")).toBeVisible();
+    await expect(page.locator(".geometry-metadata")).toBeVisible();
+    await select(page, "B-TEST");
+    await location.click();
+  } finally {
+    release.resolve();
+  }
+  await page.getByRole("button", { name: /Edit gravesite/ }).click();
+  await expect(page.locator(".grave-form").getByLabel("Name", { exact: true })).toHaveValue(
+    "B-TEST",
+  );
+});
+
+test("a failed gravesite editor download leaves geometry and People available", async ({
+  page,
+}) => {
+  await fixture(page);
+  await page.goto("/");
+  await select(page, "A-TEST");
+  await page.route(locationModule, (route) => route.abort());
+  await page.getByRole("tab", { name: "Location and geometry" }).click();
+  await expect(page.getByRole("complementary", { name: "Download recovery" })).toBeVisible();
+  await expect(page.locator(".geometry-metadata")).toBeVisible();
+  await page.getByRole("button", { name: "Minimize" }).click();
+  await page.getByRole("tab", { name: "People and ownership" }).click();
+  await expect(page.getByRole("button", { name: "Add burial" })).toBeEnabled();
+});
+
+test("a failed Add Burial download leaves existing burials and ownership available", async ({
+  page,
+}) => {
+  await overviewFixture(page);
+  await page.goto("/");
+  await select(page, "A-TEST");
+  await page.route(addBurialModule, (route) => route.abort());
+  await page.getByRole("tab", { name: "People and ownership" }).click();
+  await expect(page.getByRole("heading", { name: "Current Owner" })).toBeVisible();
+  await expect(page.locator(".burial-list")).toContainText("Alice Example");
+  await page.getByRole("button", { name: "Add burial", exact: true }).click();
+  await expect(page.getByRole("complementary", { name: "Download recovery" })).toBeVisible();
+  await expect(page.locator(".burial-list")).toContainText("Alice Example");
+  await expect(page.locator(".owner-list")).toContainText("Owner A-TEST");
+  await expect(page.getByRole("region", { name: "Add burial" })).toHaveCount(0);
+});
+
+test("a slow Add Burial download can be cancelled and reopened", async ({ page }) => {
+  await fixture(page);
+  await page.goto("/");
+  await select(page, "A-TEST");
+  await page.getByRole("tab", { name: "People and ownership" }).click();
+  // The ownership section above the button can move it during an iPhone tap.
+  await expect(page.getByRole("heading", { name: "Current Owner" })).toBeVisible();
+  const release = Promise.withResolvers<void>();
+  await page.route(addBurialModule, async (route) => {
+    await release.promise;
+    await route.continue();
+  });
+  const add = page.getByRole("button", { name: "Add burial", exact: true });
+  const form = page.getByRole("region", { name: "Add burial" });
+  try {
+    await add.click();
+    await expect(page.getByText("Loading burial form…")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(add).toBeVisible();
+    await expect(form).toHaveCount(0);
+  } finally {
+    release.resolve();
+  }
+  await add.click();
+  await expect(form.getByLabel("First name", { exact: true })).toBeVisible();
+});
