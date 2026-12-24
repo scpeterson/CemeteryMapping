@@ -1,50 +1,106 @@
-import type { CemeteryData, GraveSpaceSummary, GraveStatus, MonumentSearchMatch, LotSearchMatch, SearchMatch } from "../types";
-import { formatGraveLabel, graveSelectionKey, lotSelectionKey, normalize, statusLabels } from "./format";
+import type {
+  CemeteryData,
+  CemeteryLot,
+  GraveSpaceSummary,
+  GraveStatus,
+  HeadstoneSummary,
+  MonumentSearchMatch,
+  LotSearchMatch,
+  SearchMatch,
+} from "../types";
+import {
+  formatGraveLabel,
+  graveSelectionKey,
+  lotSelectionKey,
+  normalize,
+  statusLabels,
+} from "./format";
 
-const addReason = (reasons: string[], label: string, value: string | undefined, query: string) => {
-  if (!value) return;
-  if (normalize(value).includes(query)) reasons.push(`${label}: ${value}`);
-};
-
-export function searchGraves(data: CemeteryData, query: string, statuses: Set<GraveStatus>): SearchMatch[] {
-  const cleaned = normalize(query);
-
-  return data.graves
-    .filter((grave) => statuses.has(grave.status))
-    .map((grave) => {
-      const reasons: string[] = [];
-
-      if (!cleaned) {
-        reasons.push(statusLabels[grave.status]);
-        return { grave, reasons };
-      }
-
-      addReason(reasons, "Grave", formatGraveLabel(grave), cleaned);
-      for (const alias of grave.labelAliases ?? []) addReason(reasons, "Former grave label", alias, cleaned);
-      addReason(reasons, "Status", statusLabels[grave.status], cleaned);
-
-      return { grave, reasons };
-    })
-    .filter((match) => match.reasons.length > 0)
-    .sort((a, b) => graveSelectionKey(a.grave).localeCompare(graveSelectionKey(b.grave)));
+// Scoped arrays are replaced on edits. Build each index on the first nonblank
+// query and let it go with its collection, without retaining past queries.
+function collectionIndex<T, Row>(build: (record: T) => Row) {
+  const cache = new WeakMap<T[], Row[]>();
+  return (records: T[]) => {
+    let rows = cache.get(records);
+    if (!rows) {
+      rows = records.map(build);
+      cache.set(records, rows);
+    }
+    return rows;
+  };
 }
 
-export function searchLots(data: CemeteryData, query: string): LotSearchMatch[] {
+const statusText = new Map(
+  Object.entries(statusLabels).map(([key, label]) => [key, normalize(label)]),
+);
+const graveIndex = collectionIndex((grave: GraveSpaceSummary) => {
+  const label = formatGraveLabel(grave);
+  return {
+    grave,
+    label,
+    text: normalize(label),
+    aliases: grave.labelAliases?.length
+      ? grave.labelAliases.map((alias) => ({ alias, text: normalize(alias) }))
+      : undefined,
+    status: statusText.get(grave.status),
+  };
+});
+
+const lotIndex = collectionIndex((lot: CemeteryLot) => {
+  const label = [lot.section, lot.block, lot.id]
+    .map((value) => value?.trim())
+    .filter(Boolean)
+    .join("-");
+  return { lot, label, text: normalize(label), name: normalize(lot.name) };
+});
+
+const monumentIndex = collectionIndex((headstone: HeadstoneSummary) => ({
+  headstone,
+  text: normalize(headstone.headstoneId),
+}));
+
+export function searchGraves(
+  { graves }: Pick<CemeteryData, "graves">,
+  query: string,
+  statuses: Set<GraveStatus>,
+): SearchMatch[] {
+  const cleaned = normalize(query);
+  const matches: SearchMatch[] = [];
+  if (!cleaned) {
+    for (const grave of graves) {
+      if (statuses.has(grave.status))
+        matches.push({ grave, reasons: [statusLabels[grave.status]] });
+    }
+  } else {
+    for (const { grave, label, text, aliases, status } of graveIndex(graves)) {
+      if (!statuses.has(grave.status)) continue;
+      const reasons: string[] = [];
+      if (text.includes(cleaned)) reasons.push(`Grave: ${label}`);
+      if (aliases) {
+        for (const entry of aliases) {
+          if (entry.text.includes(cleaned)) reasons.push(`Former grave label: ${entry.alias}`);
+        }
+      }
+      if (status?.includes(cleaned)) reasons.push(`Status: ${statusLabels[grave.status]}`);
+      if (reasons.length) matches.push({ grave, reasons });
+    }
+  }
+  return matches.sort((a, b) =>
+    graveSelectionKey(a.grave).localeCompare(graveSelectionKey(b.grave)),
+  );
+}
+
+export function searchLots({ lots }: Pick<CemeteryData, "lots">, query: string): LotSearchMatch[] {
   const cleaned = normalize(query);
   if (!cleaned) return [];
-
-  return data.lots
-    .map((lot) => {
-      const reasons: string[] = [];
-      const sectionLot = [lot.section, lot.block, lot.id].map((value) => value?.trim()).filter(Boolean).join("-");
-
-      addReason(reasons, "Lot", sectionLot, cleaned);
-      addReason(reasons, "Lot name", lot.name, cleaned);
-
-      return { lot, reasons };
-    })
-    .filter((match) => match.reasons.length > 0)
-    .sort((a, b) => lotSelectionKey(a.lot).localeCompare(lotSelectionKey(b.lot)));
+  const matches: LotSearchMatch[] = [];
+  for (const { lot, label, text, name } of lotIndex(lots)) {
+    const reasons: string[] = [];
+    if (text.includes(cleaned)) reasons.push(`Lot: ${label}`);
+    if (name.includes(cleaned)) reasons.push(`Lot name: ${lot.name}`);
+    if (reasons.length) matches.push({ lot, reasons });
+  }
+  return matches.sort((a, b) => lotSelectionKey(a.lot).localeCompare(lotSelectionKey(b.lot)));
 }
 
 export function indexSearchGraves(graves: GraveSpaceSummary[]) {
@@ -52,17 +108,26 @@ export function indexSearchGraves(graves: GraveSpaceSummary[]) {
 }
 
 export function searchMonuments(
-  data: CemeteryData, query: string, statuses: Set<GraveStatus>,
+  { headstones, graves }: Pick<CemeteryData, "headstones" | "graves">,
+  query: string,
+  statuses: Set<GraveStatus>,
   gravesByKey?: ReadonlyMap<string, GraveSpaceSummary>,
 ): MonumentSearchMatch[] {
   const cleaned = normalize(query);
   if (!cleaned) return [];
-  const index = gravesByKey ?? indexSearchGraves(data.graves);
-  return data.headstones.filter((headstone) => {
-    if (!normalize(headstone.headstoneId).includes(cleaned)) return false;
-    const grave = headstone.gravesiteId === null ? undefined
-      : index.get(graveSelectionKey({ cemeteryId: headstone.cemeteryId, id: headstone.gravesiteId }));
-    return statuses.has(grave?.status ?? "unknown");
-  }).map((headstone) => ({ headstone, reasons: [`Monument ID: ${headstone.headstoneId}`] }))
-    .sort((a, b) => a.headstone.headstoneId.localeCompare(b.headstone.headstoneId));
+  const index = gravesByKey ?? indexSearchGraves(graves);
+  const matches: MonumentSearchMatch[] = [];
+  for (const { headstone, text } of monumentIndex(headstones)) {
+    if (!text.includes(cleaned)) continue;
+    const grave =
+      headstone.gravesiteId === null
+        ? undefined
+        : index.get(
+            graveSelectionKey({ cemeteryId: headstone.cemeteryId, id: headstone.gravesiteId }),
+          );
+    if (statuses.has(grave?.status ?? "unknown")) {
+      matches.push({ headstone, reasons: [`Monument ID: ${headstone.headstoneId}`] });
+    }
+  }
+  return matches.sort((a, b) => a.headstone.headstoneId.localeCompare(b.headstone.headstoneId));
 }

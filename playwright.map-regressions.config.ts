@@ -13,6 +13,7 @@ export default defineConfig({
     "stable-scoped-collections.spec.ts",
     "section-cemetery-scope.spec.ts",
     "scoped-local-search.spec.ts",
+    "local-search-index.spec.ts",
     "ux-navigation.spec.ts",
     "improvements.spec.ts",
   ],

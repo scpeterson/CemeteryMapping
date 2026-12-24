@@ -6,19 +6,23 @@ import { useCemeterySearch } from "./useCemeterySearch";
 
 /** Build list results and map highlights from the already cemetery-scoped data. */
 export function useCemeterySearchResults(
-  scopedData: CemeteryData, query: string, statuses: Set<GraveStatus>, cemeteryScope: string | null,
+  scopedData: CemeteryData,
+  query: string,
+  statuses: Set<GraveStatus>,
+  cemeteryScope: string | null,
 ) {
+  const { graves, lots: scopedLots, headstones } = scopedData;
   const { remoteMatches, ...workflow } = useCemeterySearch(query, statuses, cemeteryScope);
   const localMatches = useMemo(
-    () => remoteMatches === undefined ? searchGraves(scopedData, query, statuses) : [],
-    [scopedData, query, statuses, remoteMatches],
+    () => (remoteMatches === undefined ? searchGraves({ graves }, query, statuses) : []),
+    [graves, query, statuses, remoteMatches],
   );
-  const gravesByKey = useMemo(() => indexSearchGraves(scopedData.graves), [scopedData.graves]);
+  const gravesByKey = useMemo(() => indexSearchGraves(graves), [graves]);
   const monuments = useMemo(
-    () => searchMonuments(scopedData, query, statuses, gravesByKey),
-    [scopedData, query, statuses, gravesByKey],
+    () => searchMonuments({ headstones, graves }, query, statuses, gravesByKey),
+    [headstones, graves, query, statuses, gravesByKey],
   );
-  const lots = useMemo(() => searchLots(scopedData, query), [scopedData, query]);
+  const lots = useMemo(() => searchLots({ lots: scopedLots }, query), [scopedLots, query]);
   const matches = useMemo(
     () => combineSearchMatches(monuments, lots, remoteMatches ?? localMatches, cemeteryScope),
     [monuments, lots, remoteMatches, localMatches, cemeteryScope],
