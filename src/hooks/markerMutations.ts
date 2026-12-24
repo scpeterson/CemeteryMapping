@@ -88,7 +88,7 @@ export function createMarkerMutations({
       current && graveSelectionKey(current) === graveSelectionKey(grave)
         ? {
             ...current,
-            headstones: [...current.headstones, saved],
+            headstones: [...current.headstones.filter((marker) => marker.id !== saved.id), saved],
           }
         : current,
     );
@@ -99,7 +99,11 @@ export function createMarkerMutations({
   };
 
   const refreshHeadstoneDetails = async (id: string) => {
-    const refreshed = await fetchHeadstone(id);
+    const refreshed = await fetchHeadstone(id).catch(() => {
+      throw new Error(
+        "Relationship change saved. Marker details could not refresh. Reopen the marker to see the change without submitting it again.",
+      );
+    });
     setSelectedHeadstoneDetails((current) => (current?.id === refreshed.id ? refreshed : current));
     setSelectedGraveDetails((current) =>
       current

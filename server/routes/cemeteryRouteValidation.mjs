@@ -183,6 +183,7 @@ export function validateCreateHeadstonePayload(body, graveSpaceId) {
 
   return {
     ...headstone,
+    operationId: validateUuid(body?.operationId, "Request ID"),
     headstoneId: optionalText(body?.headstoneId, "Marker ID", 50),
     graveSpaceId,
     relationshipType: validateHeadstoneGravesiteRelationshipType(body?.relationshipType),

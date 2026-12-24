@@ -1,15 +1,38 @@
+import {
+  beginFieldOperation,
+  completeFieldOperation,
+  fieldRequestHash,
+} from "./fieldOperationReceipts.mjs";
 import { assertRecordVersion } from "./recordVersions.mjs";
-import { deleteMonumentInspections, insertMonumentInspections, updateMonumentInspections, assertInspectionEditor, inspectionFieldsChanged } from "./monumentInspections.mjs";
+import {
+  deleteMonumentInspections,
+  insertMonumentInspections,
+  updateMonumentInspections,
+  assertInspectionEditor,
+  inspectionFieldsChanged,
+} from "./monumentInspections.mjs";
 import { BadRequestError, ConflictError } from "./requestValidation.mjs";
-import { validateFaceReferences, validateMarkerFaces, validateFacesRevision } from "./markerFaces.mjs";
+import {
+  validateFaceReferences,
+  validateMarkerFaces,
+  validateFacesRevision,
+} from "./markerFaces.mjs";
 import { withAuditContext } from "./auditContext.mjs";
 import { auditEventIdForMutation } from "./cemeteryAudit.mjs";
 import { selectHeadstoneById } from "./cemeteryHeadstoneQueries.mjs";
 import { toHeadstone } from "./cemeteryMappers.mjs";
-import { selectGraveUpdateState, selectHeadstoneMutationState } from "./cemeteryMutationTargets.mjs";
+import {
+  selectGraveUpdateState,
+  selectHeadstoneMutationState,
+} from "./cemeteryMutationTargets.mjs";
 import { recordReviewColumnsSql } from "./cemeterySchema.mjs";
 
-export async function updateHeadstone(pool, id, headstone, { actorUser, reason, allowedCemeteryIds } = {}) {
+export async function updateHeadstone(
+  pool,
+  id,
+  headstone,
+  { actorUser, reason, allowedCemeteryIds } = {},
+) {
   return withAuditContext(pool, { actorUser, reason }, async (client, rollback) => {
     const existing = await selectHeadstoneMutationState(client, id);
     if (!existing) {
@@ -19,8 +42,15 @@ export async function updateHeadstone(pool, id, headstone, { actorUser, reason, 
       return rollback(undefined);
     }
 
-    if (headstone.deletedInspections?.length || headstone.inspectionChangesOnly || headstone.newInspections?.length || headstone.updatedInspections?.length) assertInspectionEditor(actorUser, existing.cemetery_id);
-    if (headstone.deletedInspections?.length && !headstone.inspectionChangesOnly) throw new BadRequestError("Delete inspections separately from marker changes.");
+    if (
+      headstone.deletedInspections?.length ||
+      headstone.inspectionChangesOnly ||
+      headstone.newInspections?.length ||
+      headstone.updatedInspections?.length
+    )
+      assertInspectionEditor(actorUser, existing.cemetery_id);
+    if (headstone.deletedInspections?.length && !headstone.inspectionChangesOnly)
+      throw new BadRequestError("Delete inspections separately from marker changes.");
     if (headstone.inspectionChangesOnly) {
       await deleteMonumentInspections(client, id, headstone.deletedInspections);
       await insertMonumentInspections(client, id, headstone.newInspections);
@@ -29,17 +59,25 @@ export async function updateHeadstone(pool, id, headstone, { actorUser, reason, 
     }
 
     assertRecordVersion(existing.version, headstone.expectedVersion);
-    if (actorUser && inspectionFieldsChanged(existing, headstone)) assertInspectionEditor(actorUser, existing.cemetery_id);
+    if (actorUser && inspectionFieldsChanged(existing, headstone))
+      assertInspectionEditor(actorUser, existing.cemetery_id);
 
-    if (headstone.faces === undefined && existing.faces?.length > 1
-        && (headstone.inscription || null) !== existing.inscription) {
-      throw new BadRequestError("Edit individual marker faces instead of the combined inscription.");
+    if (
+      headstone.faces === undefined &&
+      existing.faces?.length > 1 &&
+      (headstone.inscription || null) !== existing.inscription
+    ) {
+      throw new BadRequestError(
+        "Edit individual marker faces instead of the combined inscription.",
+      );
     }
     if (headstone.faces !== undefined) {
       headstone.faces = validateMarkerFaces(headstone.faces);
       const revision = validateFacesRevision(headstone.facesRevision);
       if (existing.faces_revision !== revision) {
-        throw new ConflictError("Marker faces changed since you opened the editor. Reload the marker before saving.");
+        throw new ConflictError(
+          "Marker faces changed since you opened the editor. Reload the marker before saving.",
+        );
       }
       await validateFaceReferences(client, id, headstone.faces);
     }
@@ -89,8 +127,13 @@ export async function updateHeadstone(pool, id, headstone, { actorUser, reason, 
       headstone.faces === undefined ? null : JSON.stringify(headstone.faces),
       headstone.inscriptionStatus ?? null,
       headstone.currentLegibility ?? null,
-      headstone.historicalTranscriptions === undefined ? null : JSON.stringify(headstone.historicalTranscriptions),
-      headstone.orientationBearingDegrees === undefined || headstone.orientationBearingDegrees === "" ? null : Number(headstone.orientationBearingDegrees),
+      headstone.historicalTranscriptions === undefined
+        ? null
+        : JSON.stringify(headstone.historicalTranscriptions),
+      headstone.orientationBearingDegrees === undefined ||
+        headstone.orientationBearingDegrees === ""
+        ? null
+        : Number(headstone.orientationBearingDegrees),
       JSON.stringify(headstone.dimensions ?? {}),
     );
 
@@ -277,11 +320,16 @@ export async function updateHeadstone(pool, id, headstone, { actorUser, reason, 
     const updated = await selectHeadstoneById(client, id);
 
     return { ...toHeadstone(updated), auditEventId, burialNhgPropagation };
-
   });
 }
 
-export async function createHeadstoneForGrave(pool, cemeteryId, gravesiteId, headstone, { actorUser, reason, allowedCemeteryIds } = {}) {
+export async function createHeadstoneForGrave(
+  pool,
+  cemeteryId,
+  gravesiteId,
+  headstone,
+  { actorUser, reason, allowedCemeteryIds } = {},
+) {
   return withAuditContext(pool, { actorUser, reason }, async (client, rollback) => {
     const grave = await selectGraveUpdateState(client, cemeteryId, gravesiteId);
     if (!grave) {
@@ -289,6 +337,34 @@ export async function createHeadstoneForGrave(pool, cemeteryId, gravesiteId, hea
     }
     if (Array.isArray(allowedCemeteryIds) && !allowedCemeteryIds.includes(grave.cemetery_id)) {
       return rollback({ forbidden: true });
+    }
+
+    // Combined gravesite creation already has an outer receipt. Standalone
+    // requests have their own ID and must recheck access before every replay.
+    const { operationId } = headstone;
+    if (operationId) {
+      const hash = fieldRequestHash({
+        kind: "create-marker",
+        cemeteryId,
+        gravesiteId,
+        graveUuid: grave.uuid,
+        headstone,
+      });
+      const receipt = await beginFieldOperation(client, actorUser, operationId, hash);
+      if (receipt.replayed) {
+        const { markerId } = receipt.response;
+        const state = await selectHeadstoneMutationState(client, markerId);
+        if (state?.cemetery_id !== grave.cemetery_id)
+          throw new ConflictError(
+            "The previously created marker is no longer available at this cemetery.",
+          );
+        const marker = await selectHeadstoneById(client, markerId);
+        if (!marker?.gravesite_relationships?.some((link) => link.gravesiteUuid === grave.uuid))
+          throw new ConflictError(
+            "The previously created marker is no longer linked to this gravesite. Review the record before continuing.",
+          );
+        return toHeadstone(marker);
+      }
     }
 
     const insertResult = await client.query(
@@ -383,7 +459,9 @@ export async function createHeadstoneForGrave(pool, cemeteryId, gravesiteId, hea
         headstone.markerScopeId,
         headstone.inscriptionStatus ?? null,
         headstone.currentLegibility ?? null,
-        headstone.historicalTranscriptions === undefined ? null : JSON.stringify(headstone.historicalTranscriptions),
+        headstone.historicalTranscriptions === undefined
+          ? null
+          : JSON.stringify(headstone.historicalTranscriptions),
         JSON.stringify(headstone.dimensions ?? {}),
       ],
     );
@@ -391,9 +469,11 @@ export async function createHeadstoneForGrave(pool, cemeteryId, gravesiteId, hea
     if (headstone.faces !== undefined) {
       const faces = validateMarkerFaces(headstone.faces);
       await validateFaceReferences(client, headstoneUuid, faces);
-      await client.query("UPDATE headstones SET faces=$2::jsonb WHERE id=$1", [headstoneUuid, JSON.stringify(faces)]);
+      await client.query("UPDATE headstones SET faces=$2::jsonb WHERE id=$1", [
+        headstoneUuid,
+        JSON.stringify(faces),
+      ]);
     }
-
 
     await client.query(
       `
@@ -413,17 +493,28 @@ export async function createHeadstoneForGrave(pool, cemeteryId, gravesiteId, hea
           deleted_by = NULL,
           delete_reason = NULL
       `,
-      [headstoneUuid, grave.uuid, headstone.relationshipType || "secondary", headstone.relationshipNotes || ""],
+      [
+        headstoneUuid,
+        grave.uuid,
+        headstone.relationshipType || "secondary",
+        headstone.relationshipNotes || "",
+      ],
     );
 
-    if (headstone.newInspections?.length || headstone.updatedInspections?.length) assertInspectionEditor(actorUser, cemeteryId);
+    if (headstone.newInspections?.length || headstone.updatedInspections?.length)
+      assertInspectionEditor(actorUser, cemeteryId);
     await insertMonumentInspections(client, headstoneUuid, headstone.newInspections);
     const created = await selectHeadstoneById(client, headstoneUuid);
+    if (operationId) {
+      if (!created?.gravesite_relationships?.some((link) => link.gravesiteUuid === grave.uuid))
+        throw new ConflictError("Could not confirm the new marker link. No marker was created.");
+      await completeFieldOperation(client, actorUser, operationId, { markerId: headstoneUuid });
+    }
 
     return toHeadstone(created);
-
   }).catch((error) => {
-    if (error?.code === "23505" && error.constraint === "headstones_identifier_unique") return { invalid: "duplicate_headstone_id" };
+    if (error?.code === "23505" && error.constraint === "headstones_identifier_unique")
+      return { invalid: "duplicate_headstone_id" };
     throw error;
   });
 }

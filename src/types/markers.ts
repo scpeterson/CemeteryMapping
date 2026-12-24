@@ -1,5 +1,11 @@
-import type { CurrentLegibility, HistoricalTranscription } from "../../shared/inscriptionHistory.mjs";
-export type { CurrentLegibility, HistoricalTranscription } from "../../shared/inscriptionHistory.mjs";
+import type {
+  CurrentLegibility,
+  HistoricalTranscription,
+} from "../../shared/inscriptionHistory.mjs";
+export type {
+  CurrentLegibility,
+  HistoricalTranscription,
+} from "../../shared/inscriptionHistory.mjs";
 import type { InscriptionStatus } from "../../shared/inscriptionStatus.mjs";
 export type { InscriptionStatus } from "../../shared/inscriptionStatus.mjs";
 import type { DataConfidence, DataReviewStatus, LookupOption } from "./common";
@@ -7,7 +13,8 @@ import type { GraveFeature, MaintenanceRecord, MediaAsset } from "./evidence";
 import type { NorthHillsOcrEvidenceStatus } from "./northHills";
 import type { VerifiedPlace } from "./burials";
 
-export type HeadstoneRelationshipType = "family_obelisk" | "references_marker" | "common_base" | "foot_marker" | "related_marker";
+export type HeadstoneRelationshipType =
+  "family_obelisk" | "references_marker" | "common_base" | "foot_marker" | "related_marker";
 
 export type HeadstoneRelationship = {
   id: string;
@@ -26,7 +33,8 @@ export type HeadstoneRelationship = {
   direction: "outgoing" | "incoming";
 };
 
-export type HeadstoneGravesiteRelationshipType = "primary" | "spans" | "nearby" | "inferred" | "footstone" | "secondary";
+export type HeadstoneGravesiteRelationshipType =
+  "primary" | "spans" | "nearby" | "inferred" | "footstone" | "secondary";
 
 export type HeadstoneGravesiteRelationship = {
   id: string;
@@ -52,7 +60,10 @@ export type MarkerFace = {
 };
 
 export type InspectionFace = {
-  id: string; label: string; inscription: string; designNotes?: string;
+  id: string;
+  label: string;
+  inscription: string;
+  designNotes?: string;
   inscriptionStatus?: InscriptionStatus;
   currentLegibility?: CurrentLegibility;
   historicalTranscriptions?: HistoricalTranscription[];
@@ -73,7 +84,9 @@ export type MonumentInspection = {
   sourceEntries?: { entryId: string; page?: number; rawText: string }[];
 };
 
-export type MarkerDimensions = Partial<Record<"width" | "height" | "depth" | "rise", number | null>>;
+export type MarkerDimensions = Partial<
+  Record<"width" | "height" | "depth" | "rise", number | null>
+>;
 
 export type Headstone = {
   dimensions?: MarkerDimensions;
@@ -109,7 +122,8 @@ export type Headstone = {
   reviewedAt?: string;
   nhgInclusion: "listed" | "not_listed" | "not_checked" | "unclear";
   nhgInclusionRecorded: boolean;
-  provenanceVerificationSource: "field_photo" | "field_survey" | "documentary_record" | "manual_review" | "import";
+  provenanceVerificationSource:
+    "field_photo" | "field_survey" | "documentary_record" | "manual_review" | "import";
   provenanceVerifiedAt?: string;
   orientationBearingDegrees?: number;
   orientationBearingSource?: string;
@@ -214,9 +228,14 @@ export type SaveHeadstoneGravesiteRelationshipInput = {
 };
 
 export type InspectionInput = {
-  id: string; inspectedAt: string; inspectionYear?: number;
-  sourceType: "nhg" | "field_survey" | "historical"; source: string;
-  conditionId: string; conditionNotes: string; inscription: string;
+  id: string;
+  inspectedAt: string;
+  inspectionYear?: number;
+  sourceType: "nhg" | "field_survey" | "historical";
+  source: string;
+  conditionId: string;
+  conditionNotes: string;
+  inscription: string;
   faces?: InspectionFace[];
   expectedUpdatedAt?: string;
 };
@@ -224,7 +243,7 @@ export type InspectionInput = {
 export type SaveHeadstoneInput = {
   dimensions?: MarkerDimensions;
   expectedVersion?: string;
-  deletedInspections?: {id: string; expectedUpdatedAt: string}[];
+  deletedInspections?: { id: string; expectedUpdatedAt: string }[];
   inspectionChangesOnly?: boolean;
   updatedInspections?: InspectionInput[];
   newInspections?: InspectionInput[];
@@ -251,7 +270,8 @@ export type SaveHeadstoneInput = {
   reviewNotes: string;
   sourceConflict: boolean;
   nhgInclusion: "listed" | "not_listed" | "not_checked" | "unclear";
-  provenanceVerificationSource: "field_photo" | "field_survey" | "documentary_record" | "manual_review" | "import";
+  provenanceVerificationSource:
+    "field_photo" | "field_survey" | "documentary_record" | "manual_review" | "import";
   provenanceVerifiedAt: string;
   orientationBearingDegrees?: number | string;
   applyNhgInclusionToBurials: boolean;
@@ -259,6 +279,7 @@ export type SaveHeadstoneInput = {
 };
 
 export type SaveHeadstoneCreateInput = SaveHeadstoneInput & {
+  operationId: string;
   headstoneId: string;
   graveSpaceId: string;
   relationshipType: "primary" | "spans" | "nearby" | "inferred" | "footstone" | "secondary";
