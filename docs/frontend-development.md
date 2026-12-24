@@ -343,6 +343,19 @@ center. Keep the suggestion advisory until the user saves an assignment.
 `tests/grave-lot-inference.spec.ts` checks when inference runs and covers
 overlapping lots and matching gravesite IDs in different cemeteries.
 
+## Ownership management downloads
+
+Keep `OwnershipRecords` behind both the People tab and `canViewOwnership`.
+The first authorized visit downloads the current owner list and ownership
+editors together. Subsequent visits reuse the module with the selected
+gravesite’s data. Overview summaries, burials, approved exceptions, and
+the read-only ownership timeline remain independent of this download.
+
+Keep the loading and recovery boundary around this section alone. The
+module recovery tests exercise both the Vite development server and
+built assets. The download boundary is a performance optimization.
+Continue to enforce permissions in the UI and API.
+
 ## Add Gravesite performance
 
 The Add Gravesite form downloads on first use by an administrator or

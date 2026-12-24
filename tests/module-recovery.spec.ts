@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { fixture, select, showApplicationActions } from "./fixtures/cemetery";
+import { cemeteryId, fixture, select, showApplicationActions } from "./fixtures/cemetery";
+import { overviewFixture } from "./fixtures/overview";
 
 const built = process.env.FIELD_BUILD === "1";
 
@@ -140,4 +141,96 @@ test("a slow Add Gravesite download can be cancelled", async ({ page }) => {
   await showApplicationActions(page);
   await open.click();
   await expect(page.getByRole("dialog", { name: "Add gravesite", exact: true })).toBeVisible();
+});
+
+const ownershipModule = built
+  ? "**/assets/OwnershipRecords-*.js"
+  : "**/src/components/detail/OwnershipRecords.tsx*";
+
+test("ownership management downloads once on the first authorized People visit", async ({
+  page,
+}) => {
+  await fixture(page);
+  let requests = 0;
+  await page.route(ownershipModule, (route) => {
+    requests++;
+    return route.continue();
+  });
+  await page.goto("/");
+  await select(page, "A-TEST");
+  const people = page.getByRole("tab", { name: "People and ownership" });
+  const record = page.getByRole("button", { name: "Record deed or transfer" });
+  await expect(people).toBeVisible();
+  expect(requests).toBe(0);
+  await people.click();
+  await expect(record).toBeVisible();
+  expect(requests).toBe(1);
+  await page.getByRole("tab", { name: "Overview" }).click();
+  await people.click();
+  await expect(record).toBeVisible();
+  expect(requests).toBe(1);
+});
+
+test("readers can view burials without downloading ownership management", async ({ page }) => {
+  await fixture(page);
+  await page.route("**/api/me", (route) =>
+    route.fulfill({ json: { role: "reader", assignedCemeteryIds: [cemeteryId], permissions: {} } }),
+  );
+  let requests = 0;
+  await page.route(ownershipModule, (route) => {
+    requests++;
+    return route.continue();
+  });
+  await page.goto("/");
+  await select(page, "A-TEST");
+  await page.getByRole("tab", { name: "People and ownership" }).click();
+  await expect(page.getByRole("heading", { name: "Burials", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Current Owner|Ownership Timeline/ })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("button", { name: "Record deed or transfer" })).toHaveCount(0);
+  expect(requests).toBe(0);
+});
+
+test("a delayed ownership download leaves burials usable and follows the current selection", async ({
+  page,
+}) => {
+  await overviewFixture(page);
+  await page.goto("/");
+  await select(page, "A-TEST");
+  const release = Promise.withResolvers<void>();
+  await page.route(ownershipModule, async (route) => {
+    await release.promise;
+    await route.continue();
+  });
+  const people = page.getByRole("tab", { name: "People and ownership" });
+  try {
+    await people.click();
+    await expect(page.getByText("Loading ownership records…")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add burial" })).toBeEnabled();
+    await select(page, "B-TEST");
+    await people.click();
+  } finally {
+    release.resolve();
+  }
+  await expect(page.getByRole("button", { name: "Record deed or transfer" })).toBeVisible();
+  await expect(page.getByText("Loading ownership records…")).toHaveCount(0);
+  await expect(page.locator(".owner-list")).toContainText("Owner B-TEST");
+  await expect(page.locator(".owner-list")).not.toContainText("Owner A-TEST");
+});
+
+test("a failed ownership download offers recovery alongside burials and the timeline", async ({
+  page,
+}) => {
+  await fixture(page);
+  await page.goto("/");
+  await select(page, "A-TEST");
+  await page.route(ownershipModule, (route) => route.abort());
+  await page.getByRole("tab", { name: "People and ownership" }).click();
+  await expect(page.getByRole("complementary", { name: "Download recovery" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ownership Timeline" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Record deed or transfer" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Minimize" }).click();
+  await page.getByRole("button", { name: "Add burial" }).click();
+  await expect(page.getByRole("region", { name: "Add burial" })).toBeVisible();
 });
