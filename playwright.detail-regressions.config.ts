@@ -7,6 +7,7 @@ export default defineConfig({
     "deed-ownership-review.spec.ts",
     "selected-record-details.spec.ts",
     "targeted-mutations.spec.ts",
+    "standalone-marker.spec.ts",
     "improvements.spec.ts",
     "overview.spec.ts",
     "grave-lot-assignment.spec.ts",

@@ -367,3 +367,37 @@ for (const phone of [false, true]) {
     });
   }
 }
+
+for (const link of ["relationships", "gravesites"]) {
+  test(`a failed marker refresh confirms the successful ${link} write`, async ({ page }) => {
+    await setup(page);
+    const information = section(page, "information");
+    const isMarker = link === "relationships";
+    const id = "00000000-0000-4000-8000-000000000111";
+    await page.route("**/api/record-options**", (route) =>
+      route.fulfill({ json: [{ id, code: "TEST", label: "TEST" }] }),
+    );
+    await information
+      .getByLabel(isMarker ? "Search markers" : "Search gravesites", { exact: true })
+      .fill("TEST");
+    await information
+      .getByRole("combobox", { name: isMarker ? "Related marker" : "Add gravesite", exact: true })
+      .selectOption(id);
+    let writes = 0;
+    await page.route(`**/api/headstones/marker-1/${link}`, (route) => {
+      writes++;
+      return route.fulfill({ status: 201, json: { id } });
+    });
+    await page.route("**/api/headstones/marker-1", (route) =>
+      route.fulfill({ status: 404, json: { error: "Refresh unavailable" } }),
+    );
+    await information
+      .getByRole("button", {
+        name: isMarker ? "Add relationship" : "Add gravesite link",
+        exact: true,
+      })
+      .click();
+    await expect(information.getByRole("alert")).toContainText("Relationship change saved.");
+    expect(writes).toBe(1);
+  });
+}

@@ -446,6 +446,27 @@ The PostgreSQL regression in `scripts/gravesite-monument.integration.mjs`
 exercises rollback and replay. The Chromium and WebKit suites run
 `tests/gravesite-creation.spec.ts` against mocked responses.
 
+## Retrying Add Marker on an existing gravesite
+
+The standalone Add Marker form sends a required UUID in `operationId` to
+`POST /api/cemeteries/:cemeteryId/gravesites/:graveSpaceId/headstones`.
+Each newly opened draft gets a fresh ID. After a lost response, retry the
+unchanged draft in the same form. If you close or reload the form, check
+the gravesite for the saved marker before adding another.
+
+The server commits the marker, link and actor-specific receipt together.
+On retry it verifies access, the request contents and the current link before
+returning the saved marker. A changed request or a missing original marker
+or link returns HTTP 409. Independent drafts can still add distinct markers
+with matching descriptions. Combined Add Gravesite saves keep one outer receipt.
+
+If a relationship change succeeds but refreshing details fails, reopen the
+marker to reload its links. Submitting the relationship again repeats the write.
+The PostgreSQL tests in `scripts/standalone-marker.integration.mjs` cover
+rollback, concurrent submissions and replay. The browser tests in
+`tests/standalone-marker.spec.ts` and `tests/marker-sections.spec.ts` cover
+lost responses and relationship refresh failures.
+
 ## Recovering from failed module downloads
 
 Use `lazyModule` from `src/lazyModule.ts` for new lazy components and keep

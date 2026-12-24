@@ -1,3 +1,4 @@
+import { ApiError, SignInError } from "../../api/apiClient";
 import { MarkerDimensionFields } from "./MarkerDimensionFields";
 import { normalizeInscriptionPlaceholder } from "../../../shared/inscriptionStatus.mjs";
 import { InscriptionFields } from "./InscriptionFields";
@@ -30,6 +31,7 @@ function blankCreateHeadstoneForm(
     footstoneType ?? lookups.markerTypes.find((option) => option.code === "flat_marker");
 
   return {
+    operationId: crypto.randomUUID(),
     headstoneId: "",
     graveSpaceId: grave.id,
     relationshipType: isFirstMarker ? "primary" : footstoneType ? "footstone" : "secondary",
@@ -142,7 +144,17 @@ export function CreateHeadstoneForm({
       setIsAdding(false);
       onCancelMarkerPointPick();
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to add marker.");
+      if (
+        saveError instanceof ApiError &&
+        saveError.status === 0 &&
+        !(saveError instanceof SignInError)
+      ) {
+        setError(
+          "Could not confirm whether the marker was saved. Check your connection and retry without changing or closing this form.",
+        );
+      } else {
+        setError(saveError instanceof Error ? saveError.message : "Unable to add marker.");
+      }
     } finally {
       setIsSaving(false);
     }
@@ -179,7 +191,11 @@ export function CreateHeadstoneForm({
   }
 
   return (
-    <LookupForm className="headstone-record headstone-form" onSubmit={(event) => void save(event)}>
+    <LookupForm
+      inert={isSaving}
+      className="headstone-record headstone-form"
+      onSubmit={(event) => void save(event)}
+    >
       <div className="headstone-record-header">
         <strong>New marker</strong>
       </div>
