@@ -8,9 +8,11 @@ import { validateCreateHeadstonePayload } from "../server/routes/cemeteryRouteVa
 test("new marker creation persists provenance and creates its own Front face and inspection", async () => {
   return withDatabaseFixture(async ({ client: c, pool: nested }) => {
     const target = await createMarkerFixture(c);
+    const actorUser = { role: "admin", subject: randomUUID() };
     for (const supplied of [false, true]) {
       const payload = validateCreateHeadstonePayload(
         {
+          operationId: randomUUID(),
           headstoneId: `REGRESSION-${randomUUID()}`,
           markerTypeId: target.marker_type_id,
           markerScopeId: target.marker_scope_type_id,
@@ -35,7 +37,7 @@ test("new marker creation persists provenance and creates its own Front face and
         target.cemetery_id,
         target.gravesite_id,
         payload,
-        { actorUser: { role: "admin" } },
+        { actorUser },
       );
       assert.ok(created?.id);
       const saved = (await c.query("SELECT * FROM headstones WHERE id=$1", [created.id])).rows[0];
