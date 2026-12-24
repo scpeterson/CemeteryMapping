@@ -2,7 +2,7 @@ import { lazyModule } from "../../lazyModule";
 import { DetailTabs } from "./DetailTabs";
 import { GraveOverview } from "./FeatureOverview";
 import { FileText, Flag, History, Landmark, MapPinned, Plus, UserRound } from "lucide-react";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import { formatDate, formatGraveLabel } from "../../lib/format";
 import type {
   Burial,
@@ -27,11 +27,8 @@ import type {
   SaveOwnershipEventInput,
   UpdateOwnerInput,
 } from "../../types";
-import { CreateBurialForm } from "./CreateBurialForm";
 import { GraveGeometryMetadata } from "./DetailGeometry";
-import { inferredLotForGrave } from "./lotInference";
 import { GraveFeatureForm, GraveFeatureList } from "./GraveFeatureRecords";
-import { GraveSpaceRecord } from "./GraveSpaceRecord";
 import { HeadstoneRecord } from "./HeadstoneRecord";
 import { MaintenanceRecordForm, MaintenanceRecordList } from "./MaintenanceRecords";
 import { NorthHillsEvidenceList } from "./NorthHillsEvidenceList";
@@ -40,6 +37,8 @@ import { PickedMarkerPoint } from "./detailTypes";
 const ownerName = (ownersById: Map<string, Owner>, ownerId: string) =>
   ownersById.get(ownerId)?.displayName ?? "Unknown owner";
 
+const GraveSpaceRecord = lazyModule(() => import("./GraveSpaceRecord"));
+const CreateBurialForm = lazyModule(() => import("./CreateBurialForm"));
 const OwnershipRecords = lazyModule(() => import("./OwnershipRecords"));
 const GraveExceptions = lazyModule(() => import("./GraveExceptions"));
 const CreateHeadstoneForm = lazyModule(() =>
@@ -159,13 +158,6 @@ export function GraveDetailPanel({
     "overview" | "people" | "monuments" | "records" | "sources" | "location"
   >("overview");
 
-  const inferredLot = useMemo(
-    () =>
-      activeTab === "location" && grave
-        ? inferredLotForGrave(grave, cemeteryLots, cemeteryHeadstones)
-        : undefined,
-    [activeTab, grave, cemeteryLots, cemeteryHeadstones],
-  );
   const detailTabs: {
     id: "overview" | "people" | "monuments" | "records" | "sources" | "location";
     label: string;
@@ -330,13 +322,28 @@ export function GraveDetailPanel({
                     </span>
                   </div>
                   {canUpdateBurials && addingBurial && (
-                    <CreateBurialForm
-                      key={grave.uuid ?? grave.id}
-                      grave={grave}
-                      lookups={headstoneLookups}
-                      onCreate={onCreateBurial}
-                      onClose={() => setAddingBurial(false)}
-                    />
+                    <Suspense
+                      fallback={
+                        <div>
+                          <p role="status">Loading burial form…</p>
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={() => setAddingBurial(false)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      }
+                    >
+                      <CreateBurialForm
+                        key={grave.uuid ?? grave.id}
+                        grave={grave}
+                        lookups={headstoneLookups}
+                        onCreate={onCreateBurial}
+                        onClose={() => setAddingBurial(false)}
+                      />
+                    </Suspense>
                   )}
                   {grave.burials.length ? (
                     <div className="burial-list">
@@ -533,15 +540,17 @@ export function GraveDetailPanel({
                     <MapPinned size={17} aria-hidden="true" />
                     <h3>Gravesite record</h3>
                   </div>
-                  <GraveSpaceRecord
-                    grave={grave}
-                    lots={cemeteryLots}
-                    inferredLot={inferredLot}
-                    canUpdate={canUpdateGravesites}
-                    canManageLot={canManageLotAssignment}
-                    onSave={onSaveGraveSpace}
-                    onUpdateLot={onUpdateGraveLot}
-                  />
+                  <Suspense fallback={<p role="status">Loading gravesite record…</p>}>
+                    <GraveSpaceRecord
+                      grave={grave}
+                      lots={cemeteryLots}
+                      headstones={cemeteryHeadstones}
+                      canUpdate={canUpdateGravesites}
+                      canManageLot={canManageLotAssignment}
+                      onSave={onSaveGraveSpace}
+                      onUpdateLot={onUpdateGraveLot}
+                    />
+                  </Suspense>
                 </section>
                 <section className="detail-section">
                   <div className="section-title">

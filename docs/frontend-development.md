@@ -374,6 +374,23 @@ center. Keep the suggestion advisory until the user saves an assignment.
 `tests/grave-lot-inference.spec.ts` checks when inference runs and covers
 overlapping lots and matching gravesite IDs in different cemeteries.
 
+## Gravesite editor downloads
+
+Opening Location loads `GraveSpaceRecord` and its lot inference code.
+Readers can view the record. Existing permissions control editing and lot
+assignment. Keep geometry metadata outside the loading boundary so it
+remains visible if the record download is slow or fails.
+
+Load `CreateBurialForm` only when a user with burial editing permission
+selects Add burial. The form imports the shared `BurialRecord` directly
+so Vite can fetch both together. Existing burials still load independently
+on People. Cancelling a pending form returns to the burial list. Ownership
+and existing burials remain usable if the form download fails.
+
+`tests/module-recovery.spec.ts` checks these boundaries with both development
+modules and built assets, including reuse, permissions, selection changes,
+cancellation, and download failures.
+
 ## Ownership management downloads
 
 Keep `OwnershipRecords` behind both the People tab and `canViewOwnership`.

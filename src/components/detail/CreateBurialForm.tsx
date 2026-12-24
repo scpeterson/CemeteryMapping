@@ -1,14 +1,10 @@
-import { lazyModule } from "../../lazyModule";
-import { Suspense, useState } from "react";
+import { BurialRecord } from "./BurialRecord";
+import { useState } from "react";
 import type { Burial, CreateBurialInput, GraveSpace, HeadstoneLookups } from "../../types";
 import { confirmDiscardChanges } from "../../hooks/useDraftState";
 import { Notice } from "../ui/Feedback";
 
-const BurialRecord = lazyModule(() =>
-  import("./BurialRecord").then((module) => ({ default: module.BurialRecord })),
-);
-
-export function CreateBurialForm({
+export default function CreateBurialForm({
   grave,
   lookups,
   onCreate,
@@ -87,35 +83,33 @@ export function CreateBurialForm({
           . Edit an existing pre-need record when that is the same person.
         </p>
       )}
-      <Suspense fallback={<p role="status">Loading burial form…</p>}>
-        <BurialRecord
-          key={ownerId || "new-person"}
-          burial={seed}
-          creating
-          canUpdate
-          lookups={lookups}
-          onCancelCreate={() => {
-            if (confirmDiscardChanges()) onClose();
-          }}
-          onSave={async (_id, form) => {
-            setBusy(true);
-            try {
-              const saved = await onCreate({
-                ...form,
-                reason: "Record burial in existing gravesite",
-                expectedVersion: version,
-                operationId,
-                sourceOwnerId: owner?.id,
-                sourceOwnerVersion: owner?.version,
-              });
-              onClose();
-              return saved;
-            } finally {
-              setBusy(false);
-            }
-          }}
-        />
-      </Suspense>
+      <BurialRecord
+        key={ownerId || "new-person"}
+        burial={seed}
+        creating
+        canUpdate
+        lookups={lookups}
+        onCancelCreate={() => {
+          if (confirmDiscardChanges()) onClose();
+        }}
+        onSave={async (_id, form) => {
+          setBusy(true);
+          try {
+            const saved = await onCreate({
+              ...form,
+              reason: "Record burial in existing gravesite",
+              expectedVersion: version,
+              operationId,
+              sourceOwnerId: owner?.id,
+              sourceOwnerVersion: owner?.version,
+            });
+            onClose();
+            return saved;
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
     </section>
   );
 }
