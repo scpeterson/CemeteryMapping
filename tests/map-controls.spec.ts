@@ -23,8 +23,26 @@ async function twoCemeteries(page: import("@playwright/test").Page) {
         ],
         sections: [],
         lots: [],
-        graves: summaries,
+        graves: [
+          { ...summaries[0], locationPolicies: { no_interactive_creation: true } },
+          summaries[1],
+          { ...summaries[0], cemeteryId: otherCemetery, cemeteryName: "Other Cemetery" },
+        ],
         headstones: [
+          {
+            ...markerSummary,
+            id: "eligible",
+            headstoneId: "ELIGIBLE",
+            gravesiteId: "B-TEST",
+            geometry: null,
+          },
+          {
+            ...markerSummary,
+            id: "unlinked",
+            headstoneId: "UNLINKED",
+            gravesiteId: null,
+            geometry: null,
+          },
           { ...markerSummary, geometry: { type: "Point", coordinates: markerLocation } },
           {
             ...markerSummary,
@@ -198,7 +216,13 @@ for (const width of [390, 1280]) {
     const save = dialog.getByRole("button", { name: "Create gravesite", exact: true });
     await cemetery.selectOption(cemeteryId);
     await status.selectOption("reserved");
-    await monument.selectOption(markerSummary.id);
+    await expect(monument.locator("option[value=eligible],option[value=unlinked]")).toHaveText([
+      "ELIGIBLE",
+      "UNLINKED",
+    ]);
+    await expect(monument.locator(`option[value="${markerSummary.id}"]`)).toHaveCount(0);
+    await expect(monument.locator("option[value=other-marker]")).toHaveCount(0);
+    await monument.selectOption("eligible");
     await expect(dialog.getByText("Existing monument selected")).toBeVisible();
     await cemetery.selectOption(otherCemetery);
     await expect(monument).toHaveValue("");
@@ -212,8 +236,8 @@ for (const width of [390, 1280]) {
     // Simulate an out-of-date option to exercise the submit guard independently of the reset.
     await monument.evaluate((select: HTMLSelectElement, id) => {
       select.add(new Option("Previous cemetery monument", id));
-    }, markerSummary.id);
-    await monument.selectOption(markerSummary.id);
+    }, "eligible");
+    await monument.selectOption("eligible");
     await save.click();
     await expect(dialog.getByRole("alert")).toContainText(
       "Choose a monument in the selected cemetery.",
