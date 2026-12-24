@@ -265,6 +265,7 @@ test("gravesite editors download independently on first use and reuse their modu
     await location.click();
     await expect(page.getByRole("button", { name: /Edit gravesite/ })).toBeVisible();
     await people.click();
+    await expect(page.getByRole("heading", { name: "Current Owner" })).toBeVisible();
     const add = page.getByRole("button", { name: "Add burial", exact: true });
     await expect(add).toBeVisible();
     expect(requests).toEqual({ location: 1, burial: visit });
@@ -350,6 +351,8 @@ test("a failed Add Burial download leaves existing burials and ownership availab
   await select(page, "A-TEST");
   await page.route(addBurialModule, (route) => route.abort());
   await page.getByRole("tab", { name: "People and ownership" }).click();
+  await expect(page.getByRole("heading", { name: "Current Owner" })).toBeVisible();
+  await expect(page.locator(".burial-list")).toContainText("Alice Example");
   await page.getByRole("button", { name: "Add burial", exact: true }).click();
   await expect(page.getByRole("complementary", { name: "Download recovery" })).toBeVisible();
   await expect(page.locator(".burial-list")).toContainText("Alice Example");
@@ -362,6 +365,8 @@ test("a slow Add Burial download can be cancelled and reopened", async ({ page }
   await page.goto("/");
   await select(page, "A-TEST");
   await page.getByRole("tab", { name: "People and ownership" }).click();
+  // The ownership section above the button can move it during an iPhone tap.
+  await expect(page.getByRole("heading", { name: "Current Owner" })).toBeVisible();
   const release = Promise.withResolvers<void>();
   await page.route(addBurialModule, async (route) => {
     await release.promise;
