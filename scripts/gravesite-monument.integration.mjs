@@ -114,3 +114,129 @@ test("gravesite and monument writes roll back together and replay once per actor
     await client.end();
   }
 });
+
+for (const { name, policies, expected } of [
+  { name: "unrestricted G", policies: [], expected: "upright_headstone" },
+  {
+    name: "cemetery flat rule",
+    policies: [["cemetery", "flat_markers_only", true]],
+    expected: "flat_marker",
+  },
+  {
+    name: "section single-primary rule alone",
+    policies: [["section", "single_primary_marker", true]],
+    expected: "flat_marker",
+  },
+  {
+    name: "block overrides section",
+    policies: [
+      ["section", "flat_markers_only", true],
+      ["block", "flat_markers_only", false],
+    ],
+    expected: "upright_headstone",
+  },
+  {
+    name: "block requires flat",
+    policies: [["block", "flat_markers_only", true]],
+    expected: "flat_marker",
+  },
+  {
+    name: "interactive creation prohibited",
+    policies: [
+      ["section", "no_interactive_creation", true],
+      ["section", "flat_markers_only", true],
+    ],
+    expected: null,
+  },
+]) {
+  test(`combined monument creation respects ${name}`, async () => {
+    const client = new pg.Client(integrationAdminDatabase(loadApiConfig()));
+    await client.connect();
+    try {
+      await client.query("BEGIN");
+      const cemetery = randomUUID(),
+        section = randomUUID(),
+        block = randomUUID();
+      const polygon = "ST_Multi(ST_MakeEnvelope(0,0,0.01,0.01,4326))";
+      await client.query(
+        `INSERT INTO cemeteries(id,name,geometry) VALUES($1,'Location-aware creation',${polygon})`,
+        [cemetery],
+      );
+      await client.query(
+        `INSERT INTO sections(section_id,cemetery_id,name,geometry) VALUES($1,$2,'G',${polygon})`,
+        [section, cemetery],
+      );
+      await client.query(
+        `INSERT INTO blocks(id,cemetery_id,section_uuid,section_id,block_id,geometry) VALUES($1,$2,$3,'G','1',${polygon})`,
+        [block, cemetery, section],
+      );
+      await client.query(
+        `INSERT INTO lots(cemetery_id,section_uuid,block_uuid,section_id,block_id,lot_id,geometry) VALUES($1,$2,$3,'G','1','1',${polygon})`,
+        [cemetery, section, block],
+      );
+      for (const [scope, rule, enabled] of policies) {
+        await client.query(
+          `INSERT INTO location_policies(cemetery_id,section_uuid,block_uuid,rule_key,enabled,reason)
+ VALUES($1,$2,$3,$4,$5,'Creation regression')`,
+          [
+            cemetery,
+            scope === "cemetery" ? null : section,
+            scope === "block" ? block : null,
+            rule,
+            enabled,
+          ],
+        );
+      }
+      const pool = fieldTransactionPool(client);
+      const actorUser = { subject: randomUUID(), role: "admin" };
+      const input = validate({
+        operationId: randomUUID(),
+        createMonument: true,
+        anchorMode: "monument",
+        latitude: 0.001,
+        longitude: 0.001,
+      });
+      const save = () => createGraveSpace(pool, cemetery, input, { actorUser });
+      const assertEmpty = async () => {
+        assert.equal(
+          (await client.query("SELECT id FROM gravesites WHERE cemetery_id=$1", [cemetery]))
+            .rowCount,
+          0,
+        );
+        assert.equal(
+          (
+            await client.query("SELECT operation_id FROM field_operations WHERE actor_subject=$1", [
+              actorUser.subject,
+            ])
+          ).rowCount,
+          0,
+        );
+      };
+      if (expected === "flat_marker") {
+        // Keep upright active to detect accidental fallback when flat is missing.
+        await client.query("SAVEPOINT missing_flat");
+        await client.query(
+          "CREATE TEMP TABLE marker_types AS SELECT id,code,is_active FROM marker_types WHERE code <> 'flat_marker'",
+        );
+        await assert.rejects(save(), /defaults are unavailable/);
+        await assertEmpty();
+        await client.query("ROLLBACK TO SAVEPOINT missing_flat");
+      }
+      const grave = await save();
+      await client.query("SET CONSTRAINTS ALL IMMEDIATE");
+      if (!expected) {
+        assert.equal(grave.invalid, "section_not_allowed");
+        await assertEmpty();
+        return;
+      }
+      assert.equal(grave.headstones.length, 1);
+      const [marker] = grave.headstones;
+      assert.equal(marker.markerType.code, expected);
+      assert.equal(marker.relationshipType, "primary");
+      assert.equal((await save()).headstones[0].id, marker.id);
+    } finally {
+      await client.query("ROLLBACK");
+      await client.end();
+    }
+  });
+}

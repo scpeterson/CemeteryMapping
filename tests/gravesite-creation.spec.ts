@@ -54,6 +54,9 @@ test("a lost response retries one combined save and publishes the new monument o
   await page.goto("/");
   const { dialog, monument, save } = await openForm(page);
   await monument.selectOption("__new__");
+  await expect(monument).toHaveAccessibleDescription(
+    /upright unless the location requires a flat marker/,
+  );
   await dialog.getByLabel("Latitude", { exact: true }).fill("40");
   await dialog.getByLabel("Longitude", { exact: true }).fill("-80");
   await save.click();
@@ -71,6 +74,7 @@ test("a lost response retries one combined save and publishes the new monument o
   await save.click();
   await expect(dialog).toBeHidden();
   await expect(page.locator(".detail-panel")).toContainText("Record ID: C-TEST");
+  expect(requests[0]).not.toHaveProperty("markerTypeId");
   expect(requests[0]).toMatchObject({
     operationId: expect.stringMatching(/^[a-f0-9-]{36}$/),
     createMonument: true,
@@ -125,3 +129,35 @@ test("failed existing monument association preserves the draft until a complete 
   expect(requests[0]).toMatchObject({ monumentId: marker.id, anchorMode: "monument" });
   expect(requests).toEqual(Array(3).fill(requests[0]));
 });
+
+for (const [code, label] of [
+  ["flat_marker", "Flat marker"],
+  ["upright_headstone", "Upright headstone"],
+]) {
+  test(`Add Gravesite displays the server-selected ${code} and respects the returned marker limit`, async ({
+    page,
+  }) => {
+    await fixture(page);
+    const restricted = code === "flat_marker";
+    const record = {
+      ...created,
+      locationPolicies: { single_primary_marker: restricted },
+      headstones: [{ ...marker, mediaAssets: [], markerType: { id: code, code, label } }],
+    };
+    await page.route("**/api/headstones/*/photo-contexts", (route) => route.fulfill({ json: [] }));
+    await page.route(endpoint, (route) => route.fulfill({ status: 201, json: record }));
+    await page.route(gravePath(created.id), (route) => route.fulfill({ json: record }));
+    await page.goto("/");
+    const { dialog, monument, save } = await openForm(page);
+    await monument.selectOption("__new__");
+    await dialog.getByLabel("Latitude", { exact: true }).fill("40");
+    await dialog.getByLabel("Longitude", { exact: true }).fill("-80");
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await page.getByRole("tab", { name: "Monuments and photos" }).click();
+    await expect(page.locator('[data-marker-section="information"] dd').first()).toHaveText(label);
+    const add = page.getByRole("button", { name: "Add marker", exact: true });
+    if (restricted) await expect(add).toBeDisabled();
+    else await expect(add).toBeEnabled();
+  });
+}
