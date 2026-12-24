@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { fixture } from "../tests/fixtures/cemetery";
-import type { GeoJSONSource } from "maplibre-gl";
+import type { GeoJSONSource, GeoJSONSourceDiff } from "maplibre-gl";
 import type { Map as MapLibreMap } from "maplibre-gl";
 declare global {
   interface Window {
@@ -50,6 +50,14 @@ test("compare full and incremental worker updates for one edited gravesite", asy
       });
       map.addLayer({ id: "benchmark", type: "fill", source: "benchmark" });
       const source = map.getSource("benchmark") as GeoJSONSource;
+      // Measure the application's updateData argument outside the timed worker round trip.
+      let lastDiff: GeoJSONSourceDiff | undefined;
+      const update = source.updateData.bind(source);
+      source.updateData = (diff) => {
+        lastDiff = diff;
+        return update(diff);
+      };
+      const applicationDiffBytes: number[] = [];
       const timings: Record<string, number[]> = { full: [], incremental: [], application: [] };
       // Alternate modes and omit warm-up samples; timing is reported, never a flaky CI threshold.
       for (let iteration = 0; iteration < 9; iteration++) {
@@ -59,6 +67,7 @@ test("compare full and incremental worker updates for one edited gravesite", asy
           await source.setData({ type: "FeatureCollection", features });
           const sync = createGeoJsonSourceUpdater();
           if (mode === "application") await sync(source, { type: "FeatureCollection", features });
+          lastDiff = undefined;
           const start = performance.now();
           const status = iteration % 2 ? "reserved" : "occupied";
           if (mode === "full") {
@@ -84,7 +93,13 @@ test("compare full and incremental worker updates for one edited gravesite", asy
               update: [{ id: "0", addOrUpdateProperties: [{ key: "status", value: status }] }],
             });
           }
-          if (iteration > 1) timings[mode].push(performance.now() - start);
+          if (iteration > 1) {
+            timings[mode].push(performance.now() - start);
+            if (mode === "application") {
+              if (!lastDiff) throw new Error("Expected an incremental gravesite update");
+              applicationDiffBytes.push(new TextEncoder().encode(JSON.stringify(lastDiff)).length);
+            }
+          }
         }
       }
       const median = (values: number[]) =>
@@ -94,6 +109,7 @@ test("compare full and incremental worker updates for one edited gravesite", asy
         fullMedianMs: median(timings.full),
         incrementalMedianMs: median(timings.incremental),
         applicationMedianMs: median(timings.application),
+        applicationMedianJsonBytes: median(applicationDiffBytes),
         samplesPerMode: timings.full.length,
         samplesMs: timings,
       });

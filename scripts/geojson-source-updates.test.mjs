@@ -11,6 +11,7 @@ const collection = (features) => ({ type: "FeatureCollection", features });
 function harness() {
   let records = new Map();
   const calls = [];
+  const updates = [];
   const listeners = new Set();
   return {
     on(type, listener) {
@@ -23,6 +24,7 @@ function harness() {
     },
     listenerCount: () => listeners.size,
     calls,
+    updates,
     records: () => [...records.values()],
     async setData(data) {
       calls.push("full");
@@ -33,17 +35,59 @@ function harness() {
       for (const id of diff.remove) records.delete(id);
       for (const f of diff.add) records.set(f.id, structuredClone(f));
       for (const update of diff.update) {
-        const properties = { ...records.get(update.id).properties };
-        for (const key of update.removeProperties) delete properties[key];
-        Object.assign(
-          properties,
-          Object.fromEntries(update.addOrUpdateProperties.map(({ key, value }) => [key, value])),
-        );
-        records.set(update.id, feature(update.id, properties, update.newGeometry.coordinates));
+        updates.push(structuredClone(update));
+        const record = records.get(update.id);
+        if (update.newGeometry) record.geometry = structuredClone(update.newGeometry);
+        for (const key of update.removeProperties ?? []) delete record.properties[key];
+        for (const { key, value } of update.addOrUpdateProperties ?? []) {
+          record.properties[key] = structuredClone(value);
+        }
       }
     },
   };
 }
+
+test("status, geometry and removal edits send only the changed fields", async () => {
+  const source = harness();
+  const sync = createGeoJsonSourceUpdater();
+  const point = feature(0, { status: "available", label: "A", tags: ["shared"] });
+  const data = collection([point]);
+  await sync(source, data);
+  point.properties.status = "reserved";
+  await sync(source, data);
+  point.geometry.coordinates[0] = 1;
+  await sync(source, data);
+  delete point.properties.label;
+  await sync(source, data);
+  assert.deepEqual(source.updates, [
+    { id: 0, addOrUpdateProperties: [{ key: "status", value: "reserved" }] },
+    { id: 0, newGeometry: point.geometry },
+    { id: 0, removeProperties: ["label"] },
+  ]);
+  assert.deepEqual(source.records(), [point]);
+  assert.deepEqual(source.calls, ["full", "incremental", "incremental", "incremental"]);
+});
+
+test("reordered properties skip writes and mixed changes preserve falsy and null values", async () => {
+  const source = harness();
+  const sync = createGeoJsonSourceUpdater();
+  await sync(source, collection([feature("m", { label: "old", linked: true, tags: [1] })]));
+  await sync(source, collection([feature("m", { tags: [1], linked: true, label: "old" })]));
+  assert.deepEqual(source.calls, ["full"]);
+  const next = feature("m", { linked: false, count: 0, label: "", lot: null, tags: [2] }, [3, 4]);
+  await sync(source, collection([next]));
+  assert.deepEqual(source.updates, [
+    {
+      id: "m",
+      newGeometry: next.geometry,
+      addOrUpdateProperties: Object.entries(next.properties).map(([key, value]) => ({
+        key,
+        value,
+      })),
+    },
+  ]);
+  assert.deepEqual(source.records(), [next]);
+});
 
 test("sparse edits, additions and removals preserve exact geometry and remove old properties", async () => {
   const source = harness(),

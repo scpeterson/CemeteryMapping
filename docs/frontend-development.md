@@ -293,6 +293,21 @@ Source-update effects depend on their geometry collections: boundaries, sections
 
 Run `tests/map-highlighting.spec.ts` to check real MapLibre source-update counts alongside selection and search behavior; it expects zero additional GeoJSON `setData` calls for those interactions.
 
+### Incremental MapLibre updates
+
+Graves, lots, and markers use stable feature IDs and serialized snapshots.
+For sparse edits, send only changed geometry, added or changed properties,
+and removed property names to `updateData`. A status change leaves the
+polygon untouched. A coordinate change leaves the properties untouched.
+Initial loads, invalid IDs, and changes affecting more than a quarter of
+the new collection (with a minimum allowance of one change) use `setData`.
+
+Run `npm run benchmark:map -- map-updates.spec.ts` to compare worker update
+times for 1,000 and 5,000 gravesites. The application measurement includes
+snapshot comparison. `applicationMedianJsonBytes` measures the UTF-8 JSON
+size of the application diff outside the timed interval. It is a proxy
+for the worker payload. Browser structured-clone sizes and timings vary.
+
 ### Recovering from MapLibre source errors
 
 MapLibre GL JS 6.23.0 can emit a source `error` event and still resolve the worker update promise. In `geoJsonSourceUpdates.ts`, listen on the individual source during each write and unsubscribe in `finally`. Treat an error event or a rejected promise as a failure. Only advance the snapshot after a successful write.
