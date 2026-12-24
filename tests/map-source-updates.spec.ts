@@ -9,7 +9,7 @@ import {
   geometry,
   summaries,
 } from "./fixtures/cemetery";
-import type { GeoJSONSource } from "maplibre-gl";
+import type { GeoJSONSource, GeoJSONSourceDiff } from "maplibre-gl";
 
 test("incremental worker updates preserve selection and replace properties, geometry and membership", async ({
   page,
@@ -28,6 +28,7 @@ test("incremental worker updates preserve selection and replace properties, geom
     const sync = createGeoJsonSourceUpdater();
     const initial = (await source.getData()) as GeoJSON.FeatureCollection;
     const calls: string[] = [];
+    const updates: GeoJSONSourceDiff[] = [];
     const full = source.setData.bind(source),
       incremental = source.updateData.bind(source);
     source.setData = (data) => {
@@ -36,6 +37,7 @@ test("incremental worker updates preserve selection and replace properties, geom
     };
     source.updateData = (diff) => {
       calls.push("incremental");
+      updates.push(structuredClone(diff));
       return incremental(diff);
     };
     await sync(source, initial);
@@ -49,6 +51,7 @@ test("incremental worker updates preserve selection and replace properties, geom
     await sync(source, next);
     delete next.features[0].properties!.obsolete;
     next.features[0].properties!.status = "reserved";
+    await sync(source, next);
     // A new geometry object verifies the worker replaces coordinates as well as properties.
     const polygon = structuredClone(initial.features[0].geometry) as GeoJSON.Polygon;
     polygon.coordinates = polygon.coordinates.map((ring) => ring.map(([x, y]) => [x + 0.00001, y]));
@@ -62,6 +65,7 @@ test("incremental worker updates preserve selection and replace properties, geom
     const afterAddition = (await source.getData()) as GeoJSON.FeatureCollection;
     return {
       calls,
+      updates,
       afterEdit,
       selected,
       afterRemoval,
@@ -75,6 +79,26 @@ test("incremental worker updates preserve selection and replace properties, geom
     "incremental",
     "incremental",
     "incremental",
+    "incremental",
+  ]);
+  expect(result.updates.slice(0, 3).map((diff) => diff.update)).toEqual([
+    [
+      {
+        id: key,
+        addOrUpdateProperties: [
+          { key: "status", value: "sold" },
+          { key: "obsolete", value: "remove me" },
+        ],
+      },
+    ],
+    [
+      {
+        id: key,
+        removeProperties: ["obsolete"],
+        addOrUpdateProperties: [{ key: "status", value: "reserved" }],
+      },
+    ],
+    [{ id: key, newGeometry: result.afterEdit.features[0].geometry }],
   ]);
   expect(result.selected).toBe(true);
   expect(result.afterEdit.features[0].properties).toMatchObject({ status: "reserved" });

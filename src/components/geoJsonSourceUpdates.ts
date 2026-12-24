@@ -1,4 +1,4 @@
-import type { GeoJSONSource, GeoJSONSourceDiff } from "maplibre-gl";
+import type { GeoJSONFeatureDiff, GeoJSONSource, GeoJSONSourceDiff } from "maplibre-gl";
 
 type Snapshot = Map<string | number, string>;
 
@@ -11,31 +11,57 @@ function snapshot(data: GeoJSON.FeatureCollection): Snapshot | undefined {
   return result;
 }
 
+// Only decode changed features. Compare the serialized snapshots so in-place
+// edits and optional properties omitted from GeoJSON are handled consistently.
+function featureChanges(
+  id: string | number,
+  before: string,
+  after: string,
+): GeoJSONFeatureDiff | undefined {
+  const old: GeoJSON.Feature = JSON.parse(before);
+  const next: GeoJSON.Feature = JSON.parse(after);
+  const previous = old.properties ?? {};
+  const properties = next.properties ?? {};
+  const change: GeoJSONFeatureDiff = { id };
+
+  if (JSON.stringify(old.geometry) !== JSON.stringify(next.geometry)) {
+    change.newGeometry = next.geometry;
+  }
+  for (const key of Object.keys(previous)) {
+    if (!Object.hasOwn(properties, key)) (change.removeProperties ??= []).push(key);
+  }
+  for (const [key, value] of Object.entries(properties)) {
+    if (Object.hasOwn(previous, key) && JSON.stringify(previous[key]) === JSON.stringify(value))
+      continue;
+    (change.addOrUpdateProperties ??= []).push({ key, value });
+  }
+  return change.newGeometry || change.removeProperties || change.addOrUpdateProperties
+    ? change
+    : undefined;
+}
+
 function changes(
   previous: Snapshot,
   next: Snapshot,
   data: GeoJSON.FeatureCollection,
-): GeoJSONSourceDiff {
+): GeoJSONSourceDiff | undefined {
+  // Stop constructing a diff once the source requires a full replacement.
+  const limit = Math.max(1, data.features.length / 4);
   const remove = [...previous.keys()].filter((id) => !next.has(id));
+  if (remove.length > limit) return undefined;
   const add: GeoJSON.Feature[] = [];
-  const update: NonNullable<GeoJSONSourceDiff["update"]> = [];
+  const update: GeoJSONFeatureDiff[] = [];
   for (const feature of data.features) {
     const id = feature.id!;
     const old = previous.get(id);
+    const current = next.get(id)!;
+    if (old === current) continue;
     if (old === undefined) add.push(feature);
-    else if (next.get(id) !== old) {
-      update.push({
-        id,
-        newGeometry: feature.geometry,
-        removeProperties: Object.keys(JSON.parse(old).properties ?? {}).filter(
-          (key) => !Object.hasOwn(feature.properties ?? {}, key),
-        ),
-        addOrUpdateProperties: Object.entries(feature.properties ?? {}).map(([key, value]) => ({
-          key,
-          value,
-        })),
-      });
+    else {
+      const change = featureChanges(id, old, current);
+      if (change) update.push(change);
     }
+    if (remove.length + add.length + update.length > limit) return undefined;
   }
   return { remove, add, update };
 }
@@ -89,7 +115,7 @@ export function createGeoJsonSourceUpdater(mode: "incremental" | "replace" = "in
       if (diff && count === 0) return;
       // Full replacements are simpler and cheaper for initial loads, invalid IDs,
       // or broad scope changes. Keep sparse edits on the incremental path.
-      if (!diff || count > Math.max(1, data.features.length / 4)) {
+      if (!diff) {
         await applyUpdate(source, () => source.setData(data));
       } else {
         try {
