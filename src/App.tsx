@@ -57,6 +57,16 @@ type PickedMarkerPoint = {
   pickedAt: number;
 };
 
+function useGraveCemeteryRecords<T extends { cemeteryId: string }>(
+  records: T[],
+  cemeteryId: string | undefined,
+) {
+  return useMemo(
+    () => (cemeteryId ? records.filter((record) => record.cemeteryId === cemeteryId) : []),
+    [records, cemeteryId],
+  );
+}
+
 export default function App() {
   useDraftNavigationGuard();
   const [mobileView, setMobileView] = useState<"search" | "map" | "details">("map");
@@ -121,13 +131,10 @@ export default function App() {
         grave.lot === selectedLot.id,
     );
   }, [data.graves, selectedLot]);
-  const selectedCemeteryGraves = useMemo(
-    () =>
-      selectedGrave
-        ? data.graves.filter((grave) => grave.cemeteryId === selectedGrave.cemeteryId)
-        : [],
-    [data.graves, selectedGrave],
-  );
+  const graveCemeteryId = selectedGrave?.cemeteryId;
+  const selectedCemeteryGraves = useGraveCemeteryRecords(data.graves, graveCemeteryId);
+  const selectedCemeteryLots = useGraveCemeteryRecords(data.lots, graveCemeteryId);
+  const selectedCemeteryHeadstones = useGraveCemeteryRecords(data.headstones, graveCemeteryId);
   const selectedLotRestrictedAreas = useMemo(() => {
     if (!selectedLot) return [];
     return (data.lotRestrictedAreas ?? []).filter(
@@ -405,12 +412,8 @@ export default function App() {
               lot={selectedLot}
               lotGraves={selectedLotGraves}
               cemeteryGraves={selectedCemeteryGraves}
-              cemeteryLots={data.lots.filter(
-                (lot) => !selectedGrave || lot.cemeteryId === selectedGrave.cemeteryId,
-              )}
-              cemeteryHeadstones={data.headstones.filter(
-                (headstone) => !selectedGrave || headstone.cemeteryId === selectedGrave.cemeteryId,
-              )}
+              cemeteryLots={selectedCemeteryLots}
+              cemeteryHeadstones={selectedCemeteryHeadstones}
               lotRestrictedAreas={selectedLotRestrictedAreas}
               grave={selectedGraveDetails}
               standaloneHeadstoneSummary={selectedHeadstone}

@@ -2,7 +2,7 @@ import { lazyModule } from "../../lazyModule";
 import { DetailTabs } from "./DetailTabs";
 import { GraveOverview } from "./FeatureOverview";
 import { FileText, Flag, History, Landmark, MapPinned, Plus, UserRound } from "lucide-react";
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { formatDate, formatGraveLabel } from "../../lib/format";
 import type {
   Burial,
@@ -159,9 +159,13 @@ export function GraveDetailPanel({
     "overview" | "people" | "monuments" | "records" | "sources" | "location"
   >("overview");
 
-  const inferredLot = grave
-    ? inferredLotForGrave(grave, cemeteryLots, cemeteryHeadstones)
-    : undefined;
+  const inferredLot = useMemo(
+    () =>
+      activeTab === "location" && grave
+        ? inferredLotForGrave(grave, cemeteryLots, cemeteryHeadstones)
+        : undefined,
+    [activeTab, grave, cemeteryLots, cemeteryHeadstones],
+  );
   const detailTabs: {
     id: "overview" | "people" | "monuments" | "records" | "sources" | "location";
     label: string;
