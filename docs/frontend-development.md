@@ -404,6 +404,20 @@ module recovery tests exercise both the Vite development server and
 built assets. The download boundary is a performance optimization.
 Continue to enforce permissions in the UI and API.
 
+## Searching the imported deed registry
+
+**Find imported record** searches only when clicked. Changing an owner's name,
+adding or removing an owner, switching entry methods or events, or closing the
+form cancels pending searches and clears matches, empty results and search
+errors. Returning to the same names requires a fresh search. Starting another
+search also hides previous matches while the request is pending.
+
+**Use this record** fills the current deed draft. For a single owner it fills
+missing street, municipality and state fields while preserving existing values.
+A failed lookup leaves the draft and any save error intact. Saving remains a
+separate action. `tests/deed-registry-search.spec.ts` covers these search
+transitions in Chromium and desktop and mobile WebKit.
+
 ## Retrying ownership transactions
 
 Record deed or transfer assigns a new UUID to each draft. The POST to
