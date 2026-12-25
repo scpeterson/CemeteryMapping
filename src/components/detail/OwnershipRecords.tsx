@@ -1,5 +1,5 @@
 import { lazyModule } from "../../lazyModule";
-import { isRecordConflict } from "../../api/apiClient";
+import { ApiError, SignInError, isRecordConflict } from "../../api/apiClient";
 import { ConflictRecovery } from "../ui/ConflictRecovery";
 import { fetchOwnerEdit } from "../../api/ownershipApi";
 import { useDraftState } from "../../hooks/useDraftState";
@@ -359,7 +359,7 @@ function OwnershipEventForm({
   const [hasSearchedRegistry, setHasSearchedRegistry] = useState(false);
 
   const startEditing = () => {
-    setForm(blankOwnershipForm(grave));
+    setForm({ ...blankOwnershipForm(grave), operationId: crypto.randomUUID() });
     setGravesiteFilter("");
     setMessage(undefined);
     setError(undefined);
@@ -453,6 +453,7 @@ function OwnershipEventForm({
 
   const save = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSaving) return;
     if (reviewedDeed && !confirmedDeed) {
       setError("Review the deed details and confirm them before saving.");
       return;
@@ -469,9 +470,20 @@ function OwnershipEventForm({
       setIsEditing(false);
       onFinished?.();
     } catch (saveError) {
-      setError(
-        saveError instanceof Error ? saveError.message : "Unable to record ownership event.",
-      );
+      if (
+        !initial &&
+        saveError instanceof ApiError &&
+        saveError.status === 0 &&
+        !(saveError instanceof SignInError)
+      ) {
+        setError(
+          "Could not confirm whether ownership was recorded. Check your connection and retry without changing or closing this form.",
+        );
+      } else {
+        setError(
+          saveError instanceof Error ? saveError.message : "Unable to record ownership event.",
+        );
+      }
     } finally {
       setIsSaving(false);
     }
@@ -516,6 +528,7 @@ function OwnershipEventForm({
   return (
     <form
       aria-label={initial ? "Edit ownership" : "Record ownership"}
+      inert={isSaving}
       className="ownership-form"
       onSubmit={(event) => void save(event)}
     >

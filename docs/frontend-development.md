@@ -404,6 +404,26 @@ module recovery tests exercise both the Vite development server and
 built assets. The download boundary is a performance optimization.
 Continue to enforce permissions in the UI and API.
 
+## Retrying ownership transactions
+
+Record deed or transfer assigns a new UUID to each draft. The POST to
+`/api/cemeteries/:cemeteryId/grave-spaces/:id/ownership-events` requires
+that UUID in `operationId`. If the response is lost, retry the unchanged
+draft in the same form. Closing or reloading starts a new request. Check
+ownership history before re-entering a transaction.
+
+The server checks cemetery access and resolves the selected lot or gravesites
+before replay. It commits the event, parties, rights and actor-specific receipt
+together. Only the event ID is stored in the receipt response. A matching retry
+returns that ID. Reusing a committed ID with different validated data or
+different resolved targets returns HTTP 409. Review the ownership history if
+the event or its rights have been removed. Separate drafts can intentionally
+record similar transactions. PATCH edits continue to require an ownership revision.
+
+`scripts/ownership-retries.integration.mjs` covers rollback, concurrent saves,
+and all three ownership scopes. `tests/ownership-retries.spec.ts` exercises
+interrupted responses, conflict recovery and new drafts in Chromium and WebKit.
+
 ## Add Gravesite performance
 
 The Add Gravesite form downloads on first use by an administrator or

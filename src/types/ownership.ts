@@ -45,7 +45,8 @@ export type OwnershipEvent = {
   toOwnerNames: string[];
 };
 
-export type OwnershipEventType = "deed" | "sale" | "gift" | "church_council_action" | "correction" | "release";
+export type OwnershipEventType =
+  "deed" | "sale" | "gift" | "church_council_action" | "correction" | "release";
 
 export type OwnershipTargetScope = "selected_gravesite" | "selected_lot" | "listed_gravesites";
 
@@ -62,6 +63,7 @@ export type OwnershipPartyInput = {
 };
 
 export type SaveOwnershipEventInput = {
+  operationId?: string;
   editingEventId?: string;
   expectedRevision?: string;
   owners: OwnershipPartyInput[];
