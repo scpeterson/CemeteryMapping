@@ -7,7 +7,8 @@ import { type SubmitEvent, Suspense, useState } from "react";
 import type { DeedOwnershipReview } from "./DeedOwnershipAssist";
 const DeedOwnershipAssist = lazyModule(() => import("./DeedOwnershipAssist"));
 import { Landmark, Pencil, Trash2 } from "lucide-react";
-import { fetchOwnershipEditor, fetchDeedRegistrySuggestions } from "../../api/cemeteryApi";
+import { DeedRegistrySearch } from "./DeedRegistrySearch";
+import { fetchOwnershipEditor } from "../../api/cemeteryApi";
 import { formatGraveLabel } from "../../lib/format";
 import type {
   DeedRegistrySuggestion,
@@ -354,42 +355,15 @@ function OwnershipEventForm({
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string>();
   const [error, setError] = useState<string>();
-  const [registrySuggestions, setRegistrySuggestions] = useState<DeedRegistrySuggestion[]>([]);
-  const [isSearchingRegistry, setIsSearchingRegistry] = useState(false);
-  const [hasSearchedRegistry, setHasSearchedRegistry] = useState(false);
-
   const startEditing = () => {
     setForm({ ...blankOwnershipForm(grave), operationId: crypto.randomUUID() });
     setGravesiteFilter("");
     setMessage(undefined);
     setError(undefined);
-    setRegistrySuggestions([]);
-    setHasSearchedRegistry(false);
     setEntryMethod("manual");
     setReviewedDeed(undefined);
     setConfirmedDeed(false);
     setIsEditing(true);
-  };
-
-  const searchRegistry = async () => {
-    const ownerNames = form.owners
-      .map((owner) => [owner.firstName, owner.lastName].filter(Boolean).join(" "))
-      .filter(Boolean)
-      .join(" ");
-    setIsSearchingRegistry(true);
-    setError(undefined);
-    try {
-      setRegistrySuggestions(await fetchDeedRegistrySuggestions(grave.cemeteryId, ownerNames));
-      setHasSearchedRegistry(true);
-    } catch (searchError) {
-      setError(
-        searchError instanceof Error
-          ? searchError.message
-          : "Unable to search the imported deed registry.",
-      );
-    } finally {
-      setIsSearchingRegistry(false);
-    }
   };
 
   const applyRegistrySuggestion = (suggestion: DeedRegistrySuggestion) => {
@@ -410,8 +384,6 @@ function OwnershipEventForm({
             }))
           : current.owners,
     }));
-    setRegistrySuggestions([]);
-    setHasSearchedRegistry(false);
   };
 
   const applyDeedReview = (review: DeedOwnershipReview) => {
@@ -617,53 +589,19 @@ function OwnershipEventForm({
         </p>
       ) : null}
       {form.eventType === "deed" ? (
-        <section className="ownership-registry-assist ownership-wide-field">
-          <div>
-            <strong>Imported registry</strong>
-            <span>
-              Reuse the source, tab lines, remarks, date, deed-file status, and available address
-              from the 2017 and Updated 2022 tabs.
-            </span>
-          </div>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => void searchRegistry()}
-            disabled={
-              isSearchingRegistry ||
-              form.owners.every((owner) => !owner.firstName.trim() && !owner.lastName.trim())
-            }
-          >
-            {isSearchingRegistry ? "Searching..." : "Find imported record"}
-          </button>
-          {!hasSearchedRegistry && !isSearchingRegistry ? null : (
-            <div className="ownership-registry-results">
-              {registrySuggestions.map((suggestion) => (
-                <article key={suggestion.id}>
-                  <div>
-                    <strong>{suggestion.ownerDisplayName}</strong>
-                    <span>{suggestion.notes.replace(/\n/gu, " · ")}</span>
-                    <span>
-                      Date: {suggestion.effectiveDate || "not recorded"} · Historical location:{" "}
-                      {[
-                        suggestion.modernSection && `Section ${suggestion.modernSection}`,
-                        suggestion.lotText && `Lot ${suggestion.lotText}`,
-                      ]
-                        .filter(Boolean)
-                        .join(", ") || "not recorded"}
-                    </span>
-                  </div>
-                  <button type="button" onClick={() => applyRegistrySuggestion(suggestion)}>
-                    Use this record
-                  </button>
-                </article>
-              ))}
-              {!isSearchingRegistry && registrySuggestions.length === 0 ? (
-                <p>No imported owner matched those names.</p>
-              ) : null}
-            </div>
-          )}
-        </section>
+        <DeedRegistrySearch
+          key={JSON.stringify([
+            grave.cemeteryId,
+            grave.id,
+            form.editingEventId,
+            entryMethod,
+            reviewedDeed?.filename,
+            form.owners.map((owner) => [owner.firstName, owner.lastName]),
+          ])}
+          cemeteryId={grave.cemeteryId}
+          owners={form.owners}
+          onApply={applyRegistrySuggestion}
+        />
       ) : null}
       <label>
         Event

@@ -9,6 +9,7 @@ export default defineConfig({
     "targeted-mutations.spec.ts",
     "standalone-marker.spec.ts",
     "ownership-retries.spec.ts",
+    "deed-registry-search.spec.ts",
     "improvements.spec.ts",
     "overview.spec.ts",
     "grave-lot-assignment.spec.ts",
