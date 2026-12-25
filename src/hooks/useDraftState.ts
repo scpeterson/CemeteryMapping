@@ -23,7 +23,7 @@ export function confirmDiscardChanges() {
 export function useDraftState<T>(
   initial: T | (() => T),
   onDiscard?: () => void,
-): [T, Dispatch<SetStateAction<T>>] {
+): [T, Dispatch<SetStateAction<T>>, () => boolean] {
   const id = useId();
   const [state, setState] = useState(() => {
     const value = initial instanceof Function ? initial() : initial;
@@ -37,12 +37,16 @@ export function useDraftState<T>(
     );
   }, []);
   // Register committed values before navigation can occur, but serialize only
-  // when navigation/unload actually asks whether they differ from the baseline.
+  // when navigation, unload or a record replacement needs a dirty check.
+  const isDirty = useCallback(
+    () =>
+      state.value !== state.baseline &&
+      JSON.stringify(state.value) !== JSON.stringify(state.baseline),
+    [state],
+  );
   useLayoutEffect(() => {
     drafts.set(id, {
-      isDirty: () =>
-        state.value !== state.baseline &&
-        JSON.stringify(state.value) !== JSON.stringify(state.baseline),
+      isDirty,
       discard: () => {
         onDiscard?.();
         // Remove immediately so a second check in the same event does not prompt again.
@@ -53,8 +57,8 @@ export function useDraftState<T>(
     return () => {
       drafts.delete(id);
     };
-  }, [id, state, onDiscard]);
-  return [state.value, setDraft];
+  }, [id, isDirty, onDiscard]);
+  return [state.value, setDraft, isDirty];
 }
 
 export function useDraftNavigationGuard() {

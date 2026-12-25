@@ -37,7 +37,7 @@ export function useAdminWorkflows({
     canManageUsers: access.canManageUsers,
     setMessage,
   });
-  const deeds = useDeedAdministration({ setError, setMessage, setActiveTab });
+  const deeds = useDeedAdministration({ activeTab, setError, setMessage, setActiveTab });
   const readings = useNorthHillsAdministration({
     setError,
     setActiveTab,
