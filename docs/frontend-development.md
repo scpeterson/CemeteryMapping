@@ -404,6 +404,20 @@ module recovery tests exercise both the Vite development server and
 built assets. The download boundary is a performance optimization.
 Continue to enforce permissions in the UI and API.
 
+## Filtering deed investigation cases
+
+In **Admin → Deeds**, **Find cases** refreshes the selected case and action
+from the returned records. If the case disappears, the editor loads the first
+match and clears the action. No matches open a blank case with action saving
+disabled. Failed searches leave both drafts intact. A successful search asks
+before replacing unsaved changes. Cancel keeps the current list and drafts.
+
+Editing a case or action, changing filters, choosing a record, starting a new
+case or leaving Deeds cancels pending case searches. The workbench locks during
+writes so a delayed save cannot switch the editor back to a previous case.
+`tests/deed-investigation-cases.spec.ts` checks the submitted IDs and fields,
+draft protection, delayed responses and saves.
+
 ## Searching the imported deed registry
 
 **Find imported record** searches only when clicked. Changing an owner's name,

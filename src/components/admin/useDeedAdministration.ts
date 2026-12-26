@@ -1,6 +1,6 @@
 import { useDraftState } from "../../hooks/useDraftState";
 import type * as React from "react";
-import { type SubmitEvent, useMemo, useState } from "react";
+import { type SubmitEvent, useCallback, useLayoutEffect, useRef, useMemo, useState } from "react";
 import {
   createDeedInvestigationAction,
   createDeedInvestigationCase,
@@ -35,12 +35,13 @@ import {
 } from "./adminWorkflowConfig";
 
 type Context = {
+  activeTab: AdminTab;
   setError: React.Dispatch<React.SetStateAction<string | undefined>>;
   setMessage: React.Dispatch<React.SetStateAction<string | undefined>>;
   setActiveTab: React.Dispatch<React.SetStateAction<AdminTab>>;
 };
 
-export function useDeedAdministration({ setError, setMessage, setActiveTab }: Context) {
+export function useDeedAdministration({ activeTab, setError, setMessage, setActiveTab }: Context) {
   const [deedRegistryReview, setDeedRegistryReview] =
     useState<DeedRegistryReview>(emptyDeedRegistryReview);
 
@@ -53,15 +54,14 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
 
   const [selectedDeedCaseId, setSelectedDeedCaseId] = useState("");
 
-  const [deedCaseForm, setDeedCaseForm] = useDraftState<SaveDeedInvestigationCaseInput>(() =>
-    blankDeedCaseForm(),
+  const [deedCaseForm, setDeedCaseForm, caseDirty] = useDraftState<SaveDeedInvestigationCaseInput>(
+    () => blankDeedCaseForm(),
   );
 
   const [selectedDeedActionId, setSelectedDeedActionId] = useState("");
 
-  const [deedActionForm, setDeedActionForm] = useDraftState<SaveDeedInvestigationActionInput>(() =>
-    blankDeedActionForm(),
-  );
+  const [deedActionForm, setDeedActionForm, actionDirty] =
+    useDraftState<SaveDeedInvestigationActionInput>(() => blankDeedActionForm());
 
   const [isLoadingDeedReview, setIsLoadingDeedReview] = useState(false);
 
@@ -159,44 +159,74 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
     void loadDeedRegistryReview(deedReviewFilters);
   };
 
+  const caseRequest = useRef<AbortController | null>(null);
+  const writing = Boolean(savingDeedCaseKey || savingDeedActionKey);
+
+  const cancelCaseRequest = useCallback(() => {
+    caseRequest.current?.abort();
+    caseRequest.current = null;
+    setIsLoadingDeedCases(false);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (activeTab === "deeds") return cancelCaseRequest;
+  }, [activeTab, cancelCaseRequest]);
+
+  // A case and its action editor always move together, including an empty result.
+  const showCase = (investigation?: DeedInvestigationCase, action?: DeedInvestigationAction) => {
+    setSelectedDeedCaseId(investigation?.id ?? "");
+    setDeedCaseForm(investigation ? deedCaseFormFromCase(investigation) : blankDeedCaseForm());
+    setSelectedDeedActionId(action?.id ?? "");
+    setDeedActionForm(action ? deedActionFormFromAction(action) : blankDeedActionForm());
+  };
+
   const loadDeedCases = async (filters = deedCaseFilters) => {
+    if (writing) return;
+    caseRequest.current?.abort();
+    const controller = new AbortController();
+    caseRequest.current = controller;
     setIsLoadingDeedCases(true);
     setError(undefined);
-
     try {
-      const nextCases = await fetchDeedInvestigationCases(filters);
+      const nextCases = await fetchDeedInvestigationCases(filters, controller.signal);
+      if (controller.signal.aborted) return;
+      // Wait for a successful response before asking to replace either draft.
+      if (
+        (caseDirty() || actionDirty()) &&
+        !window.confirm("Discard unsaved case and action changes? Choose Cancel to keep editing.")
+      )
+        return;
+      const next = nextCases.find((item) => item.id === selectedDeedCaseId) ?? nextCases[0];
+      const action =
+        next?.id === selectedDeedCaseId
+          ? next.recommendedActions.find((item) => item.id === selectedDeedActionId)
+          : undefined;
       setDeedCases(nextCases);
-      setSelectedDeedCaseId((current) =>
-        nextCases.some((investigation) => investigation.id === current)
-          ? current
-          : (nextCases[0]?.id ?? ""),
-      );
-      if (!selectedDeedCaseId && nextCases[0]) setDeedCaseForm(deedCaseFormFromCase(nextCases[0]));
+      showCase(next, action);
     } catch (loadError) {
-      setError(
-        loadError instanceof Error ? loadError.message : "Unable to load deed investigation cases.",
-      );
+      if (!controller.signal.aborted)
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "Unable to load deed investigation cases.",
+        );
     } finally {
-      setIsLoadingDeedCases(false);
+      if (caseRequest.current === controller && !controller.signal.aborted) {
+        caseRequest.current = null;
+        setIsLoadingDeedCases(false);
+      }
     }
   };
 
-  const selectDeedCase = (investigation: DeedInvestigationCase) => {
-    setSelectedDeedCaseId(investigation.id);
-    setDeedCaseForm(deedCaseFormFromCase(investigation));
-    setSelectedDeedActionId("");
-    setDeedActionForm(blankDeedActionForm());
-  };
-
-  const startNewDeedCase = () => {
-    setSelectedDeedCaseId("");
-    setDeedCaseForm(blankDeedCaseForm());
-    setSelectedDeedActionId("");
-    setDeedActionForm(blankDeedActionForm());
+  const selectDeedCase = (investigation?: DeedInvestigationCase) => {
+    cancelCaseRequest();
+    showCase(investigation);
   };
 
   const saveDeedCase = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (writing) return;
+    cancelCaseRequest();
     setSavingDeedCaseKey(selectedDeedCaseId || "new");
     setError(undefined);
     setMessage(undefined);
@@ -222,11 +252,13 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
   };
 
   const selectDeedAction = (action: DeedInvestigationAction) => {
+    cancelCaseRequest();
     setSelectedDeedActionId(action.id);
     setDeedActionForm(deedActionFormFromAction(action));
   };
 
   const startNewDeedAction = () => {
+    cancelCaseRequest();
     setSelectedDeedActionId("");
     setDeedActionForm({
       ...blankDeedActionForm(),
@@ -237,6 +269,8 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
 
   const saveDeedAction = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (writing) return;
+    cancelCaseRequest();
     if (!selectedDeedCaseId) {
       setError("Save or select an investigation case before adding recommended actions.");
       return;
@@ -284,6 +318,8 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
   };
 
   const attachEntryToSelectedDeedCase = async (entry: DeedRegistryReviewEntry) => {
+    if (writing) return;
+    cancelCaseRequest();
     if (!selectedDeedCaseId) {
       setError("Select or create an investigation case before attaching deed evidence.");
       return;
@@ -324,13 +360,22 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
     setDeedReviewFilters,
     deedCases,
     deedCaseFilters,
-    setDeedCaseFilters,
+    setDeedCaseFilters: (next: Parameters<typeof setDeedCaseFilters>[0]) => {
+      cancelCaseRequest();
+      setDeedCaseFilters(next);
+    },
     selectedDeedCaseId,
     deedCaseForm,
-    setDeedCaseForm,
+    setDeedCaseForm: (next: Parameters<typeof setDeedCaseForm>[0]) => {
+      cancelCaseRequest();
+      setDeedCaseForm(next);
+    },
     selectedDeedActionId,
     deedActionForm,
-    setDeedActionForm,
+    setDeedActionForm: (next: Parameters<typeof setDeedActionForm>[0]) => {
+      cancelCaseRequest();
+      setDeedActionForm(next);
+    },
     isLoadingDeedReview,
     isLoadingDeedCases,
     savingDeedCaseKey,
@@ -349,7 +394,7 @@ export function useDeedAdministration({ setError, setMessage, setActiveTab }: Co
     applyDeedReviewFilters,
     loadDeedCases,
     selectDeedCase,
-    startNewDeedCase,
+    startNewDeedCase: () => selectDeedCase(),
     saveDeedCase,
     selectDeedAction,
     startNewDeedAction,
