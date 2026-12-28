@@ -391,6 +391,22 @@ and existing burials remain usable if the form download fails.
 modules and built assets, including reuse, permissions, selection changes,
 cancellation, and download failures.
 
+## Birth and death location searches
+
+The burial editor tracks birth and death lookups independently. Editing search
+text or choosing a dropdown value clears that field’s matches, messages and
+retry buttons and cancels any pending request. A new search hides the previous
+matches immediately. Failed searches and verifications keep the selected place.
+
+Choosing **Use** starts verification. Saving waits until both fields finish
+verification or the user cancels their pending choices. A search alone leaves
+saving available. Closing the editor or reloading after a conflict discards both
+lookups. A canceled request may already have imported a place on the server,
+but its response cannot change the burial draft.
+
+`tests/burial-place-search.spec.ts` checks delayed responses, retries, overrides,
+conflict recovery and saved place IDs in Chromium and desktop and mobile WebKit.
+
 ## Ownership management downloads
 
 Keep `OwnershipRecords` behind both the People tab and `canViewOwnership`.

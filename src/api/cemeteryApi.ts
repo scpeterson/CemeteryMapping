@@ -108,20 +108,25 @@ export async function createBurial(
   return jsonResponse(response, "Add burial API", parseBurialResponse);
 }
 
-export async function searchGeographicPlaces(query: string): Promise<PlaceSearchResponse> {
+export async function searchGeographicPlaces(
+  query: string,
+  signal?: AbortSignal,
+): Promise<PlaceSearchResponse> {
   const response = await authorizedFetch(
     `${normalizeBaseUrl(apiBaseUrl)}/places/search?q=${encodeURIComponent(query)}`,
+    { signal },
   );
   return jsonResponse<PlaceSearchResponse>(response, "Place search API");
 }
 
 export async function importVerifiedPlace(
   candidate: GeographicPlaceCandidate,
+  signal?: AbortSignal,
 ): Promise<VerifiedPlace> {
-  const response = await authorizedFetch(
-    `${normalizeBaseUrl(apiBaseUrl)}/places/import`,
-    jsonRequest("POST", { providerId: candidate.providerId }),
-  );
+  const response = await authorizedFetch(`${normalizeBaseUrl(apiBaseUrl)}/places/import`, {
+    ...jsonRequest("POST", { providerId: candidate.providerId }),
+    signal,
+  });
   return jsonResponse<VerifiedPlace>(response, "Place import API");
 }
 
