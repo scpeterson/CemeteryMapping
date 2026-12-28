@@ -68,6 +68,10 @@ export function BurialRecord({
     (option) => option.militaryBranchCode === form.militaryBranchCode,
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [verifyingBirth, setVerifyingBirth] = useState(false);
+  const [verifyingDeath, setVerifyingDeath] = useState(false);
+  const [placeRevision, setPlaceRevision] = useState(0);
+  const saveDisabled = isSaving || verifyingBirth || verifyingDeath;
   const [error, setError] = useState<string>();
   const [conflict, setConflict] = useState(false);
   const errorId = useId();
@@ -110,6 +114,7 @@ export function BurialRecord({
 
   const save = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (saveDisabled) return;
     setIsSaving(true);
     setConflict(false);
     setError(undefined);
@@ -127,7 +132,11 @@ export function BurialRecord({
 
   if (isEditing) {
     return (
-      <LookupForm className="burial-record burial-form" onSubmit={(event) => void save(event)}>
+      <LookupForm
+        inert={isSaving}
+        className="burial-record burial-form"
+        onSubmit={(event) => void save(event)}
+      >
         <BurialNameFields form={form} setForm={setForm} />
         <label>
           Birth date
@@ -154,12 +163,16 @@ export function BurialRecord({
           />
         </label>
         <BurialPlaceField
+          key={`birth-${placeRevision}`}
+          onVerifyingChange={setVerifyingBirth}
           label="Birth location"
           value={form.birthPlaceId}
           places={lookups.verifiedPlaces}
           onChange={(birthPlaceId) => setForm((current) => ({ ...current, birthPlaceId }))}
         />
         <BurialPlaceField
+          key={`death-${placeRevision}`}
+          onVerifyingChange={setVerifyingDeath}
           label="Death location"
           value={form.deathPlaceId}
           places={lookups.verifiedPlaces}
@@ -424,6 +437,7 @@ export function BurialRecord({
             disabled={isSaving}
             reload={async () => {
               setForm(blankBurialForm(await fetchBurial(burial.id)));
+              setPlaceRevision((current) => current + 1);
               setError(undefined);
               setConflict(false);
             }}
@@ -443,7 +457,7 @@ export function BurialRecord({
           >
             Cancel
           </button>
-          <LookupSaveButton type="submit" disabled={isSaving}>
+          <LookupSaveButton type="submit" disabled={saveDisabled}>
             {isSaving ? "Saving..." : creating ? "Add burial" : "Save burial"}
           </LookupSaveButton>
         </div>
