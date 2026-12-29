@@ -107,6 +107,7 @@ test("release selection shows dated historical notes and resets when reopened", 
   const selector = panel.getByRole("combobox", { name: "Release version" });
   await expect(selector).toHaveValue(version);
   await expect(selector.locator("option")).toHaveText([
+    "v0.6.0 - 12/29/2026",
     "v0.5.0 - 12/17/2026",
     "v0.4.0 - 12/01/2026",
     "v0.3.0 - 11/18/2026",

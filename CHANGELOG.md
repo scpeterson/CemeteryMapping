@@ -4,15 +4,40 @@ This project uses semantic application versions and GitHub releases. Each releas
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-29
+
+### Records, maps and fieldwork
+
+- Save a new gravesite and monument in one transaction, apply cemetery location
+  rules and guard against duplicates when retrying monument or ownership saves.
+- Discard obsolete searches and selections when switching cemeteries, deed
+  cases, burial locations or administrative records.
+- Load editors on demand, reuse local search indexes and send smaller map
+  updates. Retry failed layers without applying superseded results.
+- Verify offline fieldwork downloads before replacing the previous cache.
+
 - Keep the current editor open when a feature fails to download. Users can
   minimize the notice, save their work and refresh after reconnecting
   ([PR #1075](https://github.com/scpeterson/CemeteryMapping/pull/1075)).
 - Limit how long API requests wait and respect server guidance when retrying
   map startup. A timed-out save or upload prompts users to check the result
   before trying again ([PR #1076](https://github.com/scpeterson/CemeteryMapping/pull/1076)).
-
 - Add a release selector to **What's new**, showing each available version and
   release date. Open on the installed version and browse historical release notes.
+
+### Runtime and verification
+
+- Upgrade Node.js to 26.15.1, PostgreSQL to 18.7, MapLibre GL JS to 6.23.0,
+  Auth0 React to 2.32.0 and Playwright to 1.66.1. Improve sign-in recovery,
+  limit management request duration and enforce zero ESLint warnings in CI.
+- [Changes since v0.5.0](https://github.com/scpeterson/CemeteryMapping/compare/v0.5.0...v0.6.0)
+  include PRs #1030–1037, #1042–1096 and #1101–1106 plus release preparation.
+  No intentional breaking application changes. Schema remains at migration 529.
+  No migration, data repair or media refresh is required.
+- Require PR and merged-commit CI. Verify each runtime's version, commit,
+  build time and release selector. Physical-phone acceptance remains separate.
+  For recovery, restore the previous application build and its configuration.
+  This does not reverse saved records or queued offline work.
 
 ## 0.5.0 — 2026-12-17
 
