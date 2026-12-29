@@ -65,6 +65,7 @@ export type DeedsAdminTabProps = {
   applyDeedReviewFilters: (event: SubmitEvent<HTMLFormElement>) => void;
   isLoadingDeedReview: boolean;
   setDeedReviewFilters: Dispatch<SetStateAction<DeedRegistryReviewFilters>>;
+  cancelDeedSearch: () => void;
   loadDeedRegistryReview: (filters?: DeedRegistryReviewFilters) => Promise<void>;
   selectedDeedBatch: DeedRegistryReview["batches"][number] | undefined;
   deedResearchTerms: string[];

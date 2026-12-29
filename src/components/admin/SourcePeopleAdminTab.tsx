@@ -65,7 +65,10 @@ export function SourcePeopleAdminTab({
 }: Props) {
   return (
     <>
-      <section className="admin-section source-people-section">
+      <section
+        className="admin-section source-people-section"
+        inert={Boolean(savingSourcePersonKey)}
+      >
         <div className="section-title">
           <BookOpenText size={17} aria-hidden="true" />
           <h3>Source People</h3>
@@ -547,6 +550,7 @@ export function SourcePeopleAdminTab({
               <button
                 type="button"
                 className="secondary-button"
+                data-discard-draft
                 onClick={startNewSourcePersonRecord}
               >
                 Clear form

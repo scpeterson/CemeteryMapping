@@ -1,3 +1,4 @@
+import { useAdminSearch } from "../useAdminSearch";
 import { type SubmitEvent, useEffect, useMemo, useState } from "react";
 import { formatAdminTimestamp } from "../../../lib/format";
 import { type AdminEventTabProps, formatEventJson, retentionResultText } from "./shared";
@@ -55,7 +56,8 @@ export function SystemEventsAdminTab({ onError, onMessage }: AdminEventTabProps)
     reason: "",
   });
   const [purgeResult, setPurgeResult] = useState<SystemEventRetentionPurgeResult>();
-  const [isLoadingEvents, setIsLoadingEvents] = useState(false);
+  const search = useAdminSearch(filters, onError);
+  const isLoadingEvents = search.loading;
   const [isLoadingPolicy, setIsLoadingPolicy] = useState(false);
   const [isSavingPolicy, setIsSavingPolicy] = useState(false);
   const [isPurgingEvents, setIsPurgingEvents] = useState(false);
@@ -64,25 +66,24 @@ export function SystemEventsAdminTab({ onError, onMessage }: AdminEventTabProps)
     [events, selectedEventId],
   );
 
-  const updateFilter = (patch: Partial<SystemEventFilters>) =>
+  const updateFilter = (patch: Partial<SystemEventFilters>) => {
+    search.cancel();
     setFilters((current) => ({ ...current, ...patch }));
+  };
   const updateRetentionForm = (patch: Partial<SaveSystemEventRetentionPolicyInput>) =>
     setRetentionForm((current) => ({ ...current, ...patch }));
 
   const loadEvents = async (nextFilters = filters) => {
-    setIsLoadingEvents(true);
-    onError(undefined);
-    try {
-      const nextEvents = await fetchSystemEvents(nextFilters);
-      setEvents(nextEvents);
-      setSelectedEventId((current) =>
-        nextEvents.some((event) => event.id === current) ? current : (nextEvents[0]?.id ?? ""),
-      );
-    } catch (loadError) {
-      onError(loadError instanceof Error ? loadError.message : "Unable to load system events.");
-    } finally {
-      setIsLoadingEvents(false);
-    }
+    return search.run(
+      (signal) => fetchSystemEvents(nextFilters, signal),
+      (nextEvents) => {
+        setEvents(nextEvents);
+        setSelectedEventId((current) =>
+          nextEvents.some((event) => event.id === current) ? current : (nextEvents[0]?.id ?? ""),
+        );
+      },
+      "Unable to load system events.",
+    );
   };
 
   const loadPolicy = async () => {
@@ -409,7 +410,10 @@ export function SystemEventsAdminTab({ onError, onMessage }: AdminEventTabProps)
                   ? `system-event-row is-selected severity-${event.severity}`
                   : `system-event-row severity-${event.severity}`
               }
-              onClick={() => setSelectedEventId(event.id)}
+              onClick={() => {
+                search.cancel();
+                setSelectedEventId(event.id);
+              }}
               title="Show details for this system event."
             >
               <span>

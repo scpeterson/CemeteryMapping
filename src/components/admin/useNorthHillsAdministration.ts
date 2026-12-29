@@ -1,3 +1,4 @@
+import { useAdminSearch } from "./useAdminSearch";
 import { useConfirmation } from "../ui/confirmationContext";
 import { useDraftState } from "../../hooks/useDraftState";
 import type * as React from "react";
@@ -34,6 +35,7 @@ import {
 } from "./adminWorkflowConfig";
 
 type Context = {
+  activeTab: AdminTab;
   setError: React.Dispatch<React.SetStateAction<string | undefined>>;
   setActiveTab: React.Dispatch<React.SetStateAction<AdminTab>>;
   setMessage: React.Dispatch<React.SetStateAction<string | undefined>>;
@@ -123,6 +125,7 @@ function updateNorthHillsEntryEvidence(
 }
 
 export function useNorthHillsAdministration({
+  activeTab,
   setError,
   setActiveTab,
   setMessage,
@@ -147,7 +150,8 @@ export function useNorthHillsAdministration({
     () => new Set(),
   );
 
-  const [isLoadingNorthHillsReview, setIsLoadingNorthHillsReview] = useState(false);
+  const search = useAdminSearch(northHillsReviewFilters, setError, activeTab, "readings");
+  const isLoadingNorthHillsReview = search.loading;
 
   const [savingEvidenceKey, setSavingEvidenceKey] = useState<string>();
 
@@ -180,27 +184,22 @@ export function useNorthHillsAdministration({
     });
   }, [visibleNorthHillsEntryIds]);
 
-  const loadNorthHillsOcrReview = async (filters = northHillsReviewFilters) => {
-    setIsLoadingNorthHillsReview(true);
-    setError(undefined);
-
-    try {
-      const nextReview = await fetchNorthHillsOcrReview(filters);
-      setNorthHillsOcrReview(nextReview);
-      setNorthHillsReviewFilters((current) => ({
-        ...current,
-        batchId: nextReview.selectedBatchId,
-      }));
-    } catch (loadError) {
-      setError(
-        loadError instanceof Error ? loadError.message : "Unable to load North Hills readings.",
-      );
-    } finally {
-      setIsLoadingNorthHillsReview(false);
-    }
+  const loadNorthHillsOcrReview = async (nextFilters = northHillsReviewFilters) => {
+    return search.run(
+      (signal) => fetchNorthHillsOcrReview(nextFilters, signal),
+      (nextReview) => {
+        setNorthHillsOcrReview(nextReview);
+        setNorthHillsReviewFilters((current) => ({
+          ...current,
+          batchId: nextReview.selectedBatchId,
+        }));
+      },
+      "Unable to load North Hills readings.",
+    );
   };
 
   const updateNorthHillsReviewFilter = (patch: Partial<NorthHillsOcrReviewFilters>) => {
+    search.cancel();
     setNorthHillsReviewFilters((current) => ({ ...current, ...patch }));
   };
 
@@ -210,6 +209,7 @@ export function useNorthHillsAdministration({
   };
 
   const toggleNorthHillsEntrySelection = (entryId: string) => {
+    search.cancel();
     setSelectedNorthHillsEntryIds((current) => {
       const next = new Set(current);
       if (next.has(entryId)) next.delete(entryId);
@@ -219,6 +219,7 @@ export function useNorthHillsAdministration({
   };
 
   const toggleVisibleNorthHillsEntries = () => {
+    search.cancel();
     setSelectedNorthHillsEntryIds((current) => {
       const allVisibleSelected =
         visibleNorthHillsEntryIds.length > 0 &&
@@ -255,6 +256,7 @@ export function useNorthHillsAdministration({
   };
 
   const startNorthHillsEntryEdit = (entry: NorthHillsOcrReviewEntry) => {
+    search.cancel();
     setEditingNorthHillsEntryId(entry.id);
     setNorthHillsEntryForm(northHillsEditFormFromEntry(entry));
     setMessage(undefined);
@@ -267,6 +269,7 @@ export function useNorthHillsAdministration({
   };
 
   const updateNorthHillsEntryForm = (patch: Partial<NorthHillsEditForm>) => {
+    search.cancel();
     setNorthHillsEntryForm((current) => (current ? { ...current, ...patch } : current));
   };
 
@@ -274,6 +277,7 @@ export function useNorthHillsAdministration({
     index: number,
     patch: Partial<SaveNorthHillsSourceFactInput>,
   ) => {
+    search.cancel();
     setNorthHillsEntryForm((current) =>
       current
         ? {
@@ -290,6 +294,7 @@ export function useNorthHillsAdministration({
     index: number,
     patch: Partial<SaveNorthHillsOcrObservationInput>,
   ) => {
+    search.cancel();
     setNorthHillsEntryForm((current) =>
       current
         ? {
@@ -307,6 +312,7 @@ export function useNorthHillsAdministration({
     observationId: string,
     status: "reviewed" | "rejected",
   ) => {
+    search.cancel();
     setSavingEvidenceKey(`${observationId}:${status}`);
     setError(undefined);
     try {
@@ -331,6 +337,7 @@ export function useNorthHillsAdministration({
   const saveNorthHillsEntryEdit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!editingNorthHillsEntryId || !northHillsEntryForm) return;
+    search.cancel();
     setSavingEvidenceKey(`${editingNorthHillsEntryId}:entry-edit`);
     setMessage(undefined);
     setError(undefined);
@@ -365,6 +372,7 @@ export function useNorthHillsAdministration({
     );
     if (notes === null) return;
     const key = `${entryId}:${targetType}:${targetId}:${status}`;
+    search.cancel();
     setSavingEvidenceKey(key);
     setMessage(undefined);
     setError(undefined);
@@ -403,6 +411,7 @@ export function useNorthHillsAdministration({
   ) => {
     if (!(await confirm(`Unlink this North Hills reading from ${label}?`))) return;
     const key = `${entryId}:${targetType}:${targetId}:unlink`;
+    search.cancel();
     setSavingEvidenceKey(key);
     setMessage(undefined);
     setError(undefined);
@@ -430,6 +439,7 @@ export function useNorthHillsAdministration({
     );
     if (notes === null) return;
     const key = `${fact.id}:source-fact:${status}`;
+    search.cancel();
     setSavingEvidenceKey(key);
     setMessage(undefined);
     setError(undefined);
@@ -467,6 +477,7 @@ export function useNorthHillsAdministration({
     );
     if (notes === null) return;
     const key = `${fact.id}:promote:${match.burialId}`;
+    search.cancel();
     setSavingEvidenceKey(key);
     setMessage(undefined);
     setError(undefined);

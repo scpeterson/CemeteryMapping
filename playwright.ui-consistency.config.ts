@@ -12,6 +12,7 @@ export default defineConfig({
     "grave-stacks.spec.ts",
     "ui-consistency.spec.ts",
     "admin-ui-fixes.spec.ts",
+    "admin-search-cancellation.spec.ts",
     "ui.spec.ts",
     "admin-layout.spec.ts",
     "application-header.spec.ts",

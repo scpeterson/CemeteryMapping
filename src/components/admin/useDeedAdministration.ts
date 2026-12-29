@@ -1,3 +1,4 @@
+import { useAdminSearch } from "./useAdminSearch";
 import { useDraftState } from "../../hooks/useDraftState";
 import type * as React from "react";
 import { type SubmitEvent, useCallback, useLayoutEffect, useRef, useMemo, useState } from "react";
@@ -63,7 +64,8 @@ export function useDeedAdministration({ activeTab, setError, setMessage, setActi
   const [deedActionForm, setDeedActionForm, actionDirty] =
     useDraftState<SaveDeedInvestigationActionInput>(() => blankDeedActionForm());
 
-  const [isLoadingDeedReview, setIsLoadingDeedReview] = useState(false);
+  const search = useAdminSearch(deedReviewFilters, setError, activeTab, "deeds");
+  const isLoadingDeedReview = search.loading;
 
   const [isLoadingDeedCases, setIsLoadingDeedCases] = useState(false);
 
@@ -133,24 +135,19 @@ export function useDeedAdministration({ activeTab, setError, setMessage, setActi
     [deedRegistryReview.entries],
   );
 
-  const loadDeedRegistryReview = async (filters = deedReviewFilters) => {
-    setIsLoadingDeedReview(true);
-    setError(undefined);
-
-    try {
-      const nextReview = await fetchDeedRegistryReview(filters);
-      setDeedRegistryReview(nextReview);
-      setDeedReviewFilters((current) => ({ ...current, batchId: nextReview.selectedBatchId }));
-    } catch (loadError) {
-      setError(
-        loadError instanceof Error ? loadError.message : "Unable to load deed registry evidence.",
-      );
-    } finally {
-      setIsLoadingDeedReview(false);
-    }
+  const loadDeedRegistryReview = async (nextFilters = deedReviewFilters) => {
+    return search.run(
+      (signal) => fetchDeedRegistryReview(nextFilters, signal),
+      (nextReview) => {
+        setDeedRegistryReview(nextReview);
+        setDeedReviewFilters((current) => ({ ...current, batchId: nextReview.selectedBatchId }));
+      },
+      "Unable to load deed registry evidence.",
+    );
   };
 
   const updateDeedReviewFilter = (patch: Partial<DeedRegistryReviewFilters>) => {
+    search.cancel();
     setDeedReviewFilters((current) => ({ ...current, ...patch }));
   };
 
@@ -389,6 +386,7 @@ export function useDeedAdministration({ activeTab, setError, setMessage, setActi
     deedInvestigationNoteCount,
     deedOnFileCount,
     deedRegisterOnFileCount,
+    cancelDeedSearch: search.cancel,
     loadDeedRegistryReview,
     updateDeedReviewFilter,
     applyDeedReviewFilters,
