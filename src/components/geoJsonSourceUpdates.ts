@@ -1,69 +1,148 @@
 import type { GeoJSONFeatureDiff, GeoJSONSource, GeoJSONSourceDiff } from "maplibre-gl";
 
-type Snapshot = Map<string | number, string>;
+type SavedFeature = { geometry: GeoJSON.Geometry; properties: Record<string, unknown> };
+type Snapshot = Map<string | number, SavedFeature>;
 
-function snapshot(data: GeoJSON.FeatureCollection): Snapshot | undefined {
-  const result: Snapshot = new Map();
-  for (const feature of data.features) {
-    if (feature.id === undefined || result.has(feature.id) || !feature.geometry) return undefined;
-    result.set(feature.id, JSON.stringify(feature));
-  }
-  return result;
+// The map builders emit points and areas with scalar properties. Detach their
+// coordinates even when the next refresh reuses and mutates the input objects.
+function copyPolygon(rings: GeoJSON.Position[][]) {
+  return rings.map((ring) => ring.map((point) => point.slice()));
 }
 
-// Only decode changed features. Compare the serialized snapshots so in-place
-// edits and optional properties omitted from GeoJSON are handled consistently.
+// Preserve bounding boxes and other geometry metadata through the JSON fallback.
+function coordinatesOnly(geometry: GeoJSON.Geometry) {
+  for (const key in geometry) if (key !== "type" && key !== "coordinates") return false;
+  return true;
+}
+
+function copyGeometry(geometry: GeoJSON.Geometry): GeoJSON.Geometry {
+  if (coordinatesOnly(geometry)) {
+    if (geometry.type === "Point")
+      return { type: "Point", coordinates: geometry.coordinates.slice() };
+    if (geometry.type === "Polygon")
+      return { type: "Polygon", coordinates: copyPolygon(geometry.coordinates) };
+    if (geometry.type === "MultiPolygon")
+      return { type: "MultiPolygon", coordinates: geometry.coordinates.map(copyPolygon) };
+  }
+  return JSON.parse(JSON.stringify(geometry));
+}
+
+function sameCoordinates(a: unknown[], b: unknown[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const left = a[i],
+      right = b[i];
+    if (left === right) continue;
+    if (!Array.isArray(left) || !Array.isArray(right) || !sameCoordinates(left, right))
+      return false;
+  }
+  return true;
+}
+
+function sameGeometry(a: GeoJSON.Geometry, b: GeoJSON.Geometry) {
+  if (a.type !== b.type) return false;
+  if ("coordinates" in a && "coordinates" in b && coordinatesOnly(a) && coordinatesOnly(b))
+    return sameCoordinates(a.coordinates, b.coordinates);
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+// Preserve JSON semantics for nested properties, non-finite numbers and
+// omitted optional fields. The usual scalar records need only a shallow copy.
+function copyProperties(properties: GeoJSON.GeoJsonProperties): Record<string, unknown> {
+  const copy = { ...properties };
+  for (const key in copy) {
+    const value = copy[key];
+    if (
+      value !== null &&
+      typeof value !== "string" &&
+      typeof value !== "boolean" &&
+      !Number.isFinite(value)
+    )
+      return JSON.parse(JSON.stringify(properties));
+  }
+  return copy;
+}
+
+function sameProperties(old: Record<string, unknown>, next: GeoJSON.GeoJsonProperties) {
+  const values = next ?? {};
+  for (const key in old) if (old[key] !== values[key] || !Object.hasOwn(values, key)) return false;
+  for (const key in values) if (values[key] !== undefined && !Object.hasOwn(old, key)) return false;
+  return true;
+}
+
 function featureChanges(
   id: string | number,
-  before: string,
-  after: string,
+  old: SavedFeature,
+  next: SavedFeature,
 ): GeoJSONFeatureDiff | undefined {
-  const old: GeoJSON.Feature = JSON.parse(before);
-  const next: GeoJSON.Feature = JSON.parse(after);
-  const previous = old.properties ?? {};
-  const properties = next.properties ?? {};
   const change: GeoJSONFeatureDiff = { id };
-
-  if (JSON.stringify(old.geometry) !== JSON.stringify(next.geometry)) {
-    change.newGeometry = next.geometry;
-  }
-  for (const key of Object.keys(previous)) {
-    if (!Object.hasOwn(properties, key)) (change.removeProperties ??= []).push(key);
-  }
-  for (const [key, value] of Object.entries(properties)) {
-    if (Object.hasOwn(previous, key) && JSON.stringify(previous[key]) === JSON.stringify(value))
-      continue;
-    (change.addOrUpdateProperties ??= []).push({ key, value });
+  if (old.geometry !== next.geometry) change.newGeometry = copyGeometry(next.geometry);
+  if (old.properties !== next.properties) {
+    for (const key of Object.keys(old.properties)) {
+      if (!Object.hasOwn(next.properties, key)) (change.removeProperties ??= []).push(key);
+    }
+    for (const [key, value] of Object.entries(next.properties)) {
+      const prior = old.properties[key];
+      if (
+        Object.hasOwn(old.properties, key) &&
+        (prior === value ||
+          (typeof prior === "object" &&
+            typeof value === "object" &&
+            JSON.stringify(prior) === JSON.stringify(value)))
+      )
+        continue;
+      (change.addOrUpdateProperties ??= []).push({
+        key,
+        value: typeof value === "object" && value !== null ? structuredClone(value) : value,
+      });
+    }
   }
   return change.newGeometry || change.removeProperties || change.addOrUpdateProperties
     ? change
     : undefined;
 }
 
-function changes(
-  previous: Snapshot,
-  next: Snapshot,
+// Build a candidate snapshot in one pass. Never mutate the committed one:
+// a failed or superseded worker operation may still need full recovery.
+function planUpdate(
   data: GeoJSON.FeatureCollection,
-): GeoJSONSourceDiff | undefined {
-  // Stop constructing a diff once the source requires a full replacement.
+  previous?: Snapshot,
+): { next?: Snapshot; diff?: GeoJSONSourceDiff } {
+  const next: Snapshot = new Map();
   const limit = Math.max(1, data.features.length / 4);
-  const remove = [...previous.keys()].filter((id) => !next.has(id));
-  if (remove.length > limit) return undefined;
   const add: GeoJSON.Feature[] = [];
   const update: GeoJSONFeatureDiff[] = [];
+  const remove: (string | number)[] = [];
   for (const feature of data.features) {
-    const id = feature.id!;
-    const old = previous.get(id);
-    const current = next.get(id)!;
-    if (old === current) continue;
-    if (old === undefined) add.push(feature);
+    const { id, geometry, properties } = feature;
+    if (id === undefined || next.has(id) || !geometry) return {};
+    const old = previous?.get(id);
+    const shape =
+      old && sameGeometry(old.geometry, geometry) ? old.geometry : copyGeometry(geometry);
+    const fields =
+      old && sameProperties(old.properties, properties)
+        ? old.properties
+        : copyProperties(properties);
+    if (old && shape === old.geometry && fields === old.properties) {
+      next.set(id, old);
+      continue;
+    }
+    const saved = { geometry: shape, properties: fields };
+    next.set(id, saved);
+    // Stop allocating diff entries once a full replacement is inevitable.
+    if (!previous || add.length + update.length > limit) continue;
+    if (!old) add.push(feature);
     else {
-      const change = featureChanges(id, old, current);
+      const change = featureChanges(id, old, saved);
       if (change) update.push(change);
     }
-    if (remove.length + add.length + update.length > limit) return undefined;
   }
-  return { remove, add, update };
+  if (!previous || add.length + update.length > limit) return { next };
+  for (const id of previous.keys()) {
+    if (!next.has(id)) remove.push(id);
+    if (remove.length + add.length + update.length > limit) return { next };
+  }
+  return { next, diff: { remove, add, update } };
 }
 
 type Source = Pick<GeoJSONSource, "setData" | "updateData" | "on">;
@@ -109,8 +188,7 @@ export function createGeoJsonSourceUpdater(mode: "incremental" | "replace" = "in
         }
         return;
       }
-      const next = snapshot(data);
-      const diff = current.previous && next ? changes(current.previous, next, data) : undefined;
+      const { next, diff } = planUpdate(data, current.previous);
       const count = diff ? diff.remove!.length + diff.add!.length + diff.update!.length : 0;
       if (diff && count === 0) return;
       // Full replacements are simpler and cheaper for initial loads, invalid IDs,

@@ -124,3 +124,109 @@ test("compare full and incremental worker updates for one edited gravesite", asy
     contentType: "application/json",
   });
 });
+
+// Measure change detection without worker scheduling or fixture construction.
+// Alternate independent copies so a reference-only comparison cannot win.
+test("measure snapshot and change detection costs for refreshed gravesites", async ({
+  page,
+}, testInfo) => {
+  await page.route("**/change-detection", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<!doctype html>" }),
+  );
+  await page.goto("/change-detection");
+  const results = await page.evaluate(async () => {
+    const { createGeoJsonSourceUpdater } = await import("/src/components/geoJsonSourceUpdates.ts");
+    const rows = [];
+    for (const count of [1000, 5000, 10000]) {
+      const data: GeoJSON.FeatureCollection<GeoJSON.Polygon> = {
+        type: "FeatureCollection",
+        features: Array.from({ length: count }, (_, i) => {
+          const x = -80 + (i % 100) * 0.00003,
+            y = 40 + Math.floor(i / 100) * 0.00003;
+          const id = String(i);
+          return {
+            type: "Feature",
+            id,
+            properties: {
+              key: id,
+              id,
+              cemeteryId: "test",
+              status: "available",
+              hasVeteran: false,
+              geometryType: "operational",
+              geometryConfidence: "estimated",
+              label: "Grave " + id,
+            },
+            geometry: {
+              type: "Polygon",
+              coordinates: [
+                [
+                  [x, y],
+                  [x + 0.00002, y],
+                  [x + 0.00002, y + 0.00002],
+                  [x, y + 0.00002],
+                  [x, y],
+                ],
+              ],
+            },
+          };
+        }),
+      };
+      const samples: Record<string, number[]> = {};
+      for (const scenario of ["initial", "unchanged", "status", "geometry", "broad"]) {
+        const next = structuredClone(data);
+        const edited = next.features[count - 1];
+        if (scenario === "status") edited.properties!.status = "sold";
+        if (scenario === "geometry") edited.geometry.coordinates[0][1][0] += 0.00001;
+        if (scenario === "broad") for (const f of next.features) f.properties!.status = "sold";
+        let full = 0,
+          updates = 0;
+        const source = {
+          on: () => ({ unsubscribe() {} }),
+          async setData() {
+            full++;
+          },
+          async updateData(diff: GeoJSONSourceDiff) {
+            if (diff.update?.length !== 1 || diff.update[0].id !== edited.id)
+              throw new Error("Unexpected sparse diff");
+            updates++;
+          },
+        };
+        const sync = createGeoJsonSourceUpdater();
+        await sync(source, data);
+        full = 0;
+        const times: number[] = [];
+        const batch = 4,
+          iterations = 14,
+          warmup = 3;
+        for (let i = 0; i < iterations; i++) {
+          const start = performance.now();
+          for (let j = 0; j < batch; j++) {
+            const write = scenario === "initial" ? createGeoJsonSourceUpdater() : sync;
+            await write(source, j % 2 ? data : next);
+          }
+          if (i >= warmup) times.push((performance.now() - start) / batch);
+        }
+        if (
+          full !== (["initial", "broad"].includes(scenario) ? iterations * batch : 0) ||
+          updates !== (["status", "geometry"].includes(scenario) ? iterations * batch : 0)
+        )
+          throw new Error("Unexpected writes for " + scenario);
+        samples[scenario] = times;
+      }
+      const medianMs = Object.fromEntries(
+        Object.entries(samples).map(([name, times]) => [
+          name,
+          [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)],
+        ]),
+      );
+      rows.push({ count, medianMs, samples });
+    }
+    return rows;
+  });
+  console.log(JSON.stringify(results.map(({ count, medianMs }) => ({ count, medianMs }))));
+  await testInfo.attach("map-change-detection.json", {
+    body: JSON.stringify(results, null, 2),
+    contentType: "application/json",
+  });
+});

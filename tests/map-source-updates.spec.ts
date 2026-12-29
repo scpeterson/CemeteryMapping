@@ -57,6 +57,12 @@ test("incremental worker updates preserve selection and replace properties, geom
     polygon.coordinates = polygon.coordinates.map((ring) => ring.map(([x, y]) => [x + 0.00001, y]));
     next.features[0].geometry = polygon;
     await sync(source, next);
+    // Rebuilt copies and in-place mutations must work back to back without
+    // a redundant worker call or losing the selected feature state.
+    await sync(source, structuredClone(next));
+    polygon.coordinates[0][1][0] += 0.000001;
+    await sync(source, next);
+    await sync(source, structuredClone(next));
     const afterEdit = (await source.getData()) as GeoJSON.FeatureCollection;
     const selected = map.getFeatureState({ source: "graves", id: key }).selected;
     await sync(source, { type: "FeatureCollection", features: [next.features[0]] });
@@ -80,8 +86,9 @@ test("incremental worker updates preserve selection and replace properties, geom
     "incremental",
     "incremental",
     "incremental",
+    "incremental",
   ]);
-  expect(result.updates.slice(0, 3).map((diff) => diff.update)).toEqual([
+  expect(result.updates.slice(0, 4).map((diff) => diff.update)).toEqual([
     [
       {
         id: key,
@@ -98,8 +105,12 @@ test("incremental worker updates preserve selection and replace properties, geom
         addOrUpdateProperties: [{ key: "status", value: "reserved" }],
       },
     ],
+    [{ id: key, newGeometry: expect.objectContaining({ type: "Polygon" }) }],
     [{ id: key, newGeometry: result.afterEdit.features[0].geometry }],
   ]);
+  expect(result.updates[2].update?.[0].newGeometry).not.toEqual(
+    result.updates[3].update?.[0].newGeometry,
+  );
   expect(result.selected).toBe(true);
   expect(result.afterEdit.features[0].properties).toMatchObject({ status: "reserved" });
   expect(result.afterEdit.features[0].properties).not.toHaveProperty("obsolete");

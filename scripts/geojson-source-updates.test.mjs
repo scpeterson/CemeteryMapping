@@ -323,3 +323,120 @@ test("a rejected incremental update cannot write to a torn-down map", async () =
   assert.deepEqual(source.calls, ["full", "incremental"]);
   assert.equal(source.listenerCount(), 0);
 });
+
+test("rebuilt scalar features and sparse status edits avoid full feature serialization", async (t) => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
+  const input = collection(
+    Array.from({ length: 100 }, (_, i) => feature(i, { name: "Grave " + i, available: true })),
+  );
+  await sync(source, input);
+  const fresh = structuredClone(input);
+  fresh.features.reverse();
+  const stringify = t.mock.method(JSON, "stringify");
+  await sync(source, fresh);
+  fresh.features[0].properties.available = false;
+  await sync(source, fresh);
+  const calls = stringify.mock.callCount();
+  stringify.mock.restore();
+  assert.equal(calls, 0);
+  assert.deepEqual(source.calls, ["full", "incremental"]);
+  assert.deepEqual(source.updates, [
+    { id: 99, addOrUpdateProperties: [{ key: "available", value: false }] },
+  ]);
+});
+
+test("nested multipolygon edits survive input reuse, worker mutation and reversion", async () => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
+  const area = feature("lot", { tags: { labels: ["one"] }, status: "open" });
+  area.geometry = {
+    type: "MultiPolygon",
+    coordinates: [
+      [
+        [
+          [0, 0],
+          [4, 0],
+          [4, 4],
+          [0, 0],
+        ],
+        [
+          [1, 1],
+          [2, 1],
+          [2, 2],
+          [1, 1],
+        ],
+      ],
+    ],
+  };
+  const input = collection([area]);
+  const write = source.updateData.bind(source);
+  source.updateData = async (diff) => {
+    await write(diff);
+    const change = diff.update[0];
+    if (change.newGeometry) change.newGeometry.coordinates[0][1][1][0] = 999;
+    if (change.addOrUpdateProperties) change.addOrUpdateProperties[0].value.labels.push("worker");
+  };
+  await sync(source, input);
+  area.geometry.coordinates[0][1][1][0] = 2.5;
+  area.properties.tags.labels.push("two");
+  await sync(source, input);
+  await sync(source, structuredClone(input));
+  assert.deepEqual(source.calls, ["full", "incremental"]);
+  assert.deepEqual(source.records(), [area]);
+  area.geometry.coordinates[0].pop();
+  area.properties.tags.labels.pop();
+  await sync(source, input);
+  assert.deepEqual(source.records(), [area]);
+  assert.equal(source.updates.length, 2);
+});
+
+test("optional properties, geometry metadata and collections retain JSON behavior", async () => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
+  const point = feature("marker", { label: "old", count: 0 });
+  const data = collection([point]);
+  await sync(source, data);
+  point.properties.label = undefined;
+  await sync(source, data);
+  delete point.properties.label;
+  await sync(source, data);
+  assert.deepEqual(source.updates, [{ id: "marker", removeProperties: ["label"] }]);
+  point.geometry.bbox = [0, 0, 1, 1];
+  await sync(source, data);
+  point.geometry.bbox[3] = 2;
+  await sync(source, data);
+  point.geometry = { type: "GeometryCollection", geometries: [point.geometry] };
+  await sync(source, data);
+  point.geometry.geometries[0].coordinates[0] = 1;
+  await sync(source, data);
+  await sync(source, structuredClone(data));
+  assert.equal(source.updates.length, 5);
+  assert.deepEqual(source.records(), [point]);
+});
+
+test("mixed edits exactly at one quarter use a diff and broader changes reset the baseline", async () => {
+  const source = harness(),
+    sync = createGeoJsonSourceUpdater();
+  const input = collection(Array.from({ length: 12 }, (_, i) => feature(i)));
+  await sync(source, input);
+  input.features[0] = feature("0");
+  input.features[1].properties.status = "occupied";
+  await sync(source, input);
+  assert.deepEqual(source.calls, ["full", "incremental"]);
+  assert.equal(
+    source.records().some((f) => f.id === 0),
+    false,
+  );
+  assert.equal(
+    source.records().some((f) => f.id === "0"),
+    true,
+  );
+  for (const f of input.features.slice(0, 4)) f.properties.status = "reserved";
+  await sync(source, input);
+  await sync(source, structuredClone(input));
+  input.features[0].properties.status = "sold";
+  await sync(source, input);
+  assert.deepEqual(source.calls, ["full", "incremental", "full", "incremental"]);
+  assert.deepEqual(source.records(), input.features);
+});

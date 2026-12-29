@@ -295,7 +295,14 @@ Run `tests/map-highlighting.spec.ts` to check real MapLibre source-update counts
 
 ### Incremental MapLibre updates
 
-Graves, lots, and markers use stable feature IDs and serialized snapshots.
+Graves, lots, and markers use stable feature IDs and detached snapshots.
+Compare coordinate values and scalar properties directly, including when
+the caller mutates the same input object. Reuse unchanged parts of the
+previous snapshot. Copy changed values before handing them to MapLibre
+so the worker and the snapshot never share mutable geometry or properties.
+The JSON fallback preserves omitted fields, nested values and geometry
+metadata. Keep this logic separate from the replacement-only overlays.
+
 For sparse edits, send only changed geometry, added or changed properties,
 and removed property names to `updateData`. A status change leaves the
 polygon untouched. A coordinate change leaves the properties untouched.
@@ -307,6 +314,16 @@ times for 1,000 and 5,000 gravesites. The application measurement includes
 snapshot comparison. `applicationMedianJsonBytes` measures the UTF-8 JSON
 size of the application diff outside the timed interval. It is a proxy
 for the worker payload. Browser structured-clone sizes and timings vary.
+
+The same command attaches `map-change-detection.json` for 1,000, 5,000 and
+10,000 synthetic grave polygons. It measures the updater with a stub source,
+excluding fixture construction and worker time. Each scenario alternates
+independent copies, discards three warm-up batches and reports the median of
+eleven batches of four operations. Compare the same browser and machine with
+the same benchmark file on both revisions. Check the initial load, unchanged
+refresh, one status edit, one coordinate edit and collection-wide status change.
+The benchmark asserts worker call counts and sparse update IDs. Keep elapsed
+times informational because browser scheduling and garbage collection vary.
 
 ### Recovering from MapLibre source errors
 
