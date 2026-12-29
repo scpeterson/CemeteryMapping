@@ -31,6 +31,7 @@ export function DeedsWorkflow({ model }: { model: AdminWorkflows }) {
     deedInvestigationNoteCount,
     deedOnFileCount,
     deedRegisterOnFileCount,
+    cancelDeedSearch,
     loadDeedRegistryReview,
     updateDeedReviewFilter,
     applyDeedReviewFilters,
@@ -79,6 +80,7 @@ export function DeedsWorkflow({ model }: { model: AdminWorkflows }) {
       deedOnFileCount={deedOnFileCount}
       deedRegisterOnFileCount={deedRegisterOnFileCount}
       deedInvestigationNoteCount={deedInvestigationNoteCount}
+      cancelDeedSearch={cancelDeedSearch}
       attachEntryToSelectedDeedCase={attachEntryToSelectedDeedCase}
       removedOriginalDeedEntries={removedOriginalDeedEntries}
     />

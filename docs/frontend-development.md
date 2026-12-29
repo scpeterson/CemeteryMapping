@@ -420,6 +420,25 @@ module recovery tests exercise both the Vite development server and
 built assets. The download boundary is a performance optimization.
 Continue to enforce permissions in the UI and API.
 
+## Administrative search cancellation
+
+Deeds evidence, North Hills Readings, Source People, Audit and System each
+use a separate `useAdminSearch` instance. Pass its signal to the search GET.
+Editing filters, starting a replacement search or leaving the tab cancels
+obsolete work. The last completed list remains available while filters change.
+Only the current request can replace results, report a failure or finish the
+loading indicator. Changes to a mapping, reading or source person also cancel
+a pending lookup that could replace the editor. Keep writes independent of
+the lookup signal.
+
+Source People keeps the selected ID paired with its draft. If a successful
+search excludes the edited person, canceling the discard prompt keeps the
+list and draft. Accepting it opens a blank record. The same reset happens
+without prompting for an unchanged record. A failed search preserves edits.
+
+`tests/admin-search-cancellation.spec.ts` exercises delayed responses, filter
+changes, tab navigation, retry and the IDs and fields sent by the editors.
+
 ## Filtering deed investigation cases
 
 In **Admin → Deeds**, **Find cases** refreshes the selected case and action

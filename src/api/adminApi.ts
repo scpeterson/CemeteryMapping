@@ -157,6 +157,7 @@ export async function fetchDataQualityDashboard(cemeteryId = ""): Promise<DataQu
 
 export async function fetchAdminAuditEvents(
   filters: AuditEventFilters = {},
+  signal?: AbortSignal,
 ): Promise<AuditEvent[]> {
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
@@ -165,6 +166,7 @@ export async function fetchAdminAuditEvents(
   const query = params.toString();
   const response = await authorizedFetch(
     `${normalizeBaseUrl(apiBaseUrl)}/admin/audit-events${query ? `?${query}` : ""}`,
+    { signal },
   );
   return jsonResponse<AuditEvent[]>(response, "Audit events API");
 }
@@ -194,7 +196,10 @@ export async function runAuditRetentionPurge(): Promise<AuditRetentionPurgeResul
   return jsonResponse<AuditRetentionPurgeResult>(response, "Audit retention purge API");
 }
 
-export async function fetchSystemEvents(filters: SystemEventFilters = {}): Promise<SystemEvent[]> {
+export async function fetchSystemEvents(
+  filters: SystemEventFilters = {},
+  signal?: AbortSignal,
+): Promise<SystemEvent[]> {
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
     if (value !== undefined && value !== "") params.set(key, String(value));
@@ -202,6 +207,7 @@ export async function fetchSystemEvents(filters: SystemEventFilters = {}): Promi
   const query = params.toString();
   const response = await authorizedFetch(
     `${normalizeBaseUrl(apiBaseUrl)}/admin/system-events${query ? `?${query}` : ""}`,
+    { signal },
   );
   return jsonResponse<SystemEvent[]>(response, "System events API");
 }
@@ -239,6 +245,7 @@ export async function runSystemEventRetentionPurge(): Promise<SystemEventRetenti
 
 export async function fetchDeedRegistryReview(
   filters: DeedRegistryReviewFilters = {},
+  signal?: AbortSignal,
 ): Promise<DeedRegistryReview> {
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
@@ -247,6 +254,7 @@ export async function fetchDeedRegistryReview(
   const query = params.toString();
   const response = await authorizedFetch(
     `${normalizeBaseUrl(apiBaseUrl)}/admin/deed-registry-review${query ? `?${query}` : ""}`,
+    { signal },
   );
   return jsonResponse<DeedRegistryReview>(response, "Deed registry review API");
 }
@@ -348,6 +356,7 @@ export async function updateDeedInvestigationAction(
 
 export async function fetchNorthHillsOcrReview(
   filters: NorthHillsOcrReviewFilters = {},
+  signal?: AbortSignal,
 ): Promise<NorthHillsOcrReview> {
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
@@ -356,6 +365,7 @@ export async function fetchNorthHillsOcrReview(
   const query = params.toString();
   const response = await authorizedFetch(
     `${normalizeBaseUrl(apiBaseUrl)}/admin/north-hills-ocr-review${query ? `?${query}` : ""}`,
+    { signal },
   );
   return jsonResponse<NorthHillsOcrReview>(response, "North Hills readings review API");
 }
@@ -470,6 +480,7 @@ export async function bulkAddNorthHillsEntryNote(input: {
 
 export async function fetchSourcePersonRecords(
   filters: SourcePersonRecordFilters = {},
+  signal?: AbortSignal,
 ): Promise<SourcePersonRecordReview> {
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
@@ -478,6 +489,7 @@ export async function fetchSourcePersonRecords(
   const query = params.toString();
   const response = await authorizedFetch(
     `${normalizeBaseUrl(apiBaseUrl)}/admin/source-person-records${query ? `?${query}` : ""}`,
+    { signal },
   );
   return jsonResponse<SourcePersonRecordReview>(response, "Source-only person records API");
 }

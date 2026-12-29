@@ -39,6 +39,7 @@ export function DeedsAdminTab({
   applyDeedReviewFilters,
   isLoadingDeedReview,
   setDeedReviewFilters,
+  cancelDeedSearch,
   loadDeedRegistryReview,
   selectedDeedBatch,
   deedResearchTerms,
@@ -244,6 +245,7 @@ export function DeedsAdminTab({
           isLoadingDeedReview={isLoadingDeedReview}
           loadDeedRegistryReview={loadDeedRegistryReview}
           selectedDeedBatch={selectedDeedBatch}
+          cancelDeedSearch={cancelDeedSearch}
           attachEntryToSelectedDeedCase={attachEntryToSelectedDeedCase}
         />
 

@@ -39,12 +39,14 @@ export function useAdminWorkflows({
   });
   const deeds = useDeedAdministration({ activeTab, setError, setMessage, setActiveTab });
   const readings = useNorthHillsAdministration({
+    activeTab,
     setError,
     setActiveTab,
     setMessage,
     scrollAdminItemIntoView,
   });
   const sourcePeople = useSourcePeopleAdministration({
+    activeTab,
     setError,
     setActiveTab,
     setMessage,
