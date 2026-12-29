@@ -15,7 +15,6 @@ This project uses semantic application versions and GitHub releases. Each releas
 - Load editors on demand, reuse local search indexes and send smaller map
   updates. Retry failed layers without applying superseded results.
 - Verify offline fieldwork downloads before replacing the previous cache.
-
 - Keep the current editor open when a feature fails to download. Users can
   minimize the notice, save their work and refresh after reconnecting
   ([PR #1075](https://github.com/scpeterson/CemeteryMapping/pull/1075)).
@@ -31,11 +30,13 @@ This project uses semantic application versions and GitHub releases. Each releas
   Auth0 React to 2.32.0 and Playwright to 1.66.1. Improve sign-in recovery,
   limit management request duration and enforce zero ESLint warnings in CI.
 - [Changes since v0.5.0](https://github.com/scpeterson/CemeteryMapping/compare/v0.5.0...v0.6.0)
-  include PRs #1030–1037, #1042–1096 and #1101–1106 plus release preparation.
+  include PRs #1030–1037, #1042–1096 and #1101–1106 plus release PR #1107.
   No intentional breaking application changes. Schema remains at migration 529.
   No migration, data repair or media refresh is required.
-- Require PR and merged-commit CI. Verify each runtime's version, commit,
-  build time and release selector. Physical-phone acceptance remains separate.
+- [v0.6.0](https://github.com/scpeterson/CemeteryMapping/releases/tag/v0.6.0)
+  was published at `09b69b43` after 13 PR checks and 12 post-merge checks passed.
+  DEV, local TEST and hosted TEST passed [signed-in Chrome checks](docs/hosted-test.md#december-29-2026-version-060-deployment).
+  STAGE and PROD passed builds only. Physical-phone acceptance remains open.
   For recovery, restore the previous application build and its configuration.
   This does not reverse saved records or queued offline work.
 

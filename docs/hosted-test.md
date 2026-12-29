@@ -9,15 +9,15 @@ The dedicated host is managed separately from local TEST. See
 [PR #900](https://github.com/scpeterson/CemeteryMapping/pull/900) merged the
 maintained local runtime/parity tools and verification records as `17046b4`.
 That repository merge did not redeploy the application. The
-[current release-status summary](release-status.md#december-21-2026-maplibre-gl-js-6230-rollout)
+[current release-status summary](release-status.md#december-29-2026-version-060-released-and-verified)
 distinguishes merged source, runtime revision and documentation publication.
 
-DEV, local TEST and hosted TEST now run **0.5.0 / `c8739182`**, Node **26.15.1**,
+DEV, local TEST and hosted TEST now run **0.6.0 / `09b69b43`**, Node **26.15.1**,
 migration **529**,
 with enforced resource CSP and hosted host-only one-day HSTS. Local HTTP omits
 HSTS. Access synchronization and verified operational email alerting remain
 active on hosted TEST. See the
-[December 21 MapLibre rollout](#december-21-2026-maplibre-gl-js-6230-rollout)
+[December 29 deployment](#december-29-2026-version-060-deployment)
 for current application verification, and the earlier
 [security verification](#december-14-2026-security-follow-up-deployment-and-isolated-recovery)
 for parity, recovery, external monitoring and access-lifecycle results.
@@ -110,6 +110,50 @@ the current release. TEST's application release was unchanged.
 The latest edge-security change is the
 [November 9 Cloudflare burst protection](#november-9-2026-cloudflare-burst-protection)
 for the public access-request API.
+
+## December 29, 2026: version 0.6.0 deployment
+
+All three services reported **0.6.0** at
+`09b69b43bc853d55edb5eddf7cafb049afd2b8b5`. Each browser badge matched its
+API version, commit and build time. See the
+[release and CI record](release-status.md#december-29-2026-version-060-released-and-verified).
+
+| Environment | Browser origin                  | Build time (UTC)           |
+| ----------- | ------------------------------- | -------------------------- |
+| DEV         | `http://127.0.0.1:5173`         | `2026-12-29T18:09:10.359Z` |
+| Local TEST  | `http://127.0.0.1:5174`         | `2026-12-29T18:18:06.974Z` |
+| Hosted TEST | `https://test.nhcemeteries.org` | `2026-12-29T18:18:20Z`     |
+
+### Signed-in desktop Chrome checks
+
+All three environments passed the following checks without saving any records.
+
+- The workspace loaded **784 results across three cemeteries**. Selecting
+  Trinity **G-15** zoomed the map and opened Overview with **Buried here** and
+  **Pre-need inscription** labels. The full-size photo of linked marker
+  **TLC-HS-0578** loaded.
+- **What's new** opened on **0.6.0** dated December 29. Selecting **0.5.0**
+  displayed the December 17 notes. Closing and reopening restored **0.6.0**
+  and kept G-15 selected.
+- **Help** opened the [User Guide](https://help.nhcemeteries.org/user-guide.html)
+  in a separate tab. Returning to the application preserved the G-15 Overview.
+
+### Deployment and recovery
+
+The isolated DEV checkout was restored and the managed local services ran on
+Node 26.15.1 with unchanged private settings. Use the local origins above.
+Auth0 rejected the DEV callback using `localhost` in place of `127.0.0.1`.
+
+The guarded `npm run deploy:test -- --ref v0.6.0` deployment backed up hosted
+TEST before switching services. It verified 240 runtime files, preserved
+accounts, settings and media, and recorded zero API restarts. Public HTTPS
+served the release assets. All three environments passed health checks and
+rejected anonymous requests to `/api/me` with HTTP 401.
+
+The previous hosted revision was `c8739182`. The hosted recovery directory is
+`/srv/nhcemeteries/backups/20261229T181820Z-09b69b43bc85-28d0127e`.
+Schema stayed at 529. An application rollback requires no database restore
+and does not undo saved records or queued offline work.
 
 ## December 21, 2026: MapLibre GL JS 6.23.0 rollout
 
