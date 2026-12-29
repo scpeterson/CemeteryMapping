@@ -3,6 +3,17 @@
 
 # Release status and deployment checks
 
+## December 29, 2026: version 0.6.0 release preparation
+
+Version **0.6.0** includes dated release browsing, safer gravesite, monument
+and ownership saves, search and map improvements, and offline cache recovery.
+The [changelog](https://github.com/scpeterson/CemeteryMapping/blob/main/CHANGELOG.md)
+lists the included changes. Schema stays at **529** with no new data scripts.
+
+Wait for checks on the merged commit before tagging and publishing. Verify DEV,
+local TEST and hosted TEST against that commit and preserve existing settings,
+records and media. STAGE and PROD builds alone do not establish deployment.
+
 ## December 22, 2026: Application recovery and API deadlines
 
 Both changes merged into `main` after all 12 pull request checks passed for
