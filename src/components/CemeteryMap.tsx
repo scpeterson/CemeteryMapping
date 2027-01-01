@@ -45,7 +45,7 @@ import {
   selectableLotLayers,
 } from "./cemeteryMapLayers";
 import { syncCemeteryMarkers } from "./cemeteryMapMarkers";
-import { mapScale, type MapScale } from "./cemeteryMapScale";
+import { watchMapScale, type MapScale } from "./cemeteryMapScale";
 
 type CemeteryMapProps = {
   data: CemeteryData;
@@ -199,9 +199,6 @@ export function CemeteryMap({
     if (!containerRef.current || mapRef.current) return;
 
     const cemeteryMarkers = cemeteryMarkersRef.current;
-    const updateScale = () => {
-      setScale(mapScale(map));
-    };
     const map = new maplibregl.Map({
       container: containerRef.current,
       center,
@@ -243,7 +240,6 @@ export function CemeteryMap({
 
     map.on("load", () => {
       setMapLoaded(true);
-      updateScale();
 
       addRasterLayers(map);
       addBoundaryLayers(map, dataRef.current);
@@ -345,14 +341,12 @@ export function CemeteryMap({
       });
     });
 
-    map.on("move", updateScale);
-    map.on("zoom", updateScale);
+    const stopScaleUpdates = watchMapScale(map, setScale);
 
     mapRef.current = map;
 
     return () => {
-      map.off("move", updateScale);
-      map.off("zoom", updateScale);
+      stopScaleUpdates();
       cemeteryMarkers.splice(0).forEach((marker) => marker.remove());
       map.off("movestart", beginViewportLoad);
       map.off("error", handleLayerError);

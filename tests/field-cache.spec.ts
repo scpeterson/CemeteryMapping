@@ -170,3 +170,173 @@ test("field updates share downloads, reject broken builds and retain a working g
   await expect(page).toHaveTitle("Cemetery Mapping");
   await expect(page.getByRole("heading", { name: "Field collection", exact: true })).toBeVisible();
 });
+
+async function prepareNavigation(page: Page) {
+  await page.goto("/field/");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register("/field-sw.js", { scope: "/field" });
+    await navigator.serviceWorker.ready;
+  });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  return page.getByRole("heading", { name: "Field collection", exact: true });
+}
+
+test("stalled field navigation opens the prepared page and the next load uses the network", async ({
+  page,
+  context,
+}) => {
+  const heading = await prepareNavigation(page);
+  const release = Promise.withResolvers<void>();
+  let stalled = false;
+  await context.route("**/field/", async (route) => {
+    if (!route.request().serviceWorker()) return route.continue();
+    stalled = true;
+    await release.promise;
+    await route.abort();
+  });
+  try {
+    const response = await page.reload({ timeout: 12000 });
+    expect(stalled).toBe(true);
+    expect(response?.fromServiceWorker()).toBe(true);
+    await expect(heading).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Open saved device work" })).toBeVisible();
+  } finally {
+    release.resolve();
+    await context.unrouteAll({ behavior: "wait" });
+  }
+  await context.route("**/field/", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Live field page</h1>" }),
+  );
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Live field page" })).toBeVisible();
+});
+
+test("temporary field failures use the shell without masking sign-in, access or other client errors", async ({
+  page,
+  context,
+}) => {
+  const heading = await prepareNavigation(page);
+  const before = await state(page);
+  let status = 503;
+  await context.route(/\/field\/?$/, (route) =>
+    route.fulfill({
+      status,
+      contentType: "text/html",
+      body: `<h1>Server response ${status}</h1>`,
+      headers: status === 302 ? { Location: "/sign-in" } : {},
+    }),
+  );
+  await context.route("**/sign-in", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Sign in</h1>" }),
+  );
+  for (status of [503, 408, 500, 502, 504]) {
+    const response = await page.goto(status === 408 ? "/field" : "/field/");
+    expect(response?.status()).toBe(200);
+    await expect(heading).toBeVisible();
+  }
+  for (status of [401, 403, 404, 429]) {
+    const response = await page.goto("/field/");
+    expect(response?.status()).toBe(status);
+    await expect(page.getByText(`Server response ${status}`)).toBeVisible();
+  }
+  status = 302;
+  await page.goto("/field/");
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  expect(await state(page)).toEqual(before);
+});
+
+test("an incomplete field cache preserves the server failure instead of serving a broken page", async ({
+  page,
+  context,
+}) => {
+  await prepareNavigation(page);
+  const { active } = await state(page);
+  await page.evaluate(async (name) => {
+    const cache = await caches.open(name!);
+    const file = (await cache.keys()).find((request) =>
+      new URL(request.url).pathname.startsWith("/assets/"),
+    );
+    if (!file || !(await cache.delete(file))) throw new Error("Missing field fixture asset");
+  }, active);
+  await context.route("**/field/", (route) =>
+    route.fulfill({ status: 503, contentType: "text/html", body: "<h1>Service unavailable</h1>" }),
+  );
+  const response = await page.reload();
+  expect(response?.status()).toBe(503);
+  await expect(page.getByRole("heading", { name: "Service unavailable" })).toBeVisible();
+});
+
+test("a field response that stalls after headers cannot leave a partial document", async ({
+  page,
+  context,
+}) => {
+  const heading = await prepareNavigation(page);
+  const worker = context
+    .serviceWorkers()
+    .find((worker) => new URL(worker.url()).pathname === "/field-sw.js");
+  if (!worker) throw new Error("Missing field service worker");
+  // Route fulfillment sends a complete body. Simulate a connection that sends
+  // the first bytes of HTML and stays open until the worker cancels the read.
+  await worker.evaluate(() => {
+    const original = globalThis.fetch.bind(globalThis);
+    globalThis.fetch = (input, init) => {
+      if (!(input instanceof Request) || new URL(input.url).pathname !== "/field/")
+        return original(input, init);
+      globalThis.fetch = original;
+      const body = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("<title>Partial page</title>"));
+          init?.signal?.addEventListener(
+            "abort",
+            () => {
+              performance.mark("field-read-aborted");
+              controller.error(init.signal?.reason);
+            },
+            { once: true },
+          );
+        },
+      });
+      return Promise.resolve(
+        new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8" } }),
+      );
+    };
+  });
+  await page.reload({ timeout: 12000 });
+  expect(
+    await worker.evaluate(() => performance.getEntriesByName("field-read-aborted").length),
+  ).toBe(1);
+  await expect(heading).toBeVisible();
+  await expect(page).toHaveTitle("Cemetery Mapping");
+});
+
+test("a dropped navigation recovers without substituting the shell for data or photos", async ({
+  page,
+  context,
+}) => {
+  const heading = await prepareNavigation(page);
+  await context.route("**/field/", (route) =>
+    route.request().serviceWorker()
+      ? route.abort("connectionreset")
+      : route.fulfill({ status: 503, body: "Unavailable" }),
+  );
+  await page.reload();
+  await expect(heading).toBeVisible();
+  await context.route("**/api/me", (route) => route.fulfill({ status: 401, body: "Sign in" }));
+  await context.route("**/media/field.jpg", (route) =>
+    route.fulfill({ status: 503, body: "Unavailable" }),
+  );
+  const responses = await page.evaluate(async () => {
+    const results = [];
+    for (const path of ["/api/me", "/media/field.jpg", "/field/"]) {
+      const response = await fetch(path);
+      results.push([response.status, await response.text(), Boolean(await caches.match(path))]);
+    }
+    return results;
+  });
+  expect(responses).toEqual([
+    [401, "Sign in", false],
+    [503, "Unavailable", false],
+    [503, "Unavailable", true],
+  ]);
+});

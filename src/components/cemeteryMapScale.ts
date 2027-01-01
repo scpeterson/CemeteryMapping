@@ -29,22 +29,72 @@ function formatScaleDistance(meters: number) {
   return `${Math.round(miles).toLocaleString()} mi`;
 }
 
-export function mapScale(map: Map): MapScale {
+export function measureScale(map: Pick<Map, "getCenter" | "getZoom">) {
   const latitude = map.getCenter().lat;
-  const metersPerPixel = (Math.cos((latitude * Math.PI) / 180) * earthCircumferenceMeters) / (512 * 2 ** map.getZoom());
+  const metersPerPixel =
+    (Math.cos((latitude * Math.PI) / 180) * earthCircumferenceMeters) / (512 * 2 ** map.getZoom());
   const denominator = Math.max(1, Math.round((metersPerPixel * cssPixelsPerInch) / metersPerInch));
   const totalDistanceMeters = niceDistance(metersPerPixel * 180);
   const totalWidth = Math.max(80, Math.round(totalDistanceMeters / metersPerPixel));
-  const segmentDistances = [0, totalDistanceMeters / 2, totalDistanceMeters];
-  const segments = segmentDistances.map((distanceMeters, index) => ({
-    width: index === 0 ? 0 : Math.round((distanceMeters - segmentDistances[index - 1]) / metersPerPixel),
-    label: index === 0 ? "0" : formatScaleDistance(distanceMeters),
-  }));
+  const segmentWidth = Math.round(totalDistanceMeters / 2 / metersPerPixel);
+  return { denominator, totalDistanceMeters, totalWidth, segmentWidth };
+}
 
+type ScaleMetrics = ReturnType<typeof measureScale>;
+
+export function formatScale({
+  denominator,
+  totalDistanceMeters,
+  totalWidth,
+  segmentWidth,
+}: ScaleMetrics): MapScale {
+  const totalLabel = formatScaleDistance(totalDistanceMeters);
   return {
-    segments,
+    segments: [
+      { width: 0, label: "0" },
+      { width: segmentWidth, label: formatScaleDistance(totalDistanceMeters / 2) },
+      { width: segmentWidth, label: totalLabel },
+    ],
     totalWidth,
-    totalLabel: formatScaleDistance(totalDistanceMeters),
+    totalLabel,
     representativeFraction: `1:${denominator.toLocaleString()}`,
+  };
+}
+
+export function watchMapScale(
+  map: Pick<Map, "on" | "getCenter" | "getZoom">,
+  publish: (scale: MapScale) => void,
+) {
+  let frame: number | undefined;
+  let previous: ScaleMetrics | undefined;
+
+  function update() {
+    frame = undefined;
+    const next = measureScale(map);
+    // The container and each half of the bar round independently.
+    if (
+      previous &&
+      next.denominator === previous.denominator &&
+      next.totalDistanceMeters === previous.totalDistanceMeters &&
+      next.totalWidth === previous.totalWidth &&
+      next.segmentWidth === previous.segmentWidth
+    )
+      return;
+    previous = next;
+    publish(formatScale(next));
+  }
+
+  function schedule() {
+    frame ??= requestAnimationFrame(update);
+  }
+
+  const subscriptions = [
+    map.on("load", schedule),
+    map.on("move", schedule),
+    map.on("zoom", schedule),
+  ];
+  return () => {
+    for (const subscription of subscriptions) subscription.unsubscribe();
+    if (frame !== undefined) cancelAnimationFrame(frame);
   };
 }

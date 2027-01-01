@@ -157,8 +157,33 @@ self.addEventListener("message", (event) => {
   );
 });
 
-async function offlinePage() {
-  return (await lastComplete(await published()))?.page ?? Response.error();
+async function offlinePage(fallback) {
+  try {
+    return (await lastComplete(await published()))?.page ?? fallback;
+  } catch {
+    // Storage may be unavailable. Keep the server's response when possible.
+    return fallback;
+  }
+}
+
+async function fieldNavigation(request) {
+  const deadline = new AbortController();
+  const timer = setTimeout(() => deadline.abort(), 5000);
+  try {
+    const signal = AbortSignal.any([request.signal, deadline.signal]);
+    const response = await fetch(request, { signal });
+    // Leave redirects, authentication challenges and rate limits to the browser.
+    if ([408, 500, 502, 503, 504].includes(response.status)) return offlinePage(response);
+    // Headers can arrive before a stalled HTML body. Read a copy of the small
+    // field document so the original response retains its URL and headers.
+    if (acceptable(response, /^text\/html$/u)) await response.clone().arrayBuffer();
+    return response;
+  } catch {
+    request.signal.throwIfAborted();
+    return offlinePage(Response.error());
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function cachedAsset(request) {
@@ -172,7 +197,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   if (event.request.mode === "navigate" && ["/field", shell].includes(url.pathname)) {
-    event.respondWith(fetch(event.request).catch(offlinePage));
+    event.respondWith(fieldNavigation(event.request));
   } else if (asset.test(url.pathname) && !url.search) {
     event.respondWith(
       cachedAsset(event.request)
