@@ -297,6 +297,29 @@ Parameters are associated with the selected report rather than reset by an effec
 
 `CemeteryMap` owns map creation, teardown, viewport fitting, click selection, and the toolbar. `useCemeteryMapSources` synchronizes each geometry collection independently and applies status filters and feature-state highlights. `cemeteryMapMeasurement` owns measurement GeoJSON, layer definitions, distance calculation, and formatting. Selection callbacks use Effect Events so map listeners see current callbacks without rebuilding the map. Preserve collection-specific effect dependencies and keep creation/cleanup paired when extending these modules.
 
+### Map scale
+
+`watchMapScale` in `cemeteryMapScale.ts` groups MapLibre load, move and zoom
+events into one pending animation frame. It reads the latest latitude and zoom,
+then formats labels and updates React only when the displayed fraction, distance,
+bar width or segment width changes. The bar and its halves round independently.
+Cleanup cancels pending work and unsubscribes before the map is removed.
+
+Run `npm run benchmark:map -- map-scale.spec.ts` to compare per-event work with
+frame-based updates on the same MapLibre camera path. Each scenario makes three
+camera changes per frame for 20 frames. A local Chromium run recorded:
+
+| Camera path                    | Per-event calculations | Frame samples | Scale updates |
+| ------------------------------ | ---------------------: | ------------: | ------------: |
+| Zoom                           |                    120 |            20 |            20 |
+| Eastward pan at fixed latitude |                     60 |            20 |             1 |
+
+The benchmark verifies the final scale for every frame. It counts calls to the
+scale update callback. React can batch these calls, so the counts do not measure
+render time. The runtime benchmark artifact includes `map-scale.json`.
+
+### Map regression tests
+
 Run `npx playwright test --config playwright.map-regressions.config.ts` for isolated, database-free map regressions, including worker startup, provider retries, highlighting, status filters, cemetery scope, measurement, zoom/fit, and responsive navigation. Measurement regressions exercise real canvas clicks and verify that unrelated geometry sources are not resubmitted.
 
 Graves, lots, and markers have stable GeoJSON feature IDs. Selection and search use MapLibre feature state in paint expressions, with `mapHighlightState.ts` applying only changed IDs. They do not rebuild geometry. Linked marker IDs are indexed by grave, and selecting a marker takes precedence over highlighting markers associated with the selected grave.
