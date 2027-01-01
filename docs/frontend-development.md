@@ -277,7 +277,9 @@ retries and main-map startup.
 
 ## Reports
 
-`ReportsPanel` composes controls around `useReportWorkflow`, which owns catalog loading, selected parameters, report execution, query matching, and stale-result feedback. Catalog loading has separate state from execution. A new execution aborts the previous one; selecting another report, changing cemetery scope, or closing the panel also cancels execution. Completion handlers check cancellation before updating results or clearing loading state.
+`ReportsPanel` composes controls around `useReportWorkflow`, which owns catalog loading, selected parameters, report execution, query matching, and stale-result feedback. Catalog loading has separate state from execution. Editing a parameter or question, choosing an example, switching reports or cemeteries, starting another request or closing the panel cancels the active execution. The guided query and its fallback report share one abort signal. Check it before applying results, matched parameters, feedback or loading state.
+
+Keep previous results labeled during refresh and after edits or failures. Disable Print and exclude stale marker pages from print media until a successful response replaces them. `tests/report-freshness.spec.ts` exercises cancellation, late responses, recovery and browser printing in Chromium and desktop and mobile WebKit.
 
 Parameters are associated with the selected report rather than reset by an effect, so query-supplied values survive a report change. Printable marker pages and their protected-photo rendering live in `components/reports/MarkerBurialPages.tsx`. Keep API response shapes and print styling stable when extending either layer.
 
