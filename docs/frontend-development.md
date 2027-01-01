@@ -111,6 +111,8 @@ Use `protectDrafts` on editable panels that must check drafts before Escape clos
 
 `useRecordOptions` owns the picker's debounced query, offset, remembered selection, loading/error state, and local lookup fallback. `recordOptionsApi` owns authorized requests, endpoint selection, query encoding, and the shared 50-row page size; it requests one extra row to detect another page. The hook derives the next-page flag from the returned rows rather than storing a second pagination flag. Keep the remembered option separate from page matches so an off-page selection remains available without changing the match count. New searches reset the offset immediately while retaining the existing 200 ms debounce. Existing nonempty lookup arrays stay local, including when remote loading is disabled.
 
+Field workspace creation uses only the latest successful cemetery search for the connected account. Retire old options before the debounce interval and cancel obsolete requests with `AbortSignal`. Keep an explicit selection only while its ID is present in the returned rows. The field cemetery selection tests exercise the picker in Chromium and desktop and mobile WebKit.
+
 Run `npx playwright test --config playwright.record-options-regressions.config.ts` for the isolated picker, marker-link, maintenance-task, and offline-fieldwork regressions. The service-worker offline-build test in that set requires `FIELD_BUILD=1` and built assets; it skips against the development server.
 
 ### React form event types

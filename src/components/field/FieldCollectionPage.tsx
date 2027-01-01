@@ -112,9 +112,16 @@ export function FieldCollectionPage() {
     [unlockPhrase, setUnlockPhrase] = useState("");
   const [showConnection, setShowConnection] = useState(false),
     [user, setUser] = useState<CurrentUser>();
-  const [cemeteryQuery, setCemeteryQuery] = useState(""),
-    [cemeteries, setCemeteries] = useState<FieldCemetery[]>([]),
-    [chosen, setChosen] = useState<FieldCemetery>();
+  const [search, setSearch] = useState({ query: "" });
+  const [matches, setMatches] = useState<{
+    search: typeof search;
+    account: CurrentUser;
+    rows: FieldCemetery[];
+    error?: string;
+  }>();
+  // Undefined allows a single automatic match. An empty string means the
+  // operator must choose again, even if the next search has only one result.
+  const [explicitId, setExplicitId] = useState<string>();
   const [selectedId, setSelectedId] = useState(""),
     [review, setReview] = useState<{ operation: FieldOperation; snapshot: FieldSnapshot }>();
   const [shellReady, setShellReady] = useState(false);
@@ -137,27 +144,35 @@ export function FieldCollectionPage() {
       );
   }, []);
   useEffect(() => {
-    if (!user || !online || workspace) return;
-    let active = true;
-    const timer = setTimeout(
-      () =>
-        void fetchFieldCemeteries(cemeteryQuery)
-          .then((rows) => {
-            if (active) {
-              setCemeteries(rows);
-              setChosen((value) => value ?? rows[0]);
-            }
-          })
-          .catch((e) => {
-            if (active) setError(e instanceof Error ? e.message : "Unable to load cemeteries.");
-          }),
-      200,
-    );
+    if (!user || !online || workspace) {
+      setMatches(undefined);
+      if (!user || workspace) setExplicitId(undefined);
+      return;
+    }
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(() => {
+      void fetchFieldCemeteries(search.query, signal)
+        .then((rows) => {
+          if (signal.aborted) return;
+          setMatches({ search, account: user, rows });
+          setExplicitId((id) => (id && !rows.some((row) => row.id === id) ? "" : id));
+        })
+        .catch((e: unknown) => {
+          if (signal.aborted) return;
+          setMatches({
+            search,
+            account: user,
+            rows: [],
+            error: e instanceof Error ? e.message : "Unable to load cemeteries.",
+          });
+        });
+    }, 200);
     return () => {
-      active = false;
       clearTimeout(timer);
+      controller.abort();
     };
-  }, [user, online, workspace, cemeteryQuery]);
+  }, [user, online, workspace, search]);
   async function execute(action: () => Promise<void>) {
     if (busyRef.current) throw new Error("Another device operation is still finishing.");
     busyRef.current = true;
@@ -309,8 +324,14 @@ export function FieldCollectionPage() {
   const pending =
     (workspace?.operations.filter(unfinished).length ?? 0) +
     (workspace?.photos.filter(unfinished).length ?? 0);
-  const choices =
-    chosen && !cemeteries.some((c) => c.id === chosen.id) ? [chosen, ...cemeteries] : cemeteries;
+  // Retire old options immediately, including during debounce and same-query retries.
+  const currentMatches =
+    matches?.search === search && matches.account === user ? matches : undefined;
+  const choices = currentMatches?.rows ?? [];
+  const chosen =
+    explicitId === undefined && choices.length === 1
+      ? choices[0]
+      : choices.find((row) => row.id === explicitId);
   return (
     <main className="field-workspace">
       {user && online && <SystemMaintenanceNotices />}
@@ -352,8 +373,12 @@ export function FieldCollectionPage() {
                   "This workspace belongs to another account and was locked. Connect with its original account to synchronize it.",
                 );
               }
-              setCemeteries([]);
-              setChosen(undefined);
+              if (account.subject !== user?.subject) {
+                setPassphrase("");
+                setExplicitId(undefined);
+                setSearch({ query: "" });
+              }
+              if (!current.current) setError("");
               setUser(account);
               setMessage(
                 "Account verified. The server checks cemetery access again for every synchronized change.",
@@ -446,10 +471,13 @@ export function FieldCollectionPage() {
                     if (!chosen || !user.subject)
                       throw new Error("Choose an administered cemetery with an approved account.");
                     const verified = await fetchCurrentUser();
-                    if (verified.subject !== user.subject)
+                    if (verified.subject !== user.subject) {
+                      setUser(undefined);
+                      setPassphrase("");
                       throw new Error(
                         "The connected account changed. Reconnect before preparing this workspace.",
                       );
+                    }
                     const preparedRole = roleForCemetery(verified, chosen.id);
                     if (!["admin", "cemetery-admin", "power-user"].includes(preparedRole))
                       throw new Error("Editor access is required for this cemetery.");
@@ -481,8 +509,8 @@ export function FieldCollectionPage() {
                   Find cemetery
                   <input
                     maxLength={120}
-                    value={cemeteryQuery}
-                    onChange={(e) => setCemeteryQuery(e.target.value)}
+                    value={search.query}
+                    onChange={(e) => setSearch({ query: e.target.value })}
                     disabled={busy}
                   />
                 </label>
@@ -490,9 +518,9 @@ export function FieldCollectionPage() {
                   Cemetery
                   <select
                     required
-                    disabled={busy}
+                    disabled={busy || !choices.length}
                     value={chosen?.id ?? ""}
-                    onChange={(e) => setChosen(choices.find((c) => c.id === e.target.value))}
+                    onChange={(e) => setExplicitId(e.target.value)}
                   >
                     <option value="">Choose cemetery</option>
                     {choices.map((c) => (
@@ -502,6 +530,20 @@ export function FieldCollectionPage() {
                     ))}
                   </select>
                 </label>
+                {!currentMatches ? (
+                  <Notice>Searching cemeteries…</Notice>
+                ) : currentMatches.error ? (
+                  <Notice tone="error">
+                    {currentMatches.error}{" "}
+                    <button type="button" disabled={busy} onClick={() => setSearch({ ...search })}>
+                      Retry cemetery search
+                    </button>
+                  </Notice>
+                ) : !choices.length ? (
+                  <Notice>No matching cemeteries.</Notice>
+                ) : !chosen ? (
+                  <Notice>Choose a cemetery before creating the workspace.</Notice>
+                ) : null}
                 <label className="field-wide">
                   Create offline passphrase
                   <input
@@ -520,7 +562,7 @@ export function FieldCollectionPage() {
                   </small>
                 </label>
                 <div className="admin-form-actions">
-                  <button type="submit" disabled={busy || !chosen}>
+                  <button type="submit" disabled={busy || !chosen || !user.subject}>
                     Create device workspace
                   </button>
                 </div>
