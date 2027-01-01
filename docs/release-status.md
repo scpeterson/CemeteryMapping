@@ -3,22 +3,30 @@
 
 # Release status and deployment checks
 
-## December 29, 2026: version 0.6.0 release preparation
+## December 29, 2026: version 0.6.0 released and verified
 
-Version **0.6.0** includes dated release browsing, safer gravesite, monument
-and ownership saves, search and map improvements, and offline cache recovery.
-The [changelog](https://github.com/scpeterson/CemeteryMapping/blob/main/CHANGELOG.md)
-lists the included changes. Schema stays at **529** with no new data scripts.
+[PR #1107](https://github.com/scpeterson/CemeteryMapping/pull/1107) passed all
+13 checks and merged as `09b69b43bc853d55edb5eddf7cafb049afd2b8b5`. All 12
+[post-merge CI checks](https://github.com/scpeterson/CemeteryMapping/actions/runs/52582234445)
+passed before publication of the annotated tag and
+[GitHub Release v0.6.0](https://github.com/scpeterson/CemeteryMapping/releases/tag/v0.6.0).
+The [changelog](https://github.com/scpeterson/CemeteryMapping/blob/v0.6.0/CHANGELOG.md)
+covers release browsing, safer record creation and ownership transactions,
+search and map improvements, and offline cache recovery.
 
-Wait for checks on the merged commit before tagging and publishing. Verify DEV,
-local TEST and hosted TEST against that commit and preserve existing settings,
-records and media. STAGE and PROD builds alone do not establish deployment.
+**DEV, local TEST and hosted TEST** passed signed-in desktop Chrome checks on
+that commit. Each showed 784 results across three cemeteries. STAGE and PROD
+passed build checks only. Neither has a configured deployment target.
+
+Schema remained at migration **529**. No data or media refresh ran.
+[Build times, browser checks and recovery](hosted-test.md#december-29-2026-version-060-deployment)
+document the rollout. Physical-phone offline and reconnect testing remains open.
 
 ## December 22, 2026: Application recovery and API deadlines
 
 Both changes merged into `main` after all 12 pull request checks passed for
-each. These results cover CI. The last verified deployment is recorded in the
-December 21 entry below.
+each. These results cover CI. The latest verified deployment at that time was
+the December 21 rollout.
 
 - [PR #1075](https://github.com/scpeterson/CemeteryMapping/pull/1075)
   (`dbc31e77`) added recovery for 35 lazy-loaded components. Users can save

@@ -9,5 +9,6 @@ export default defineConfig({
     "marker-faces.spec.ts",
     "maintenance-tasks.spec.ts",
     "offline-fieldwork.spec.ts",
+    "field-cemetery-selection.spec.ts",
   ],
 });

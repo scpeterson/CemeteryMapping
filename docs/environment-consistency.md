@@ -10,9 +10,22 @@ TEST retain their own users, access settings, authentication clients, secrets,
 activity, field-operation receipts and audit/system history. Equal business data
 does not mean copying entire databases over another environment.
 
-## Current runtime deployment: December 21, 2026
+## Current runtime deployment: December 29, 2026
 
-DEV, local TEST and hosted TEST run **0.5.0 / `c8739182` / Node 26.15.1** from
+DEV, local TEST and hosted TEST run **0.6.0 / `09b69b43` / Node 26.15.1**
+with migration **529**. Signed-in Chrome verified matching release metadata,
+map and record navigation, release history, full-size photos and Help in each.
+See the [deployment record](hosted-test.md#december-29-2026-version-060-deployment)
+for the three build times and browser origins.
+
+The isolated DEV checkout was restored at its documented path. Local TEST
+continues to serve a separate build. The rollout preserved settings and media.
+It did not repeat the full parity audit or resolve the earlier inspection
+exception. MFA remains deferred.
+
+## MapLibre rollout: December 21, 2026
+
+DEV, local TEST and hosted TEST ran **0.5.0 / `c8739182` / Node 26.15.1** from
 [PR #1061](https://github.com/scpeterson/CemeteryMapping/pull/1061). All three
 use **MapLibre GL JS 6.23.0** and retain Auth0 React and the Auth0 SPA SDK
 **2.32.0**. CI installs the same lockfile. Browser jobs and benchmarks retain
@@ -47,7 +60,7 @@ follow-up. See the [patch and compatibility evidence](hosted-test.md#december-17
 
 ## Current deployment scope: December 17, 2026
 
-All three environments run **0.5.0 / `6a059492`** from PR #1031. Version/SHA/build
+All three environments ran **0.5.0 / `6a059492`** from PR #1031. Version/SHA/build
 and health checks passed, with signed-in dated release selection and changing
 historical notes verified in both TEST environments and smoke-checked in DEV.
 All three views showed **784 results**. Both TEST deployments waited for all 12

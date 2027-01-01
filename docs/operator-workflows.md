@@ -208,6 +208,18 @@ Inspection edits and the full ownership editor retain their existing revision
 checks. See [ADR 0198](adr/0198-complete-record-edit-conflicts.md) for API version
 requirements and recovery behavior.
 
+### Refreshing report results
+
+Changing a filter, cemetery, report or question cancels a pending request.
+If you see **Previous results**, the displayed records belong to an earlier
+request. Check the inputs and choose **Run** for a saved report or **Ask** for
+a guided question. If the request fails, you can still review the earlier
+records. Wait for the warning to clear before relying on the output.
+
+Marker burial pages can only be printed when current. While the warning is
+visible, **Print** is disabled and the browser print shortcut shows the warning
+without the old pages.
+
 ### Marker Burial Pages Report
 
 Use `Reports -> Marker burial pages` when you need a printable record for every burial linked to one or more markers. The report is available to readers and higher roles and remains scoped to the cemeteries the signed-in user may access.
@@ -1610,6 +1622,13 @@ and test reopening it before leaving connectivity. Shell preparation requires a
 built HTTPS deployment; the development server supports drafts but not offline
 page refresh.
 
+Under **Prepare a new workspace**, use **Find cemetery** and check the
+**Cemetery** selection before creating the workspace. A single match is
+selected automatically. For multiple matches, choose the cemetery yourself.
+If a later search excludes your chosen cemetery, select again. Workspace
+creation stays disabled during a search, when no cemeteries match or after
+a search error. Use **Retry cemetery search** to repeat a failed search.
+
 After an application update, choose **Prepare offline page loading** again
 while connected. If the download stops, keep the page open, reconnect and
 try again. A failed update leaves the last prepared version in place. Before
@@ -1617,6 +1636,14 @@ leaving, wait for **Offline page loading is ready** and test the bookmark
 offline. If this is your first download, the page may need a connection
 until preparation succeeds. Keep the browser's site data and your saved
 workspace intact.
+
+If the field page takes more than five seconds to load, loses its connection
+or receives a temporary server error, the browser can open the last complete
+prepared copy. Unlock your saved workspace with your offline passphrase.
+A device can show **Connection available** even when the server is unreachable.
+Save work on the device and reconnect before synchronizing. Opening the bookmark
+again tries the live page first. If prompted to sign in or denied access, follow
+the sign-in instructions or contact an administrator.
 
 Each form's **Save … on this device** action encrypts its draft or original photo
 file locally. This does not update the server. Keep your offline passphrase;

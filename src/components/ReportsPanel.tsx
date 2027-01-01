@@ -16,7 +16,7 @@ type ReportsPanelProps = {
 export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: ReportsPanelProps) {
   const {
     catalogError,
-    staleResult,
+    staleReason,
     selectedReportId,
     parameters,
     setParameters,
@@ -45,7 +45,11 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
       <header className="reports-header">
         <div>
           <h2>Reports</h2>
-          <p>{result?.summary ?? "Run approved cemetery reports."}</p>
+          <p>
+            {result && staleReason
+              ? "Showing previous results."
+              : (result?.summary ?? "Run approved cemetery reports.")}
+          </p>
         </div>
         <button
           type="button"
@@ -64,7 +68,7 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter") void askQuestion();
+            if (event.key === "Enter" && !isLoading) void askQuestion();
           }}
           placeholder="Ask a cemetery question"
         />
@@ -214,11 +218,11 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
           )}
 
           {result ? (
-            <div className="report-result">
-              {staleResult ? (
+            <div className="report-result" data-stale={Boolean(staleReason)}>
+              {staleReason ? (
                 <p role="status">
-                  Previous results—{error ? "latest request failed" : "filters changed"}. Run the
-                  report again to refresh them.
+                  Previous results—{staleReason}.
+                  {!isLoading && " Run the report or ask again to refresh them."}
                 </p>
               ) : null}
               <div className="report-result-meta">
@@ -232,6 +236,7 @@ export function ReportsPanel({ currentUser, data, onClose, onOpenMonument }: Rep
                     <button
                       type="button"
                       className="report-print-button"
+                      disabled={Boolean(staleReason)}
                       onClick={() => window.print()}
                     >
                       <Printer size={15} aria-hidden="true" />

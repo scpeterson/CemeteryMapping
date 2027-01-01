@@ -10,7 +10,7 @@ function initialParameters(report?: ReportDefinition) {
 export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) {
   const [catalogError, setCatalogError] = useState(false);
   const [catalogAttempt, setCatalogAttempt] = useState(0);
-  const [staleResult, setStaleResult] = useState(false);
+  const [staleReason, setStaleReason] = useState("");
   const [reports, setReports] = useState<ReportDefinition[]>([]);
   const [selectedReportId, setSelectedReportId] = useState("");
   const [parameterState, setParameterState] = useState<{
@@ -18,7 +18,7 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
     values: Record<string, string>;
   }>({ reportId: "", values: {} });
   const [selectedCemeteryId, updateSelectedCemeteryId] = useState("__all");
-  const [question, setQuestion] = useState("");
+  const [question, updateQuestion] = useState("");
   const [result, setResult] = useState<ReportResult>();
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState<"info" | "error">("info");
@@ -28,10 +28,25 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
   const isLoading = isRunning || catalogLoading;
   const activeRequest = useRef<AbortController | undefined>(undefined);
   useEffect(() => () => activeRequest.current?.abort(), []);
+  // Inputs stay editable while a report runs. Retire the request synchronously
+  // so even a response already being decoded cannot publish obsolete results.
+  const invalidate = (reason: string) => {
+    activeRequest.current?.abort();
+    activeRequest.current = undefined;
+    setIsRunning(false);
+    setStaleReason(reason);
+    setMessage("");
+    if (!catalogError) setError("");
+  };
+
   const beginRequest = () => {
     activeRequest.current?.abort();
     const request = new AbortController();
     activeRequest.current = request;
+    setIsRunning(true);
+    setError("");
+    setMessage("");
+    setMessageTone("info");
     return request;
   };
 
@@ -119,7 +134,7 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
       ? parameterState.values
       : initialParameters(selectedReport);
   const setParameters = (update: SetStateAction<Record<string, string>>) => {
-    setStaleResult(true);
+    invalidate("filters changed");
     setParameterState((current) => {
       const values =
         current.reportId === selectedReportId ? current.values : initialParameters(selectedReport);
@@ -131,22 +146,20 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
   };
 
   const selectReport = (report: ReportDefinition) => {
-    activeRequest.current?.abort();
-    setIsRunning(false);
+    invalidate("report selection changed");
     setSelectedReportId(report.id);
     setParameterState({ reportId: report.id, values: initialParameters(report) });
-    setMessage("");
-    setMessageTone("info");
-    setError("");
+  };
+
+  const setQuestion = (value: string) => {
+    if (value === question) return;
+    invalidate("question changed");
+    updateQuestion(value);
   };
 
   const executeReport = async (report = selectedReport, reportParameters = parameters) => {
     if (!report) return;
     const request = beginRequest();
-    setIsRunning(true);
-    setError("");
-    setMessage("");
-    setMessageTone("info");
     try {
       const nextResult = await runReport(
         report.id,
@@ -155,11 +168,11 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
       );
       if (request.signal.aborted) return;
       setResult(nextResult);
-      setStaleResult(false);
+      setStaleReason("");
       setSelectedReportId(report.id);
     } catch (runError) {
       if (request.signal.aborted) return;
-      setStaleResult(true);
+      setStaleReason("latest request failed");
       setError(runError instanceof Error ? runError.message : "Unable to run report.");
     } finally {
       if (!request.signal.aborted) setIsRunning(false);
@@ -173,10 +186,6 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
       ? selectedReport
       : undefined;
     const request = beginRequest();
-    setIsRunning(true);
-    setError("");
-    setMessage("");
-    setMessageTone("info");
     try {
       const response = await queryReports(cleanedQuestion, scopedParameters({}), request.signal);
       if (request.signal.aborted) return;
@@ -202,7 +211,7 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
           );
           if (request.signal.aborted) return;
           setResult(nextResult);
-          setStaleResult(false);
+          setStaleReason("");
           setMessage("Ran the selected report example.");
           setMessageTone("info");
           return;
@@ -219,7 +228,7 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
       });
       if (response.result) {
         setResult(response.result);
-        setStaleResult(false);
+        setStaleReason("");
         setMessage(response.message);
         setMessageTone("info");
         return;
@@ -233,7 +242,7 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
       setMessageTone("info");
     } catch (queryError) {
       if (request.signal.aborted) return;
-      setStaleResult(true);
+      setStaleReason("latest request failed");
       setError(queryError instanceof Error ? queryError.message : "Unable to query reports.");
     } finally {
       if (!request.signal.aborted) setIsRunning(false);
@@ -241,17 +250,15 @@ export function useReportWorkflow(currentUser: CurrentUser, data: CemeteryData) 
   };
 
   const setSelectedCemeteryId = (id: string) => {
-    activeRequest.current?.abort();
-    setIsRunning(false);
-    setStaleResult(true);
     updateSelectedCemeteryId(id);
     if (selectedReportId === "unreadable-monument-inscriptions")
       setParameters((current) => ({ ...current, sectionName: "" }));
+    else invalidate("filters changed");
   };
   const retryCatalog = () => setCatalogAttempt((value) => value + 1);
   return {
     catalogError,
-    staleResult,
+    staleReason: isRunning ? "refresh in progress" : staleReason,
     reports,
     selectedReportId,
     parameters,

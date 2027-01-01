@@ -111,6 +111,8 @@ Use `protectDrafts` on editable panels that must check drafts before Escape clos
 
 `useRecordOptions` owns the picker's debounced query, offset, remembered selection, loading/error state, and local lookup fallback. `recordOptionsApi` owns authorized requests, endpoint selection, query encoding, and the shared 50-row page size; it requests one extra row to detect another page. The hook derives the next-page flag from the returned rows rather than storing a second pagination flag. Keep the remembered option separate from page matches so an off-page selection remains available without changing the match count. New searches reset the offset immediately while retaining the existing 200 ms debounce. Existing nonempty lookup arrays stay local, including when remote loading is disabled.
 
+Field workspace creation uses only the latest successful cemetery search for the connected account. Retire old options before the debounce interval and cancel obsolete requests with `AbortSignal`. Keep an explicit selection only while its ID is present in the returned rows. The field cemetery selection tests exercise the picker in Chromium and desktop and mobile WebKit.
+
 Run `npx playwright test --config playwright.record-options-regressions.config.ts` for the isolated picker, marker-link, maintenance-task, and offline-fieldwork regressions. The service-worker offline-build test in that set requires `FIELD_BUILD=1` and built assets; it skips against the development server.
 
 ### React form event types
@@ -262,6 +264,14 @@ navigation can fall back to the previous version if the active cache has
 lost entries. Keep API responses, authenticated media and device drafts out
 of the shell cache.
 
+The field service worker tries the network first on same-origin GET navigations
+to `/field` and `/field/`. Its five-second deadline covers the HTML body as well
+as the response headers. Network failures, timeouts and HTTP 408, 500, 502,
+503 or 504 can use a complete prepared shell. Without one, the original HTTP
+error passes through or the navigation fails. Sign-in redirects, 401, 403,
+404 and 429 pass through unchanged. Each new navigation tries the network
+again. The built `tests/field-cache.spec.ts` suite covers both paths.
+
 Import MapLibre styles first in `src/styles.css`. A direct CSS import in
 `src/main.tsx` grouped the map worker URL with the shared entry and added the
 worker to the offline download. Keep shared chunks even when their names
@@ -277,13 +287,38 @@ retries and main-map startup.
 
 ## Reports
 
-`ReportsPanel` composes controls around `useReportWorkflow`, which owns catalog loading, selected parameters, report execution, query matching, and stale-result feedback. Catalog loading has separate state from execution. A new execution aborts the previous one; selecting another report, changing cemetery scope, or closing the panel also cancels execution. Completion handlers check cancellation before updating results or clearing loading state.
+`ReportsPanel` composes controls around `useReportWorkflow`, which owns catalog loading, selected parameters, report execution, query matching, and stale-result feedback. Catalog loading has separate state from execution. Editing a parameter or question, choosing an example, switching reports or cemeteries, starting another request or closing the panel cancels the active execution. The guided query and its fallback report share one abort signal. Check it before applying results, matched parameters, feedback or loading state.
+
+Keep previous results labeled during refresh and after edits or failures. Disable Print and exclude stale marker pages from print media until a successful response replaces them. `tests/report-freshness.spec.ts` exercises cancellation, late responses, recovery and browser printing in Chromium and desktop and mobile WebKit.
 
 Parameters are associated with the selected report rather than reset by an effect, so query-supplied values survive a report change. Printable marker pages and their protected-photo rendering live in `components/reports/MarkerBurialPages.tsx`. Keep API response shapes and print styling stable when extending either layer.
 
 ## Map Geometry and Highlighting
 
 `CemeteryMap` owns map creation, teardown, viewport fitting, click selection, and the toolbar. `useCemeteryMapSources` synchronizes each geometry collection independently and applies status filters and feature-state highlights. `cemeteryMapMeasurement` owns measurement GeoJSON, layer definitions, distance calculation, and formatting. Selection callbacks use Effect Events so map listeners see current callbacks without rebuilding the map. Preserve collection-specific effect dependencies and keep creation/cleanup paired when extending these modules.
+
+### Map scale
+
+`watchMapScale` in `cemeteryMapScale.ts` groups MapLibre load, move and zoom
+events into one pending animation frame. It reads the latest latitude and zoom,
+then formats labels and updates React only when the displayed fraction, distance,
+bar width or segment width changes. The bar and its halves round independently.
+Cleanup cancels pending work and unsubscribes before the map is removed.
+
+Run `npm run benchmark:map -- map-scale.spec.ts` to compare per-event work with
+frame-based updates on the same MapLibre camera path. Each scenario makes three
+camera changes per frame for 20 frames. A local Chromium run recorded:
+
+| Camera path                    | Per-event calculations | Frame samples | Scale updates |
+| ------------------------------ | ---------------------: | ------------: | ------------: |
+| Zoom                           |                    120 |            20 |            20 |
+| Eastward pan at fixed latitude |                     60 |            20 |             1 |
+
+The benchmark verifies the final scale for every frame. It counts calls to the
+scale update callback. React can batch these calls, so the counts do not measure
+render time. The runtime benchmark artifact includes `map-scale.json`.
+
+### Map regression tests
 
 Run `npx playwright test --config playwright.map-regressions.config.ts` for isolated, database-free map regressions, including worker startup, provider retries, highlighting, status filters, cemetery scope, measurement, zoom/fit, and responsive navigation. Measurement regressions exercise real canvas clicks and verify that unrelated geometry sources are not resubmitted.
 
