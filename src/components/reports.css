@@ -288,7 +288,9 @@
   vertical-align: top;
 }
 
-.report-table td { white-space: pre-wrap; }
+.report-table td {
+  white-space: pre-wrap;
+}
 
 .report-table th {
   position: sticky;
@@ -532,6 +534,15 @@
     visibility: hidden;
   }
 
+  /* Browser print shortcuts bypass the disabled Print button. */
+  .report-result[data-stale="true"] .marker-burial-pages {
+    display: none;
+  }
+
+  .report-result[data-stale="true"] > [role="status"] {
+    visibility: visible;
+  }
+
   .marker-burial-pages,
   .marker-burial-pages * {
     visibility: visible;
@@ -581,7 +592,10 @@
     overflow: visible;
   }
 
-  .report-table-wrap { max-height: none; overflow: visible; }
+  .report-table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
 
   .marker-burial-page {
     min-height: 10in;
@@ -618,15 +632,26 @@
   text-align: center;
 }
 
-
 @media print {
-  .ui-modal.reports-panel { max-width: none; max-height: none; margin: 0; }
-  .ui-modal::backdrop { display: none; }
+  .ui-modal.reports-panel {
+    max-width: none;
+    max-height: none;
+    margin: 0;
+  }
+  .ui-modal::backdrop {
+    display: none;
+  }
 }
 
 @media print {
-  .application-workspace { display: block; height: auto; min-height: 0; }
-  .application-header { display: none; }
+  .application-workspace {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  .application-header {
+    display: none;
+  }
 }
 
 .report-record-link {

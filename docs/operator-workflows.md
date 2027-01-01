@@ -208,6 +208,18 @@ Inspection edits and the full ownership editor retain their existing revision
 checks. See [ADR 0198](adr/0198-complete-record-edit-conflicts.md) for API version
 requirements and recovery behavior.
 
+### Refreshing report results
+
+Changing a filter, cemetery, report or question cancels a pending request.
+If you see **Previous results**, the displayed records belong to an earlier
+request. Check the inputs and choose **Run** for a saved report or **Ask** for
+a guided question. If the request fails, you can still review the earlier
+records. Wait for the warning to clear before relying on the output.
+
+Marker burial pages can only be printed when current. While the warning is
+visible, **Print** is disabled and the browser print shortcut shows the warning
+without the old pages.
+
 ### Marker Burial Pages Report
 
 Use `Reports -> Marker burial pages` when you need a printable record for every burial linked to one or more markers. The report is available to readers and higher roles and remains scoped to the cemeteries the signed-in user may access.
