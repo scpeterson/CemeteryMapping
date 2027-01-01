@@ -9,6 +9,7 @@ import {
   summaries,
 } from "./fixtures/cemetery";
 import { overviewFixture, marker, markerSummary } from "./fixtures/overview";
+import type { MapScale } from "../src/components/cemeteryMapScale";
 import type { GeoJSONSource } from "maplibre-gl";
 
 // Keep the selectable monument away from the cemetery label at the map center.
@@ -421,3 +422,105 @@ for (const boundary of ["lazy entry", "workers"] as const) {
     await expect(page.locator(".map-measurement")).toContainText("Choose a starting point.");
   });
 }
+
+test("scale follows the final camera position across zoom bursts and latitude changes", async ({
+  page,
+}) => {
+  await fixture(page);
+  await page.route("https://imagery.pasda.psu.edu/**", (route) => route.abort());
+  await page.route("https://gisdata.alleghenycounty.us/**", (route) => route.abort());
+  await page.goto("/tests/map-highlighting.html");
+  await waitForMapSources(page, ["graves"]);
+  await expect.poll(() => page.evaluate(() => window.mapHighlightTest.map.isMoving())).toBe(false);
+  const scale = page.getByLabel("Map scale", { exact: true });
+  const fraction = scale.locator(".map-scale-fraction");
+  const bar = scale.locator(".map-scale-bar");
+  await expect(fraction).toHaveText(/Scale 1:[\d,]+/);
+  await page.evaluate(() => {
+    const map = window.mapHighlightTest.map;
+    map.jumpTo({ center: [-80, 40], zoom: 19 });
+    map.jumpTo({ zoom: 5 });
+  });
+  await expect(fraction).toHaveText("Scale 1:7,081,826");
+  await expect(bar).toHaveAttribute("aria-label", "Bar scale 124 mi");
+  await expect(scale.locator(".map-scale-labels span")).toHaveText(["0", "62 mi", "124 mi"]);
+  await page.evaluate(() => {
+    window.mapHighlightTest.map.jumpTo({ zoom: 18 });
+  });
+  await expect(fraction).toHaveText("Scale 1:864");
+  await expect(bar).toHaveAttribute("aria-label", "Bar scale 66 ft");
+  await expect(scale.locator(".map-scale-labels span")).toHaveText(["0", "33 ft", "66 ft"]);
+  await page.evaluate(() => {
+    window.mapHighlightTest.map.jumpTo({ center: [-80, 41] });
+  });
+  await expect(fraction).toHaveText("Scale 1:852");
+});
+
+test("scale samples once per frame, keeps independent pixel rounding and cancels pending work", async ({
+  page,
+}) => {
+  await page.goto("/tests/auth.html?authenticated=false");
+  const result = await page.evaluate(async () => {
+    const { watchMapScale } = await import("/src/components/cemeteryMapScale.ts");
+    const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    const listeners = new Map<string, () => void>();
+    const fire = (event: string) => listeners.get(event)?.();
+    let zoom = 20,
+      samples = 0;
+    const updates: [string, number, number, number][] = [];
+    const stop = watchMapScale(
+      {
+        on: (event: string, listener: () => void) => {
+          listeners.set(event, listener);
+          return { unsubscribe: () => listeners.delete(event) };
+        },
+        getCenter: () => {
+          samples++;
+          return { lat: 40 };
+        },
+        getZoom: () => zoom,
+      },
+      (scale: MapScale) => {
+        updates.push([
+          scale.representativeFraction,
+          scale.totalWidth,
+          scale.segments[1].width,
+          scale.segments[2].width,
+        ]);
+      },
+    );
+    fire("load");
+    await nextFrame();
+    // These tiny changes leave the fraction, labels and pixel widths unchanged.
+    zoom = 20.0001;
+    fire("move");
+    fire("zoom");
+    fire("move");
+    await nextFrame();
+    zoom = 20.001;
+    fire("zoom");
+    await nextFrame();
+    zoom = 20.005;
+    fire("move");
+    await nextFrame();
+    zoom = 20.0051;
+    fire("move");
+    await nextFrame();
+    zoom = 18;
+    fire("zoom");
+    stop();
+    fire("move");
+    await nextFrame();
+    return { samples, updates, remaining: listeners.size };
+  });
+  expect(result).toEqual({
+    samples: 5,
+    updates: [
+      ["1:216", 175, 87, 87],
+      ["1:216", 175, 88, 88],
+      ["1:215", 175, 88, 88],
+      ["1:215", 176, 88, 88],
+    ],
+    remaining: 0,
+  });
+});
