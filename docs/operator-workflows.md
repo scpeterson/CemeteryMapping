@@ -1622,6 +1622,13 @@ and test reopening it before leaving connectivity. Shell preparation requires a
 built HTTPS deployment; the development server supports drafts but not offline
 page refresh.
 
+Under **Prepare a new workspace**, use **Find cemetery** and check the
+**Cemetery** selection before creating the workspace. A single match is
+selected automatically. For multiple matches, choose the cemetery yourself.
+If a later search excludes your chosen cemetery, select again. Workspace
+creation stays disabled during a search, when no cemeteries match or after
+a search error. Use **Retry cemetery search** to repeat a failed search.
+
 After an application update, choose **Prepare offline page loading** again
 while connected. If the download stops, keep the page open, reconnect and
 try again. A failed update leaves the last prepared version in place. Before
