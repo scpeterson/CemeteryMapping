@@ -1637,6 +1637,14 @@ offline. If this is your first download, the page may need a connection
 until preparation succeeds. Keep the browser's site data and your saved
 workspace intact.
 
+If the field page takes more than five seconds to load, loses its connection
+or receives a temporary server error, the browser can open the last complete
+prepared copy. Unlock your saved workspace with your offline passphrase.
+A device can show **Connection available** even when the server is unreachable.
+Save work on the device and reconnect before synchronizing. Opening the bookmark
+again tries the live page first. If prompted to sign in or denied access, follow
+the sign-in instructions or contact an administrator.
+
 Each form's **Save … on this device** action encrypts its draft or original photo
 file locally. This does not update the server. Keep your offline passphrase;
 workspace recovery requires it. Lock the workspace before sharing the device.

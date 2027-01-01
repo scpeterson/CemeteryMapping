@@ -264,6 +264,14 @@ navigation can fall back to the previous version if the active cache has
 lost entries. Keep API responses, authenticated media and device drafts out
 of the shell cache.
 
+The field service worker tries the network first on same-origin GET navigations
+to `/field` and `/field/`. Its five-second deadline covers the HTML body as well
+as the response headers. Network failures, timeouts and HTTP 408, 500, 502,
+503 or 504 can use a complete prepared shell. Without one, the original HTTP
+error passes through or the navigation fails. Sign-in redirects, 401, 403,
+404 and 429 pass through unchanged. Each new navigation tries the network
+again. The built `tests/field-cache.spec.ts` suite covers both paths.
+
 Import MapLibre styles first in `src/styles.css`. A direct CSS import in
 `src/main.tsx` grouped the map worker URL with the shared entry and added the
 worker to the offline download. Keep shared chunks even when their names
